@@ -1,0 +1,26 @@
+{
+ "license": "AGPL-3.0-or-later",
+ "schema": "saud_tool/1",
+ "name": "hub_toolbox",
+ "area": "Manager",
+ "purpose": "SAUD Hub Manager & Toolbox backend: auto-discovers *.saud_tool.json manifests, enforces hub_levels, and reports GAME_LOCK, running game windows, and team chat headings.",
+ "file": "hub_toolbox.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_toolbox.py",
+ "run": "Imported by hub_tools_app.py / saud_hub.py (START_TOOLS.bat)",
+ "inputs": "*.saud_tool.json manifests across suite roots, GAME_LOCK.txt, SALEM_CLAUDE_CHAT.md",
+ "outputs": "hub_cache\\tool_manifests.json, manager status JSON",
+ "games": ["*"],
+ "starts_game": false,
+ "kind": "py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python test_hubtools.py (T2Toolbox)",
+  "date": "2026-12-09",
+  "detail": "Read-only discovery and permission enforcement"
+ },
+ "perm_level": 1,
+ "perm_level_by": "author",
+ "perm_reason": "Level 1 Discovery: inventories manifests and reports lock/window manager status",
+ "generated_by": "author"
+}

@@ -1,0 +1,208 @@
+{
+ "_note": "SAUD Hub model router route table. Edit freely; python hub_modelrouter.py config-check validates it. Ladders run weak/fast -> strong; the escalation_tail is appended after the category ladder. tool_use: proven|untested|failed comes from real tests. est numbers (kv_gb_per_1k) are estimates; the real GPU share is logged per hop. 2026-12-09: Qwen4-35B-A3B via Basalt added (name prefix basalt:); old Ollama models qwen2.5-coder:7b/32b, qwen3.6, qwen3.5:2b removed from this table (backup: model_router.json.bak-20261209-100915).",
+ "vram_total_gb": 16.0,
+ "vram_reserve_gb": 1.5,
+ "overhead_gb": 0.8,
+ "lock_small_gb": 6.0,
+ "max_hops": 4,
+ "default_timeout_s": 120,
+ "system_tokens": 200,
+ "prefer_proven_for_tools": true,
+ "default_category": "general",
+ "models": {
+  "basalt:Qwen4-35B-A3B": {
+   "size_gb": 10.3,
+   "ctx_max": 65536,
+   "tools": true,
+   "vision": true,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.03,
+   "role": "Qwen4-35B-A3B served by Basalt (MIT, 127.0.0.1:8080/v1): strongest+fastest local model; measured 2026-12-09 on the RTX 5080: 163-306 tok/s, chat/code/Arabic OK, one tool call OK (not the full tool-use test), image input OK ONLY when Basalt is started with --vision dynamic (Start_Basalt_Qwen4_Vision.bat); skipped automatically when Basalt is down; GPU part ~10.3 GB so do not run it together with a 14B Ollama model",
+   "thinking": true,
+   "timeout_s": 120
+  },
+  "hf.co/bartowski/Qwen2.5-Coder-32B-Instruct-GGUF:IQ3_XXS": {
+   "size_gb": 12,
+   "ctx_max": 32768,
+   "tools": true,
+   "vision": false,
+   "tool_use": "failed",
+   "kv_gb_per_1k": 0.262,
+   "role": "coder-iq3xxs: strongest local coder that fits; 28 tok/s measured; FAILED the tool-use test",
+   "timeout_s": 240
+  },
+  "coder32-iq3-16k": {
+   "size_gb": 12,
+   "ctx_max": 32768,
+   "tools": true,
+   "vision": false,
+   "tool_use": "failed",
+   "kv_gb_per_1k": 0.262,
+   "role": "same weights, num_ctx 16K; ~17% on CPU (measured)",
+   "timeout_s": 240
+  },
+  "coder32-iq3-32k": {
+   "size_gb": 12,
+   "ctx_max": 32768,
+   "tools": true,
+   "vision": false,
+   "tool_use": "failed",
+   "kv_gb_per_1k": 0.262,
+   "role": "same weights, num_ctx 32K; spills to CPU; FAILED the tool-use test (measured)",
+   "timeout_s": 300
+  },
+  "qwen3:14b": {
+   "size_gb": 9.3,
+   "ctx_max": 40960,
+   "tools": true,
+   "vision": false,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.164,
+   "role": "Ollama fallback when Basalt is not running (87 tok/s at 8K, 100% GPU, measured); same weights as qwen3-14b-64k",
+   "thinking": true,
+   "timeout_s": 120
+  },
+  "qwen3-14b-64k": {
+   "size_gb": 9.3,
+   "ctx_max": 40960,
+   "tools": true,
+   "vision": false,
+   "tool_use": "proven",
+   "kv_gb_per_1k": 0.164,
+   "role": "Hermes default; same weights as qwen3:14b; the only model that passed the real tool-use test",
+   "thinking": true,
+   "num_ctx_floor": 16384,
+   "timeout_s": 180
+  },
+  "qwen3.5:4b": {
+   "size_gb": 3.4,
+   "ctx_max": 262144,
+   "tools": true,
+   "vision": true,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.05,
+   "role": "small Ollama vision model: vision fallback when Basalt is down or started without --vision; AI-player eyes (hub_aiplayer.py). Delete only after the AI player eyes and Hermes/Open Sesame move",
+   "thinking": true,
+   "timeout_s": 90
+  },
+  "gemma4:12b": {
+   "size_gb": 8.0,
+   "ctx_max": 262144,
+   "tools": true,
+   "vision": true,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.1,
+   "role": "Ollama vision fallback; still set as goal/chat/intent model in Open Sesame test settings (another job rewires it). Delete after Open Sesame switch",
+   "thinking": true,
+   "timeout_s": 150
+  },
+  "hf.co/qalduaij/lolo_Q8y_Dialect_v5_E2B:Q4_K_M": {
+   "size_gb": 3.4,
+   "ctx_max": 131072,
+   "tools": true,
+   "vision": false,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.03,
+   "role": "Arabic dialect model (thinks unless think=false is sent, although Ollama lists no thinking capability)",
+   "timeout_s": 90,
+   "thinking": true
+  }
+ },
+ "categories": {
+  "code": {
+   "ladder": [
+    "basalt:Qwen4-35B-A3B",
+    "qwen3:14b",
+    "hf.co/bartowski/Qwen2.5-Coder-32B-Instruct-GGUF:IQ3_XXS",
+    "qwen3-14b-64k"
+   ],
+   "num_predict": 700
+  },
+  "play": {
+   "ladder": [
+    "basalt:Qwen4-35B-A3B",
+    "qwen3:14b",
+    "qwen3-14b-64k"
+   ],
+   "num_predict": 80
+  },
+  "vision": {
+   "ladder": [
+    "basalt:Qwen4-35B-A3B",
+    "qwen3.5:4b",
+    "gemma4:12b"
+   ],
+   "num_predict": 150,
+   "needs_vision": true
+  },
+  "dialect": {
+   "ladder": [
+    "hf.co/qalduaij/lolo_Q8y_Dialect_v5_E2B:Q4_K_M",
+    "basalt:Qwen4-35B-A3B",
+    "qwen3:14b",
+    "qwen3-14b-64k"
+   ],
+   "num_predict": 300
+  },
+  "hard": {
+   "ladder": [
+    "basalt:Qwen4-35B-A3B",
+    "qwen3:14b",
+    "qwen3-14b-64k"
+   ],
+   "num_predict": 900
+  },
+  "general": {
+   "ladder": [
+    "basalt:Qwen4-35B-A3B",
+    "qwen3:14b",
+    "qwen3.5:4b"
+   ],
+   "num_predict": 300
+  }
+ },
+ "escalation_tail": [
+  "basalt:Qwen4-35B-A3B",
+  "qwen3:14b",
+  "qwen3-14b-64k"
+ ],
+ "rules": [
+  {
+   "category": "play",
+   "any": [
+    "choose (one|1) command",
+    "\\bgame state\\b",
+    "\\b(menu_confirm|menu_move|musou)\\b",
+    "\\bwhich button\\b"
+   ]
+  },
+  {
+   "category": "vision",
+   "any": [
+    "\\b(screenshot|on (this|the) screen|what do you see|this (image|picture|frame))\\b"
+   ]
+  },
+  {
+   "category": "code",
+   "any": [
+    "```",
+    "\\b(python|c\\+\\+|javascript|powershell|sql|regex|assembly|asm|ppc|powerpc|elf|opcode|disassembl\\w*|compile[rd]?|function|script|stack ?trace|lwz\\w*|stw\\w*)\\b",
+    "\\bcode\\b"
+   ]
+  },
+  {
+   "category": "dialect",
+   "any": [
+    "\\b(dialect|ku\\u0077aiti)\\b"
+   ],
+   "arabic_ratio_over": 0.4
+  },
+  {
+   "category": "hard",
+   "any": [
+    "\\b(plan|design|architecture|analy[sz]e|prove|strategy|step[- ]by[- ]step|trade-?offs?|root cause)\\b"
+   ],
+   "tokens_over": 3000
+  }
+ ]
+}

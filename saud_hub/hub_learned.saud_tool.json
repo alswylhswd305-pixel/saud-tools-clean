@@ -1,0 +1,28 @@
+{
+ "schema": "saud_tool/1",
+ "license": "AGPL-3.0-or-later",
+ "name": "hub_learned",
+ "area": "Diagnose",
+ "purpose": "Learned checks from the fix memory: root-cause families and named problems with how many times each was worked (Saud's no-third-time rule), a known-issue matcher for a symptom or log, a stale-build detector (exes missing a kill-switch fix their newest sibling has) and an A/B/A regression plan for every kill-switch fix.",
+ "file": "hub_learned.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_learned.py",
+ "run": "python hub_learned.py patterns; python hub_learned.py match \"TEXT\" | --file LOG [--game ID] [--json]; python hub_learned.py stale [--root DIR] [--min-mb 5]; python hub_learned.py abplan; python hub_learned.py all",
+ "inputs": "hub_cache\\fix_memory.json (read-only), SAUD_Universal_Recomp\\saud\\fixlib.py (read-only import), C sources of ps3recomp\\runtime, ps3recomp\\libs, runtime_layer\\src, hle_pack (read-only), game exes under the workspace roots (read-only byte scan)",
+ "outputs": "learned\\known_patterns.json, KNOWN_PATTERNS.md, stale_builds.json, STALE_BUILDS.md, fix_ab_plan.json, exe_scan_cache.json",
+ "games": [],
+ "starts_game": false,
+ "kind": "py",
+ "tests": "test_hub_learned.py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python -m unittest test_hub_learned (invented fix memory / sources / exe-like files in a temp folder, run twice, byte-identical outputs); real case: the SW3Z exes older than the [saud-jobbss] walls fix are flagged as missing SAUD_JOB_BSS_OFF",
+  "date": "20261208",
+  "detail": "unittest: 4 tests OK"
+ },
+ "perm_level": 1,
+ "perm_level_by": "author",
+ "perm_reason": "reads only; writes only into saud_hub\\learned; never starts a game, never edits a source or an exe",
+ "note": "A marker string in an exe proves the fix code is compiled in, not that it ran or that the game is fixed.",
+ "generated_by": "Salem (author manifest, 2026-12-08)"
+}

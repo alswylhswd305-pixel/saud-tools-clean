@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root. -->
+<html lang="en"><head><meta charset="utf-8"><title>SAUD Function Identity Map</title>
+<style>
+body{font:14px Segoe UI,Arial,sans-serif;background:#12151a;color:#e6e6e6;margin:0;padding:16px}
+h1{font-size:20px;margin:0 0 4px}.muted{color:#9aa3ad;font-size:12px}
+.card{background:#1b2028;border:1px solid #2a313c;border-radius:8px;padding:12px;margin:10px 0}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.k{min-width:150px}
+.big{font-size:40px;font-weight:700}.g{color:#4cd07d}.y{color:#e8c547}.r{color:#ff6b6b}
+.bar{display:flex;gap:3px;margin:8px 0}.seg{width:48px;height:18px;border-radius:3px;background:#2a313c;font-size:10px;text-align:center;line-height:18px;color:#9aa3ad}
+.seg.on{background:#2f9e5b;color:#fff}.seg.part{background:linear-gradient(90deg,#2f9e5b var(--p),#2a313c var(--p));color:#fff}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid #2a313c;padding:4px 6px;text-align:left;vertical-align:top}
+tr.click:hover{background:#232a35;cursor:pointer}button,select,input{background:#262d38;color:#e6e6e6;border:1px solid #3a4352;border-radius:5px;padding:5px 10px}
+button:hover{background:#313a48}.pill{padding:1px 7px;border-radius:9px;font-size:11px;font-weight:600}
+.pill.green{background:#1f4d32;color:#7fe3a5}.pill.yellow{background:#4d4219;color:#f1d56b}.pill.red{background:#5a2222;color:#ff9b9b}.pill.not_code{background:#2a313c;color:#9aa3ad}
+#card pre{white-space:pre-wrap;font-size:12px;margin:0}.ok{color:#4cd07d}.bad{color:#ff6b6b}
+</style></head><body>
+<h1>SAUD Function Identity Map</h1>
+<div class="muted">Not code (proven) = bytes in a non-executable ELF section with no code reference; shown, never counted. GREEN = identified by a deterministic rule (re-checked) AND its lifted C matches the original bytes (5 checks). Yellow = matched, not identified. Red = stub / missing / mismatch / not linked. Green % is NOT the % of the game that is playable.</div>
+<div class="card"><div class="row">
+ <div class="k"><div class="muted">Green</div><div class="big g" id="pct">-</div><div class="muted" id="cnt"></div></div>
+ <div style="flex:1"><div class="muted">Progress in 10% steps</div><div class="bar" id="bar"></div><div class="muted" id="step"></div>
+  <div class="muted" id="tot"></div></div>
+ <div><button onclick="runIt()">Run (rescan)</button> <button onclick="neg()">Negative controls</button><div class="muted" id="busy"></div></div>
+</div></div>
+<div class="row">
+ <div class="card" style="flex:1"><b>Green by rule</b><table id="rules"></table></div>
+ <div class="card" style="flex:1"><b>Red by first failed check</b><table id="reds"></table></div>
+ <div class="card" style="flex:2"><b>Rules that would raise green next (measured candidates)</b><table id="next"></table></div>
+</div>
+<div class="card" id="negbox" style="display:none"><b>Negative controls</b><table id="neg"></table></div>
+<div class="card"><b>History</b> <span class="muted" id="hist"></span></div>
+<div class="row">
+<div class="card" style="flex:3"><div class="row">
+ <select id="st" onchange="page=0;rows()"><option value="all">all</option><option value="green">green</option><option value="yellow">yellow</option><option value="red">red</option><option value="not_code">not code (proven)</option></select>
+ <input id="q" placeholder="address, name, hint or rule" oninput="page=0;rows()" style="width:260px">
+ <button onclick="page=Math.max(0,page-1);rows()">Prev</button><button onclick="page++;rows()">Next</button><span class="muted" id="pg"></span></div>
+ <table id="tbl"></table></div>
+<div class="card" style="flex:2" id="card"><span class="muted">Click a function to see its ID card.</span></div>
+</div>
+<script>
+const P=new URLSearchParams(location.search),T=P.get("t"),G=P.get("game")||"";let page=0;const L=200;
+const N=x=>Number(x).toLocaleString("en-US");
+async function j(p,m){const r=await fetch(p+(p.includes("?")?"&":"?")+"t="+T+"&game="+G,{method:m||"GET"});return r.json();}
+function esc(s){return String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+async function load(){const s=await j("/api/summary");if(s.error){document.getElementById("pct").textContent="-";document.getElementById("tot").textContent=s.error;return;}
+ document.getElementById("pct").textContent=s.green_pct.toFixed(2)+"%";
+ document.getElementById("cnt").innerHTML=`<span class=g>${N(s.green)} green</span> · <span class=y>${N(s.yellow)} yellow</span> · <span class=r>${N(s.red)} red</span>`;
+ let b="";for(let i=0;i<10;i++){const lo=i*10,hi=lo+10;if(s.green_pct>=hi)b+=`<div class="seg on">${hi}%</div>`;else if(s.green_pct>lo)b+=`<div class="seg part" style="--p:${((s.green_pct-lo)*10).toFixed(0)}%">${hi}%</div>`;else b+=`<div class="seg">${hi}%</div>`;}
+ document.getElementById("bar").innerHTML=b;
+ document.getElementById("step").textContent=`Reached ${s.steps.reached}% · next step ${s.steps.next}% (needs ${N(Math.ceil(s.total*s.steps.next/100)-s.green)} more green)`;
+ document.getElementById("tot").textContent=`${s.title_id} · ${N(s.total)} lifted functions · matched (green+yellow) ${s.matched_pct.toFixed(2)}% · not code (proven, excluded): ${N((s.not_code||{}).count||0)} · identified (rule re-checked, any match state): ${N(s.identified||0)} (${(s.identified_pct||0).toFixed(2)}%) · last run ${s.ts}`;
+ document.getElementById("rules").innerHTML=Object.entries(s.green_by_rule).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${N(v)}</td></tr>`).join("")||"<tr><td>none</td></tr>";
+ document.getElementById("reds").innerHTML=Object.entries(s.red_by_first_failed_check).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${N(v)}</td></tr>`).join("")+(s.red_note?`<tr><td colspan=2 class=muted>${esc(s.red_note)}</td></tr>`:"");
+ document.getElementById("next").innerHTML="<tr><th>Rule</th><th>Candidates</th><th>Note</th></tr>"+s.next_rules.map(r=>`<tr><td>${esc(r.rule)}</td><td>${N(r.candidates)}</td><td class=muted>${esc(r.note)}</td></tr>`).join("");
+ document.getElementById("hist").textContent=(s.history||[]).map(h=>`${h.ts}: ${Number(h.green_pct).toFixed(2)}%`).join("  ·  ");}
+async function rows(){const st=document.getElementById("st").value,q=encodeURIComponent(document.getElementById("q").value);
+ const r=await j(`/api/rows?state=${st}&q=${q}&offset=${page*L}&limit=${L}`);
+ document.getElementById("pg").textContent=` ${N(r.total)} rows · page ${page+1}`;
+ document.getElementById("tbl").innerHTML="<tr><th>Address</th><th>Size</th><th>State</th><th>Name</th><th>Rule</th><th>Why</th></tr>"+(r.rows||[]).map(x=>
+ `<tr class=click onclick="card('${x.addr}')"><td>${x.addr}</td><td>${N(x.size)}</td><td><span class="pill ${x.state}">${x.state}</span></td><td>${esc(x.name)||`<span class=muted>hint: ${esc(x.hint)}</span>`}</td><td>${esc(x.rule)}</td><td class=muted>${esc(x.why).slice(0,140)}</td></tr>`).join("");}
+async function card(a){const x=await j("/api/func?addr="+a);
+ document.getElementById("card").innerHTML=`<b>func_${x.addr.slice(2)}</b> <span class="pill ${x.state}">${x.state}</span><table>
+ <tr><td>Range</td><td>${x.addr} - ${x.end} (${N(x.size)} bytes)</td></tr><tr><td>Name</td><td>${esc(x.name)||"<span class=muted>not identified</span>"}</td></tr>
+ <tr><td>What it does</td><td>${esc(x.job)||"-"}</td></tr><tr><td>Rule</td><td>${esc(x.rule)||"-"}</td></tr><tr><td>Evidence</td><td>${esc(x.evidence)||"-"}</td></tr>
+ <tr><td>Hint</td><td class=muted>${esc(x.hint)||"-"} (a hint is not a name)</td></tr><tr><td>Strings used</td><td class=muted>${(x.strings||[]).map(esc).join(" | ")||"-"}</td></tr><tr><td>Lifted C</td><td>${esc(x.file)} line ${x.line}</td></tr></table>
+ <b>Match checks</b><table>${(x.checks||[]).map(c=>`<tr><td class="${c.ok?"ok":"bad"}">${c.ok?"PASS":"FAIL"}</td><td>${esc(c.id)}</td><td class=muted>${esc(c.detail)}</td></tr>`).join("")}</table>
+ <div class=muted>${esc(x.why)}</div>`;}
+async function runIt(){document.getElementById("busy").textContent="running ...";const s=await j("/api/run","POST");document.getElementById("busy").textContent=s.error||("done in "+s.secs+" s");load();rows();}
+async function neg(){document.getElementById("busy").textContent="negative controls ...";const r=await j("/api/negatives","POST");document.getElementById("negbox").style.display="";
+ document.getElementById("busy").textContent=r.error||`${r.caught} of ${r.total} faults caught`;
+ document.getElementById("neg").innerHTML="<tr><th>Fault</th><th>Function</th><th>Clean</th><th>Faulty</th><th>Caught</th></tr>"+(r.rows||[]).map(x=>`<tr><td>${esc(x.fault)}</td><td>${x.addr}</td><td>${x.clean}</td><td>${x.faulty}</td><td class="${x.caught?"ok":"bad"}">${x.caught?"YES":"NO"}</td></tr>`).join("");}
+load();rows();
+</script></body></html>

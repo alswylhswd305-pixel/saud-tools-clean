@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root. -->
+<html><head><meta charset="utf-8"><title>SAUD Hub - LIVE board</title>
+<style>
+body{font-family:Segoe UI,Arial;background:#14161a;color:#e8e8e8;margin:0;padding:14px}
+h1{font-size:20px;margin:0 0 10px} h2{font-size:16px;margin:14px 0 6px;color:#9cc4ff}
+button{background:#2b5fb4;color:#fff;border:0;padding:8px 14px;border-radius:5px;font-size:14px;cursor:pointer}
+button:disabled{background:#444;color:#888;cursor:default} button.stop{background:#a33}
+select,input{background:#22252b;color:#eee;border:1px solid #444;padding:4px;border-radius:4px}
+a{color:#9cc4ff} .box{background:#1b1e23;border:1px solid #2c2f36;border-radius:6px;padding:10px;margin-bottom:10px}
+.small{font-size:12px;color:#aaa} .verdict{font-size:20px;margin:4px 0}
+.grid{display:flex;flex-wrap:wrap;gap:10px}
+.card{width:300px;background:#1b1e23;border:1px solid #2c2f36;border-radius:6px;padding:8px}
+.card .hd{display:flex;justify-content:space-between;font-size:13px}
+.card .st{margin:6px 0;padding:8px;border-radius:5px;text-align:center;font-weight:bold;font-size:18px;color:#101010}
+.st.green{background:#3fd06a}.st.yellow{background:#f0c040}.st.red{background:#ff5a5a}.st.grey{background:#555;color:#ddd}
+.card .dt{font-size:12px;color:#bbb;min-height:48px}
+canvas{width:100%;height:10px;image-rendering:pixelated;background:#2a2d33;border-radius:2px}
+table{border-collapse:collapse;width:100%;font-size:13px} td,th{border-bottom:1px solid #2c2f36;padding:4px 6px;text-align:left;vertical-align:top}
+.green{color:#3fd06a;font-weight:bold}.yellow{color:#f0c040;font-weight:bold}.red{color:#ff5a5a;font-weight:bold}.grey{color:#999}
+#tl{max-height:46vh;overflow:auto}
+</style></head><body>
+<h1>SAUD Hub - LIVE board <a id="pflink" style="font-size:14px;margin-left:16px">Pre-flight board</a></h1>
+<div class="box">Game <select id="game"></select> &nbsp;
+ <label><input type="radio" name="mode" value="live" checked> Live (watch the game that is playing)</label>
+ <label><input type="radio" name="mode" value="replay"> Replay a recorded run</label> &nbsp;
+ <span id="livebox"><label><input type="checkbox" id="attach"> game already running (read its files from the start)</label></span>
+ <span id="repbox" style="display:none">Recorded run <select id="run"></select></span>
+ &nbsp; <button id="go" onclick="start()">Start</button> <button id="stop" class="stop" onclick="stopIt()" disabled>Stop</button> &nbsp; <button id="recbtn" onclick="recToggle()">Record: OFF</button> <span class="small" id="recinfo"></span>
+ <div class="small" id="msg">Reads only the files the game writes. It does not start the game. Grey = no data source, never faked.</div></div>
+<div class="box"><div class="verdict" id="verdict">No session</div><div class="small" id="meta"></div></div>
+<div class="grid" id="grid"></div>
+<div class="box" id="sgbox"><h2>Live surgery <span class="small">switch things while the game runs - no restart. Every flip is logged in the timeline below.</span></h2>
+ <div class="small" id="sghint"></div><div id="sgtab"></div>
+ <div style="margin-top:6px"><button onclick="sgReset()">Back to launch values (all switches)</button></div>
+ <details style="margin-top:6px"><summary class="small">Needs a restart (not switchable while running)</summary><div id="sgrestart" class="small"></div></details>
+ <h2>What each flip did <span class="small">checks 15 s before vs after the flip (the first 6 s after are skipped; "measuring" until 8 s of data)</span></h2><div id="sgimpact" class="small">-</div>
+ <h2>Auto A/B <span class="small">for each switch: OFF, ON, ON, OFF for a fixed window each; winners go to a new recommended profile (never saud_settings.ini)</span></h2>
+ <div class="small">Play the same way during the whole pass. <label>window <input id="abwin" size="3" value="25"> s</label>
+  <label>ignore first <input id="absettle" size="2" value="6"> s</label> <button id="abgo" onclick="abStart()">Start auto A/B</button> <button id="abstop" class="stop" onclick="abStop()" disabled>Stop</button></div>
+ <div class="small" id="abkeys"></div><div id="abstate" class="small"></div><div id="abtable"></div></div>
+<div class="box"><h2>Timeline <label class="small"><input type="checkbox" id="showdata"> also show "data appeared / lost" lines</label></h2>
+ <div id="tl"></div></div>
+<div class="box"><h2>Saved sessions</h2><div id="sess" class="small">-</div></div>
+<div class="box"><h2>Checks, data sources and thresholds</h2><div id="rules" class="small"></div></div>
+<script>
+const T=new URLSearchParams(location.search).get('t'); let cur='', timer=null, viewRunning=false;
+async function api(p,b){const u=p+(p.includes('?')?'&':'?')+'t='+T;const r=b?await fetch(u,{method:'POST',body:JSON.stringify(b)}):await fetch(u);return r.json()}
+function esc(s){return String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function mode(){return document.querySelector('input[name=mode]:checked').value}
+document.querySelectorAll('input[name=mode]').forEach(r=>r.onchange=()=>{livebox.style.display=mode()=='live'?'':'none';repbox.style.display=mode()=='replay'?'':'none'});
+document.getElementById('showdata').onchange=()=>{if(last)drawTL(last.events)};
+let last=null;
+async function init(){document.getElementById('pflink').href='/?t='+T;
+ const g=await api('/api/games'); game.innerHTML=g.games.map(x=>`<option value="${x.title_id}">${x.title_id} - ${esc(x.game)}</option>`).join('');
+ const q=new URLSearchParams(location.search).get('game')||g.default; if(q) game.value=q; game.onchange=loadRuns;
+ const c=await api('/api/live/checks');
+ rules.innerHTML='<table><tr><th>ID</th><th>Check</th><th>Data source</th><th>Rule</th></tr>'+c.checks.map(x=>`<tr><td>${x.id}</td><td>${esc(x.title)}</td><td>${esc(x.source)}</td><td>${esc(x.rule)}</td></tr>`).join('')+'</table><div class="small">Each check is evaluated once per second of session time; a colour change counts after 2 ticks (3 to get better) and is stamped with its first tick.</div>';
+ await loadRuns(); await loadSessions();
+ const s=await api('/api/live/sessions'); if(s.running){cur=s.current; poll(true)}}
+async function loadRuns(){const r=await api('/api/live/recorded?game='+game.value); run.innerHTML=(r.runs||[]).map(x=>`<option value="${esc(x.name)}">${esc(x.name)} (${x.files.join('+')})</option>`).join('')}
+async function start(){msg.textContent='starting ...'; const r=await api('/api/live/start',{game:game.value,mode:mode(),run:run.value,attach:attach.checked});
+ if(r.error){msg.textContent=r.error;return} cur=r.dir; msg.textContent=(r.mode=='replay'?'replaying ':'watching live: ')+r.dir; poll(true)}
+async function stopIt(){await api('/api/live/stop',{}); msg.textContent='stopping ...'}
+function poll(on){ if(timer) clearInterval(timer); if(on){tick(); timer=setInterval(tick,1000)} }
+async function tick(){const s=await api('/api/live/state?dir='+encodeURIComponent(cur)); if(s.error&&!s.checks){msg.textContent=s.error;return}
+ if(s.checks) draw(s); go.disabled=!!s.running; stop_.disabled=!s.running;
+ if(!s.running&&s.checks&&!s.starting){poll(false); loadSessions(); const f=await api('/api/live/session?dir='+encodeURIComponent(cur)); if(f.events){last.events=f.events;drawTL(f.events)}}}
+const stop_=document.getElementById('stop');
+function strip(h,id){let c=document.getElementById('h_'+id); if(!c) return; c.width=Math.max(1,h.length); const x=c.getContext('2d');
+ const col={g:'#3fd06a',y:'#f0c040',r:'#ff5a5a','-':'#555'}; for(let i=0;i<h.length;i++){x.fillStyle=col[h[i]];x.fillRect(i,0,1,10)}}
+function draw(s){last=s; const o=s.overall;
+ verdict.innerHTML=`<span class="${o.status}">${esc(o.text)}</span> &nbsp; <span class="small">session time ${s.clock} (${s.t} s)${s.running?' - running':' - finished'}${s.waiting_for_game?' - waiting for the game to write its files':''}${s.alive===false?' - game process ended':''}</span>`;
+ meta.textContent=`${s.game}  mode ${s.mode}  cap ${s.cap} fps  display ${s.refresh} Hz  sources seen: `+Object.entries(s.sources).filter(e=>e[1]).map(e=>e[0]).join(', ')+(s.error?'  ERROR: '+s.error:'');
+ if(!document.getElementById('c_'+s.checks[0].id)) grid.innerHTML=s.checks.map(c=>`<div class="card" id="c_${c.id}"><div class="hd"><b>${c.id} ${esc(c.title)}</b><span class="small">${c.group}</span></div><div class="st" id="s_${c.id}"></div><div class="dt" id="d_${c.id}"></div><canvas id="h_${c.id}" height="10"></canvas></div>`).join('');
+ for(const c of s.checks){const e=document.getElementById('s_'+c.id); e.className='st '+c.status; e.textContent=c.status.toUpperCase()+(c.value!==null&&c.value!==undefined?'  '+c.value:'');
+  document.getElementById('d_'+c.id).innerHTML=esc(c.detail)+`<div>since ${c.since}</div>`; strip(s.history[c.id]||'',c.id)}
+ drawTL(s.events)}
+function drawTL(ev){const sd=showdata.checked; const rows=(ev||[]).filter(e=>sd||e.kind=='status'||e.kind=='toggle').slice().reverse();
+ tl.innerHTML=rows.length?'<table><tr><th>Time</th><th>Check</th><th>Change</th><th>What was measured</th></tr>'+rows.map(e=>`<tr><td>${e.clock}</td><td>${e.check} <span class="small">${esc(e.title)}</span></td><td><span class="${e.from}">${e.from}</span> &rarr; <span class="${e.to}">${e.to}</span></td><td>${esc(e.detail)}</td></tr>`).join('')+'</table>':'<span class="small">No colour changes yet.</span>'}
+async function loadSessions(){const s=await api('/api/live/sessions'); sess.innerHTML=(s.sessions.length?'<table><tr><th>Session</th><th>Mode</th><th>Length</th><th>Result</th><th></th></tr>'+s.sessions.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.mode}</td><td>${x.duration_s===null?'':x.duration_s+' s'}</td><td>${esc(x.overall)}</td><td><button onclick="view('${x.name}')">Open</button></td></tr>`).join('')+'</table>':'none yet')+'<div class="small">Files per session: live_sessions\\&lt;name&gt;\\timeline.csv, ticks.csv, session.json</div>'}
+async function view(n){cur=n; const s=await api('/api/live/state?dir='+encodeURIComponent(n)); if(s.checks){draw(s); if(!s.running){const f=await api('/api/live/session?dir='+encodeURIComponent(n)); if(f.events){last.events=f.events;drawTL(f.events)}} else poll(true)} }
+// ---- live surgery panel
+let sgBusy=false, abKeysDone=false;
+async function sgSet(k,v){const r=await api('/api/live/surgery/set',{key:k,value:v}); if(r.error) alert(r.error); sgPoll()}
+async function sgReset(){await api('/api/live/surgery/reset',{}); sgPoll()}
+function sgDraw(d){ if(d.error){sghint.textContent=d.error;return}
+ sghint.textContent=(d.hint||('control file: '+d.ctl))+(d.session_running?'':'  (the live board is not running: flips are not logged in a timeline)');
+ const bs={launch:'launch value',applied:'applied by the game',sent:'sent, waiting for the game',unsupported:'not in this build'};
+ let h='<table><tr><th>Switch</th><th>Live?</th><th>Value now</th><th>Set</th><th>State</th><th>What it does / needs</th></tr>',grp='';
+ for(const r of d.switches){ if(r.group!=grp){grp=r.group;h+=`<tr><td colspan=6 class="small"><b>${esc(grp)}</b></td></tr>`}
+  const cur=r.requested===null||r.requested===undefined?'launch ('+esc((r.values.find(x=>x.v==r.launch)||{label:r.launch}).label)+')':esc((r.values.find(x=>x.v==r.requested)||{label:r.requested}).label);
+  h+=`<tr><td><b>${esc(r.title)}</b><div class="small">${esc(r.env)}</div></td><td class="green">LIVE</td><td>${cur}</td><td>`+r.values.map(x=>`<button ${r.supported?'':'disabled'} style="padding:3px 8px;margin:1px;${r.requested===x.v?'outline:2px solid #3fd06a':''}" onclick="sgSet('${r.key}',${x.v})">${esc(x.label)}</button>`).join('')+`<button ${r.supported?'':'disabled'} style="padding:3px 8px;margin:1px;background:#555" onclick="sgSet('${r.key}','default')">launch</button></td><td class="${r.state=='applied'?'green':r.state=='unsupported'?'grey':'yellow'}">${bs[r.state]||r.state}</td><td class="small">${esc(r.effect)}${r.needs?'<div>Needs: '+esc(r.needs)+'</div>':''}</td></tr>`}
+ sgtab.innerHTML=h+'</table>';
+ sgrestart.innerHTML='<table>'+d.restart_only.map(x=>`<tr><td class="red">RESTART</td><td>${esc(x.title)}</td><td>${esc(x.why)}</td></tr>`).join('')+'</table>'}
+function sgCell(c,b,a){const f=(x)=>x?`<span class="${x[0]}">${x[1]===null?'-':x[1]}</span>`:'-'; return f(b&&b[c])+' -> '+f(a&&a[c])}
+function sgImpact(d){ const t=d.toggles||[]; if(!t.length){sgimpact.textContent='no flips yet';return}
+ const cs=['FPS','P95','HIT','JIT','PSO','AUD','LATE','ADEV','SPU'];
+ sgimpact.innerHTML='<table><tr><th>Time</th><th>Flip</th><th>from</th><th>to</th>'+cs.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+t.slice().reverse().map(x=>`<tr><td>${x.clock}</td><td>${esc(x.key)} <span class="small">${esc(x.source)}</span></td><td>${x.from===null?'launch':x.from}</td><td>${x.to===null?'launch':x.to}</td>`+(x.measuring?`<td colspan=9 class="grey">measuring ... (${x.after_s} s of data after the flip)</td>`:cs.map(c=>'<td>'+sgCell(c,x.before,x.after)+'</td>').join(''))+'</tr>').join('')+'</table>'}
+async function abStart(){const keys=[...document.querySelectorAll('.abk:checked')].map(x=>x.value); const r=await api('/api/live/surgery/ab/start',{keys,window_s:+abwin.value,settle_s:+absettle.value}); if(r.error) alert(r.error); sgPoll()}
+async function abStop(){await api('/api/live/surgery/ab/stop',{}); sgPoll()}
+function abDraw(d){ if(d.error){abstate.textContent=d.error;return}
+ if(!abKeysDone&&(d.eligible||d.table)){abKeysDone=true; const el=d.eligible||Object.keys(d.table?{}:{}); abkeys.innerHTML='Switches in the pass: '+(d.eligible||[]).map(k=>`<label style="margin-right:8px"><input type="checkbox" class="abk" value="${k}" checked> ${k}</label>`).join('')}
+ abgo.disabled=!!d.running; abstop.disabled=!d.running;
+ if(d.phase=='idle'){abstate.textContent='';return}
+ abstate.innerHTML=`<b>${d.phase}</b> ${d.running?`- ${esc(d.key)} ${d.variant}, ${d.left_s} s left in this window (${d.done} of ${d.total} windows)`:''} ${d.error?'<span class="red">'+esc(d.error)+'</span>':''} ${d.profile&&d.profile.ctl?'<div>Recommended profile: '+esc(d.profile.ctl)+(d.profile.bat?'<br>New launch bat: '+esc(d.profile.bat):'')+'</div>':''}`;
+ const t=d.table||[]; abtable.innerHTML=t.length?'<table><tr><th>Switch</th><th>OFF numbers</th><th>ON numbers</th><th>Winner</th><th>Recommended</th><th>Turned green</th><th>Why</th></tr>'+t.map(r=>`<tr><td><b>${esc(r.switch)}</b><div class="small">${esc(r.class)}</div></td><td class="small">${esc(r.off)}</td><td class="small">${esc(r.on)}</td><td>${esc(r.winner)}</td><td>${esc(r.recommended)}</td><td>${esc(r.turned_green)}</td><td class="small">${esc(r.reason)}</td></tr>`).join('')+'</table>':''}
+async function recToggle(){const on=recbtn.dataset.on=='1'; const r=await api('/api/live/record/'+(on?'stop':'start'),{}); if(r.error) alert(r.error); recPoll()}
+function recDraw(d){ if(d.error){recinfo.textContent=d.error;return}
+ recbtn.dataset.on=d.on?'1':'0'; recbtn.textContent='Record: '+(d.on?'ON':'OFF'); recbtn.style.background=d.on?'#b3261e':''; recbtn.style.color=d.on?'#fff':'';
+ let t=d.on?`recording ${d.elapsed_s} s - ${d.video?'video + timeline':'timeline only'} - ${d.dir}`:(d.files&&d.dir?`saved: ${d.path}\\replay.html (${Object.entries(d.files).map(([k,v])=>k+' '+v+' B').join(', ')})`:''); 
+ if(d.video_status) t+=' | '+d.video_status; if(!d.on&&!d.ffmpeg_found) t+=' | ffmpeg not found: timeline only'; recinfo.textContent=t}
+async function recPoll(){try{recDraw(await api('/api/live/record/state'))}catch(e){}}
+setInterval(recPoll,2000);
+async function sgPoll(){ if(sgBusy) return; sgBusy=true; try{ sgDraw(await api('/api/live/surgery/list?game='+game.value)); sgImpact(await api('/api/live/surgery/toggles?game='+game.value)); abDraw(await api('/api/live/surgery/ab/state?game='+game.value)) }catch(e){} sgBusy=false}
+setInterval(sgPoll,2000); setTimeout(sgPoll,800);
+init();
+</script></body></html>

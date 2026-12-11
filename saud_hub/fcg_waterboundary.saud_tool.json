@@ -1,0 +1,30 @@
+{
+ "schema": "saud_tool/1",
+ "license": "AGPL-3.0-or-later",
+ "name": "fcg_waterboundary",
+ "area": "Diagnose",
+ "purpose": "Water Boundary Mode of Part Switch: two spots (dry/wet), water visible in the picture vs the game's water flag (guest memory), A -> B -> A with one switch.",
+ "file": "fcg_waterboundary.py",
+ "path": "sfauto\\tools\\saud_hub\\fcg_waterboundary.py",
+ "run": "python saud_hub.py --game <KEY> --partswitch --water plan|learn|run|report [--switch ID] [--water-dir DIR] --json",
+ "inputs": "partswitch_profiles\\<TITLE_ID>.json (water_boundary)",
+ "outputs": "partswitch_results\\<stamp>_water_*\\",
+ "games": [
+  "BCES00301"
+ ],
+ "starts_game": true,
+ "kind": "py",
+ "tests": "test_waterboundary.py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python test_waterboundary.py, run twice by hub_audit.py (20261208_100734)",
+  "date": "20261208",
+  "detail": "ALL OK; 27 OK checks; deterministic"
+ },
+ "perm_level": 4,
+ "perm_level_by": "author",
+ "perm_reason": "learn/run start the game through the Part Switch harness (take/release GAME_LOCK); plan/report are read-only",
+ "note": "A passing self-test proves the tool on its own known case; it is not Level 4 verification of a game change.",
+ "generated_by": "Claude (author manifest, 2026-12-08)"
+}

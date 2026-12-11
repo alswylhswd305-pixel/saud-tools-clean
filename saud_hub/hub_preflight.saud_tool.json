@@ -1,0 +1,20 @@
+{
+ "schema": "saud_tool/1",
+ "license": "AGPL-3.0-or-later",
+ "name": "hub_preflight",
+ "area": "Play",
+ "purpose": "Pre-flight board: turn fixes / settings of a converted game on or off (launch profile -> new PLAY_*_PREFLIGHT_*.bat), then check it before playing in 3 stages: 1 offline checks (link/build, math, physics, graphics, lock), 2 optional silent boot (minimized, muted, fixed time, log parsed), 3 Play.",
+ "file": "hub_preflight.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_preflight.py",
+ "run": "START_PREFLIGHT.bat (window) | python hub_preflight.py check --game BLJM60313 | python saud_hub.py --preflight check --game BLJM60313",
+ "inputs": "preflight_profiles\\<TITLE>.json, the game's PLAY_*.bat (read only), game exe (read-only byte scan), learned\\stale_builds.json, hub_cache\\fix_memory.json, hidden_objects_profiles, inspectors\\physics, ..\\test_imgdiff.py, GAME_LOCK.txt",
+ "outputs": "preflight_profiles\\launch\\<TITLE>__<name>.json, PLAY_<TITLE>_PREFLIGHT_<name>.bat in the game folder, preflight_runs\\<stamp>_*_silent\\ (log, frametime.csv, silent_board.json, GAME_LOCK.before.txt)",
+ "games": ["BLJM60313"],
+ "starts_game": true,
+ "kind": "py",
+ "tests": "test_hub_preflight.py",
+ "perm_level": 2,
+ "perm_reason": "stage 1 reads only; silent boot and Play start the game (silent boot only when GAME_LOCK is free, with its own lock line, restored after); never edits an exe or an existing bat",
+ "note": "Green = every listed rule passed, not proof the whole game works. Silent boot only sees boot/title.",
+ "generated_by": "Salem (author manifest, 2026-12-08)"
+}

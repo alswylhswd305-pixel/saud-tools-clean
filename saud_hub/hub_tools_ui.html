@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><title>SAUD Hub Tools</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#30363d;--text:#e6edf3;--muted:#8b949e;--mono:Consolas,monospace;--ok:#7ee787;--warn:#e3b341;--bad:#ff9b9b}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px} h2{margin:0 0 4px;font-size:22px} h3{margin:18px 0 6px;font-size:14px;color:#cfe3ff}
+.muted{color:var(--muted)} .mono{font-family:var(--mono);font-size:11px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer} button:hover{border-color:#8b949e}
+button.on{background:#1f6feb;border-color:#1f6feb} button[disabled]{opacity:.4;cursor:not-allowed}
+input{background:#0d1117;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+table{border-collapse:collapse;width:100%} td,th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+details{margin:6px 0;border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--panel)} summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:8px;max-height:420px;overflow:auto;font-family:var(--mono);font-size:12px}
+.okb{color:var(--ok)} .warnb{color:var(--warn)} .badb{color:var(--bad)} .missing{color:var(--bad)}
+.lv{display:flex;gap:8px;flex-wrap:wrap} .lvc{flex:1 1 220px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel)}
+.lvc b{display:block} .lvc.allowed{border-color:#238636} .lvc.later{opacity:.75} .lvc.locked{border-color:#8e2f2f}
+.st{font-weight:700;font-size:12px} .allowed .st{color:var(--ok)} .later .st{color:var(--warn)} .locked .st{color:var(--bad)}
+.badge{display:inline-block;border-radius:4px;padding:0 6px;font-size:11px;font-weight:700;border:1px solid var(--line)}
+.badge.allowed{color:var(--ok);border-color:#238636} .badge.later{color:var(--warn);border-color:#9e6a03} .badge.locked{color:var(--bad);border-color:#8e2f2f}
+.ev{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0;background:var(--panel)} .src{color:var(--muted);font-size:11px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#238636;color:#fff;border-radius:8px;padding:8px 14px;opacity:0;transition:opacity .2s;max-width:80vw}
+#toast.err{background:#8e2f2f}
+</style></head><body><div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div><h2>SAUD Hub Tools</h2>
+  <div class="muted" id="sub">every tool with a saud_tool.json next to it appears here by itself; nothing is merged into the hub</div></div>
+  <button id="rescan" title="look for new saud_tool.json files">Rescan</button></div>
+<h3>Permission levels</h3><div class="lv" id="levels"></div>
+<div class="muted" style="margin-top:4px">The hub runs Level 1-2 tools only. A tool above that is refused (not started). Levels 3-5 cannot be switched on from this window.</div>
+<div id="mgr" class="muted" style="margin-top:10px"></div>
+<h3>Areas</h3><div id="areas" class="muted">loading…</div>
+<h3>Freeze diagnosis (read-only, Level 1-2 tools)</h3>
+<div class="muted">reads the files of a finished run of the current game (result, boot log, host stacks), runs sbr_find_missing and looks up past notes. It starts no game and changes no file of a build.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><input id="tag" type="text" placeholder="run tag, e.g. cl1e2" style="width:200px">
+  <input id="rpcs3" type="text" placeholder="RPCS3 log of this game (optional, for the call-order step)" style="width:380px"><button id="diag" class="on">Diagnose</button></div>
+<pre id="diagOut" style="display:none"></pre>
+<h3>Fix memory (what past notes say)</h3>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="q" type="search" placeholder="symptom, e.g. game freezes, black screen, stretched geometry" style="width:480px"><button id="ask" class="on">Ask</button>
+  <button id="reindex" title="re-read the notes">Re-index notes</button><span id="memNote" class="muted"></span></div>
+<div id="mem" style="margin-top:6px"></div>
+<h3>Tool details</h3><pre id="info" style="display:none"></pre>
+</div><div id="toast"></div>
+<script>
+/*@@BOOT@@*/
+const TOKEN = window.FCG_TOKEN || new URLSearchParams(location.search).get("t") || "";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let toastT = 0;
+const OPEN = (new URLSearchParams(location.search).get("open") || "").split(",");   // ?open=Diagnose,Manager opens those areas at start
+function toast(t, err) { const el = $("toast"); el.textContent = t; el.classList.toggle("err", !!err); el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 4500); }
+async function api(path, body) {
+  const r = await fetch(path, {method: body ? "POST" : "GET", headers: Object.assign({"X-FCG-Token": TOKEN}, body ? {"Content-Type": "application/json"} : {}), body: body ? JSON.stringify(body) : undefined});
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((j && j.error) || ("HTTP " + r.status));
+  return j;
+}
+const VER = {"selftest-ran": ["verified: self-test ran", "okb"], "help-ran": ["verified: --help ran", "okb"], "syntax-only": ["syntax checked only", "warnb"],
+  "not-run": ["not run (file check only)", "warnb"], "failed": ["FAILED when tried", "badb"], "missing": ["file missing", "badb"]};
+async function load(refresh) {
+  try {
+    const r = await api("/api/toolbox" + (refresh ? "?refresh=1" : ""));
+    $("levels").innerHTML = r.levels.map(l => `<div class="lvc ${l.state}"><span class="st">${esc(l.word)}</span><b>Level ${l.level} · ${esc(l.name)}</b><span class="muted">${esc(l.text)}</span></div>`).join("");
+    const m = r.manager || {};
+    $("mgr").innerHTML = `<b>Manager:</b> game lock: <span class="mono">${esc((m.lock || "none").slice(0, 160))}</span> — ${m.lock_free ? "free" : "<b>held</b>"} · running game windows: ${(m.running || []).length ? esc(m.running.join(" | ")) : "none"}`
+      + ((m.chat_last_headings || []).length ? `<br>last chat notes: ${m.chat_last_headings.map(esc).join(" · ")}` : "");
+    const nref = r.areas.reduce((n, a) => n + a.tools.filter(t => t.perm && !t.perm.ok).length, 0);
+    $("sub").textContent = `${r.total} tools found for ${r.game_name || r.game || "all games"} · ${nref} are above Level ${r.allowed_max} and refused · manifests ${r.cached ? "from cache" : "scanned just now"}`;
+    $("areas").innerHTML = r.areas.filter(a => a.count || a.missing).map(a => `<details ${a.missing || OPEN.includes(a.area) ? "open" : ""}><summary>${esc(a.area)} — ${a.missing ? '<span class="missing">MISSING: no tool found for this area</span>' : `${a.count} tools, ${a.verified} verified`}</summary>
+      <div class="muted">${esc(a.help)}</div>
+      ${a.count ? `<table>${a.tools.map(t => { const lv = VER[t.level] || [t.level, "warnb"]; const p = t.perm || {ok: true, level: 2, state: "allowed", by: "inferred"};
+        return `<tr><td><b>${esc(t.name)}</b></td><td>${esc((t.purpose || "").slice(0, 140))}</td>
+        <td><span class="badge ${p.state}" title="${esc(p.reason || "")} (${esc(p.by)}: ${esc(p.why || "")})">L${p.level}${p.by === "inferred" ? "*" : ""}</span> ${p.ok ? "" : '<span class="badb">refused</span>'}</td>
+        <td class="${lv[1]}">${esc(lv[0])}${t.verified_on ? " · " + esc(t.verified_on) : ""}</td><td>${t.starts_game ? '<span class="warnb">starts a game</span>' : ""}</td>
+        <td><button data-i="${esc(t.id)}" data-a="info">Info</button> <button data-i="${esc(t.id)}" data-a="folder">Folder</button>${t.launch ? ` <button data-i="${esc(t.id)}" data-a="launch" class="on" ${p.ok ? "" : "disabled title=\"refused: above the allowed level\""}>Open tool</button>` : ""}</td></tr>`; }).join("")}</table>
+      <div class="muted">L = permission level; * = inferred by the hub (the manifest does not declare it).</div>` : ""}</details>`).join("");
+    $("areas").querySelectorAll("button[data-a]").forEach(b => b.onclick = () => act(b.dataset.i, b.dataset.a));
+  } catch (e) { $("areas").textContent = "error: " + e.message; }
+}
+async function act(id, a) {
+  try {
+    if (a === "info") {
+      const t = await api("/api/tool?id=" + encodeURIComponent(id)); const o = $("info"); o.style.display = "block";
+      o.textContent = [`${t.name}  [${t.area}]`, t.purpose, "", "file:    " + t.abs, "inputs:  " + t.inputs, "outputs: " + t.outputs, "games:   " + (t.games || []).join(", "),
+        "permission: Level " + t.perm.level + " (" + t.perm.name + ") - " + t.perm.state.toUpperCase() + " - " + t.perm.by + ": " + t.perm.why, t.perm.reason,
+        "verified: " + t.level + (t.verification ? "  (" + t.verification.how + ", " + t.verification.date + ")" : ""), t.verification && t.verification.detail ? "detail:  " + t.verification.detail : "",
+        "", t.how_to_start, "", t.usage ? "--help output:\n" + t.usage : ""].join("\n");
+      o.scrollIntoView({block: "nearest"});
+    } else { await api("/api/tool_action", {id: id, action: a}); toast(a === "folder" ? "opened in Explorer" : "tool opened"); }
+  } catch (e) { toast(e.message, true); }
+}
+const memHtml = r => `<div class="muted">${r.matches} notes match: ${(r.symptoms || []).map(esc).join(", ") || "(no known symptom word; plain word search)"} · index built ${esc(r.built || "")}</div>`
+  + (r.results || []).map(n => `<div class="ev"><div class="src">${esc(n.kind)} · ${esc((n.symptoms || []).join(", "))}${(n.games || []).length ? " · " + esc(n.games.join(", ")) : ""}</div>${esc(n.text)}<div class="mono muted">${esc(n.source)}</div></div>`).join("");
+$("rescan").onclick = () => load(true);
+$("ask").onclick = async () => { try { $("mem").innerHTML = memHtml(await api("/api/memory?q=" + encodeURIComponent($("q").value))); } catch (e) { toast(e.message, true); } };
+$("q").onkeydown = e => { if (e.key === "Enter") $("ask").onclick(); };
+$("reindex").onclick = async () => { $("memNote").textContent = "reading notes…"; try { const r = await api("/api/memory?refresh=1&limit=1&q=" + encodeURIComponent($("q").value || "freeze")); $("memNote").textContent = "indexed " + r.built; } catch (e) { toast(e.message, true); } };
+$("diag").onclick = async () => {
+  const o = $("diagOut"); o.style.display = "block"; o.textContent = "running…";
+  try { const r = await api("/api/diagnose", {tag: $("tag").value, rpcs3_log: $("rpcs3").value.trim()}); o.textContent = r.markdown + "\n\nreport files: " + r.out_dir; }
+  catch (e) { o.textContent = "error: " + e.message; }
+};
+load(false);
+</script></body></html>

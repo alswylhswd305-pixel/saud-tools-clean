@@ -1,0 +1,23 @@
+{
+    "schema":  "saud_tool/1",
+    "license":  "AGPL-3.0-or-later",
+    "name":  "hub_live",
+    "area":  "Play",
+    "purpose":  "LIVE board: the pre-flight checks while a converted PS3 game plays. 11 checks (FPS, frame-time p95, hitches, pacing jitter, shader/PSO stalls, audio holes, port-writer late, audio device slips, SPU interpreter time, new SPU sites, crash lines) go green/yellow/red/grey once per second from files the game already writes; every colour change is logged to a timeline (02:14 AUDIO red, 02:31 AUDIO green). Fixed thresholds, no AI; a check with no data source is grey, never faked. Replays recorded runs through the same code. LIVE SURGERY panel (hub_surgery.py): runtime switches (aniso, FXAA, vsync, fps cap, HUD, frame gen, HDR, polygon offset, texture gamma, display textures, FP memo, audio drift/follow/rate log) written to saud_live.ctl that the PLAY_\u003cTITLE\u003e_Live exe polls while running; every flip is a toggle event on the timeline with before/after numbers; Auto A/B flips each switch OFF/ON/ON/OFF for a fixed window and writes a recommended profile + a new bat (never touches saud_settings.ini or stable bats).",
+    "file":  "hub_live.py",
+    "path":  "sfauto\\tools\\saud_hub\\hub_live.py",
+    "run":  "python saud_hub.py --live --game BLJM60313 [--attach] | python saud_hub.py --live --replay --run-dir DIR | START_LIVE.bat (window, Live page)",
+    "inputs":  "game frames CSV (FRAMELOG), game stdout log, optional AUDIO_RATE log lines, mix dump (AUDIO_WAV), spu_profile.csv / spu_profile_ts.jsonl; all read only",
+    "outputs":  "live_sessions\\\u003cstamp\u003e_\u003cTITLE\u003e_\u003clive|replay\u003e\\timeline.csv, ticks.csv, state.json, session.json; live_ab\\ab_\u003cstamp\u003e_\u003cTITLE\u003e\\ (A/B table), live_profiles\\recommended_\u003cTITLE\u003e_\u003cstamp\u003e.{json,ctl}",
+    "games":  [
+                  "BLJM60313"
+              ],
+    "starts_game":  false,
+    "kind":  "py",
+    "tests":  "test_hub_live.py, test_hub_surgery.py",
+    "perm_level":  1,
+    "perm_reason":  "reads the files a running game writes and writes only inside live_sessions; never starts a game, never edits an exe, bat or log",
+    "note":  "Grey = no data source or not enough data. AUD/LATE/SPU need AUDIO_RATE=1 / a mix dump / SAUD_PROFILE=1 (python hub_live.py --env-hint). Log lines carry no clock: in a replay their time is accurate to about 5 s.",
+    "generated_by":  "Salem (author manifest, 2026-12-08)",
+    "surgery_note":  "Switches need the exe build_system_ui_v2_3_live (ack files saud_live.ack_gfx.txt / saud_live.ack_audio.txt prove support). Restart-only items are listed in the panel. Env SAUD_LIVE_OFF=1 disables the mechanism."
+}

@@ -1,0 +1,26 @@
+{
+ "license": "AGPL-3.0-or-later",
+ "schema": "saud_tool/1",
+ "name": "fcg_partswitch",
+ "area": "Diagnose",
+ "purpose": "Part Switch: switch off one lifted/runtime part at a time in a test copy (A -> B -> A) or compare saved runs offline.",
+ "file": "fcg_partswitch.py",
+ "path": "sfauto\\tools\\saud_hub\\fcg_partswitch.py",
+ "run": "python fcg_partswitch.py --profile partswitch_profiles\\BCES00301.json [--offline]",
+ "inputs": "partswitch_profiles\\<TITLE_ID>.json, saved run shots/logs",
+ "outputs": "partswitch_results\\<stamp>\\results.json and comparison images",
+ "games": ["BCES00301", "BLUS30471"],
+ "starts_game": true,
+ "kind": "py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python test_partswitch.py (hub_audit pass 2x deterministic)",
+  "date": "2026-12-09",
+  "detail": "Matches hub_level_overrides.json floor (Level 3)"
+ },
+ "perm_level": 3,
+ "perm_level_by": "author",
+ "perm_reason": "Part Switch runs the game on a test copy with one part switched off (Level 3 Isolated Experiment)",
+ "generated_by": "author"
+}

@@ -1,0 +1,26 @@
+{
+ "license": "AGPL-3.0-or-later",
+ "schema": "saud_tool/1",
+ "name": "hub_pipeline",
+ "area": "Diagnose",
+ "purpose": "SAUD Hub read-only chained diagnosis pipeline: runs freeze evidence, host stacks, sbr_find_missing, smart_queue, fix_memory, hub_learned, physics_inspector, and live replay in parallel.",
+ "file": "hub_pipeline.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_pipeline.py",
+ "run": "python hub_pipeline.py --game BCES00301 --tag <run_tag> [--rpcs3-log FILE]",
+ "inputs": "--game, --tag, --boot-log, --results-json, --run-dir, --functions, --rpcs3-log, --frames",
+ "outputs": "hub_cache\\diagnosis\\<game>_<tag>_<stamp>\\diagnosis.md and diagnosis.json",
+ "games": ["*"],
+ "starts_game": false,
+ "kind": "py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python test_hubtools.py (T3Pipeline)",
+  "date": "2026-12-09",
+  "detail": "Read-only chained diagnosis with per-step hub_levels.require guard"
+ },
+ "perm_level": 2,
+ "perm_level_by": "author",
+ "perm_reason": "Reads finished run outputs and chains Level 1-2 diagnostic tools only; never starts a game",
+ "generated_by": "author"
+}

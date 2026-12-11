@@ -1,0 +1,26 @@
+{
+ "license": "AGPL-3.0-or-later",
+ "schema": "saud_tool/1",
+ "name": "hub_record",
+ "area": "Compare",
+ "purpose": "SAUD Hub live session recorder: captures the live board timeline, per-second ticks, and optional external ffmpeg window video into replay.html.",
+ "file": "hub_record.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_record.py",
+ "run": "Used by hub_live.py / live_ui.html (Record ON/OFF)",
+ "inputs": "Live board ticks/events, optional game process image from preflight profile",
+ "outputs": "live_sessions\\rec_<stamp>\\timeline.csv, ticks.csv, recording.json, replay.html, optional video.mp4",
+ "games": ["*"],
+ "starts_game": false,
+ "kind": "py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python test_hub_record.py",
+  "date": "2026-12-09",
+  "detail": "Read-only capture of live board state; external ffmpeg process only"
+ },
+ "perm_level": 2,
+ "perm_level_by": "author",
+ "perm_reason": "Records read-only live board telemetry and optional window video without modifying the game",
+ "generated_by": "author"
+}

@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later
+     See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
+     First Connection Game -- the window of the function map (served by fcg_app.pyw, no external files). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAUD Hub</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --line:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff;
+  --g:#2fbf71; --y:#e3b341; --r:#f85149; --d:#9aa7b8; --in:#58a6ff; --out:#d2a8ff;
+  --mono:"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:hover{border-color:#8b949e}
+button.on{background:#1f6feb33;border-color:var(--accent);color:#cfe3ff}
+button:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=search],textarea{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:5px 8px;outline:none;width:100%}
+input:focus,textarea:focus{border-color:var(--accent)}
+#app{display:grid;grid-template-rows:auto auto 1fr;height:100%}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+#gameSel{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;flex:0 0 auto;max-width:92vw;cursor:pointer}
+#gameSel:hover{border-color:#8b949e}
+#gameSel option{background:#161b22;color:var(--text)}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand b{font-size:15px;letter-spacing:.2px}
+.brand small{color:var(--muted)}
+.logo{width:20px;height:20px}
+#searchWrap{position:relative;flex:0 1 380px;min-width:180px}
+#results{position:absolute;top:34px;left:0;right:0;max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;z-index:30;display:none;box-shadow:0 8px 24px #0008}
+#results .row{padding:6px 10px}
+.seg{display:flex}
+.seg button{border-radius:0;margin-left:-1px}
+.seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.score{display:flex;align-items:center;gap:10px;margin-left:auto;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;padding:2px 6px;border-radius:6px;border:1px solid transparent}
+.chip.off{opacity:.35}
+.chip:hover{border-color:var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dot.s3{background:var(--d);border-radius:2px} .dot.s0{background:var(--g)} .dot.s1{background:var(--y)} .dot.s2{background:var(--r);border-radius:2px;transform:rotate(45deg) scale(.85)}
+.bar{width:150px;height:8px;border-radius:4px;overflow:hidden;display:flex;background:#21262d}
+.bar i{display:block;height:100%}
+#trail{display:flex;gap:4px;align-items:center;padding:4px 12px;border-bottom:1px solid var(--line);background:#0f141a;min-height:30px;overflow-x:auto;white-space:nowrap;color:var(--muted)}
+#trail .crumb{padding:1px 8px;border-radius:10px;border:1px solid var(--line);cursor:pointer;color:var(--text);display:inline-flex;gap:5px;align-items:center}
+#trail .crumb.cur{border-color:var(--accent)}
+main{display:grid;grid-template-columns:1fr 430px;min-height:0}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+canvas#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+canvas#map.drag{cursor:grabbing}
+#legend{position:absolute;left:10px;bottom:10px;background:#161b22e6;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;pointer-events:none}
+#legend .k{display:flex;align-items:center;gap:7px}
+#tools{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+#tip{position:absolute;pointer-events:none;background:#000d;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;display:none;z-index:5;max-width:420px}
+#busy{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-size:12px;display:none;z-index:6}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;min-height:0}
+.sec{padding:12px 14px;border-bottom:1px solid var(--line)}
+.sec h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.fname{font-size:18px;font-weight:600;word-break:break-all;margin:2px 0}
+.sub{color:var(--muted);font-size:12px}
+.mono{font-family:var(--mono);font-size:12px}
+.badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;border:1px solid}
+.badge.s0{color:var(--g);border-color:#2fbf7166;background:#2fbf7114}
+.badge.s1{color:var(--y);border-color:#e3b34166;background:#e3b34114}
+.badge.s2{color:var(--r);border-color:#f8514966;background:#f8514914}
+.badge.s3{color:var(--d);border-color:#9aa7b866;background:#9aa7b814}
+.badge.n{color:var(--muted);border-color:var(--line)}
+ul.why{margin:6px 0 0;padding-left:18px} ul.why li{margin:2px 0}
+.row{display:flex;align-items:center;gap:8px;padding:3px 4px;border-radius:5px;cursor:pointer;min-width:0}
+.row:hover{background:#ffffff0d}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.row .ad{color:var(--muted);font-family:var(--mono);font-size:11px}
+.row .tg{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:12px}
+.facts b{color:var(--muted);font-weight:500}
+.ev{font-size:12px;margin:5px 0;padding:5px 7px;border-left:3px solid var(--line);background:#0d111788;border-radius:0 4px 4px 0;word-break:break-word}
+.ev .src{color:var(--muted);font-family:var(--mono);font-size:11px}
+.ev.hang{border-left-color:var(--r)} .ev.doc{border-left-color:var(--accent)} .ev.hang-stack{border-left-color:#f8514988}
+pre.code{max-height:420px;overflow:auto;background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:8px;font:11.5px/1.45 var(--mono);white-space:pre;margin:6px 0 0}
+pre.code a{color:var(--accent);text-decoration:none;cursor:pointer} pre.code a:hover{text-decoration:underline}
+pre.code .todo{background:#f8514933;color:#ffb3ae}
+.edit label{display:block;color:var(--muted);font-size:11px;margin:8px 0 3px;text-transform:uppercase;letter-spacing:.6px}
+.edit textarea{min-height:54px;resize:vertical}
+.edit .line{display:flex;gap:6px;align-items:center}
+.ai{margin-top:8px;padding:8px;border:1px dashed var(--accent);border-radius:6px;font-size:12px}
+.more{color:var(--accent);cursor:pointer;font-size:12px;padding:3px 4px}
+.muted{color:var(--muted)}
+.quest{display:flex;gap:28px;align-items:flex-start}
+.big{font-size:26px;font-weight:700}
+.warn{background:#e3b3411a;border:1px solid #e3b34155;border-radius:6px;padding:6px 8px;margin:4px 0;font-size:12px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:80vw;text-align:center;background:#238636;color:#fff;padding:6px 14px;border-radius:16px;z-index:60;font-size:12px;opacity:0;transition:opacity .2s}
+.toast.err{background:#da3633}
+#conn{position:absolute;inset:0;display:none;background:var(--bg)}
+#conn svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#conn .cols{position:absolute;inset:0;display:grid;grid-template-columns:1fr minmax(260px,330px) 1fr;gap:70px;padding:16px 24px}
+#conn .col{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 6px;min-height:0}
+#conn .col.mid{justify-content:center}
+#conn .colh{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;position:sticky;top:0;background:var(--bg);padding:2px 0;z-index:1}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid;border-radius:6px;padding:6px 9px;cursor:pointer;min-width:0}
+.card:hover{border-color:#8b949e}
+.card.s0{border-left-color:var(--g)} .card.s1{border-left-color:var(--y)} .card.s2{border-left-color:var(--r)} .card.s3{border-left-color:var(--d)}
+.card .cn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .ca{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.card.center{padding:12px 14px;border-left-width:6px}
+.card.center .cn{font-size:16px;white-space:normal;word-break:break-all}
+.card.center .ex{font-size:12px;margin-top:6px;color:#c9d1d9}
+#overlay{position:fixed;inset:0;background:#0d1117f2;display:flex;align-items:center;justify-content:center;z-index:50}
+#overlay .box{max-width:620px;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+#help{display:none}
+#help .box{max-width:720px}
+#help td{padding:3px 10px 3px 0;vertical-align:top}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#0d1117}
+.prog{height:6px;background:#21262d;border-radius:3px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--accent);width:0}
+#ps{display:none;position:fixed;inset:0;background:#0d1117f5;z-index:56;overflow:auto}
+#ps .wrap{max-width:1400px;margin:0 auto;padding:16px 20px}
+#ps h2{margin:0 0 4px;font-size:20px} #ps h3{margin:16px 0 6px;font-size:14px;color:#cfe3ff}
+#ps table{border-collapse:collapse;width:100%} #ps td,#ps th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+#ps th{color:var(--muted);font-weight:600} #ps .mono{font-family:var(--mono);font-size:11px}
+#ps .ok{color:var(--g)} #ps .bad{color:var(--r)} #ps .warn{color:var(--y)}
+#ps img.th{width:220px;border:1px solid var(--line);border-radius:4px;cursor:zoom-in}
+#ps input.sm{width:90px} #ps input.tag{width:150px}
+#ps pre.log{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:6px;max-height:180px;overflow:auto;font-size:11px}
+/* [hub] */
+#hub{display:none;position:fixed;inset:0;background:#0d1117f5;z-index:56;overflow:auto}
+#hub .wrap{max-width:1500px;margin:0 auto;padding:16px 20px}
+#hub h2{margin:0 0 4px;font-size:20px} #hub h3{margin:16px 0 6px;font-size:14px;color:#cfe3ff}
+#hub table{border-collapse:collapse;width:100%} #hub td,#hub th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+#hub th{color:var(--muted);font-weight:600} #hub .mono{font-family:var(--mono);font-size:11px}
+#hub select{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:4px 6px;max-width:720px}
+#hub .cards{display:flex;gap:10px;flex-wrap:wrap} #hub .k{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:120px}
+#hub .k b{display:block;font-size:20px}
+.st-green{color:var(--g)} .st-data{color:var(--d)} .st-yellow{color:var(--y)} .st-red-real{color:var(--r)} .st-missing{color:#ff7b72;font-weight:600}
+.notplay{background:#f8514922;border:1px solid #f8514966;border-radius:6px;padding:6px 10px;margin:8px 0;font-weight:600}
+#dropHint{display:none;position:fixed;inset:12px;border:3px dashed var(--accent);border-radius:16px;z-index:70;background:#0d1117cc;align-items:center;justify-content:center;font-size:22px;pointer-events:none}
+#psBig{display:none;position:fixed;inset:0;background:#000d;z-index:57;align-items:center;justify-content:center;cursor:zoom-out}
+#psBig img{max-width:98vw;max-height:96vh}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 20 20" aria-hidden="true"><line x1="5" y1="6" x2="14" y2="5" stroke="#8b949e" stroke-width="1.5"/><line x1="5" y1="6" x2="10" y2="15" stroke="#8b949e" stroke-width="1.5"/><line x1="14" y1="5" x2="10" y2="15" stroke="#8b949e" stroke-width="1.5"/><circle cx="5" cy="6" r="3" fill="#2fbf71"/><circle cx="14" cy="5" r="3" fill="#e3b341"/><rect x="7.5" y="12.5" width="5" height="5" fill="#f85149" transform="rotate(45 10 15)"/></svg>
+      <b>SAUD Hub</b><small id="subtitle">function map</small>
+    </div>
+    <select id="gameSel" title="Pick a game. Games with converter data open their function map; games with only game files show a message."><option>Looking for games…</option></select>
+    <div id="searchWrap"><input id="q" type="search" placeholder="Search name, func_ address, string, note…  ( / )" autocomplete="off"><div id="results"></div></div>
+    <div class="seg"><button id="vMap" class="on" title="Map of every function (M)">Map</button><button id="vConn" title="Callers ← function → callees (C)">Connections</button></div>
+    <div class="score">
+      <span class="chip" data-s="0" title="Green: working and understood (click to show/hide)"><span class="dot s0"></span><span id="cG">0</span></span>
+      <span class="chip" data-s="1" title="Yellow: working, but unclear or guessed name (click to show/hide)"><span class="dot s1"></span><span id="cY">0</span></span>
+      <span class="chip" data-s="2" title="Red (real): real untranslated instructions, undecoded branches, stub or hang (click to show/hide)"><span class="dot s2"></span><span id="cR">0</span> <small class="muted">red-real</small></span>
+      <span class="chip" data-s="3" title="Data, harmless (red-data): the only untranslated words look like data, not code (click to show/hide)"><span class="dot s3"></span><span id="cD">0</span> <small class="muted">data, harmless</small></span>
+      <div class="bar" title="share of functions per colour"><i id="bG" style="background:var(--g)"></i><i id="bY" style="background:var(--y)"></i><i id="bR" style="background:var(--r)"></i><i id="bD" style="background:var(--d)"></i></div>
+      <span id="pct" class="muted"></span>
+      <span id="fmLive" class="muted" title="Colours come from the funcmap result (identified by a rule + 5 byte checks). Updates by itself."></span>
+      <button id="btnChanged" title="What changed: timeline of functions that turned green / yellow / red, from the funcmap log">What changed</button>
+      <button id="btnHub" title="Games: pick a game, open/drop a file, original vs converted, AutoConverter, screenshot to functions, live (G)">Games</button>
+      <button id="btnPS" title="Part Switch: switch off one part of the game at a time and compare the picture (P)">Part Switch</button>
+      <button id="btnHelp" title="Help (?)">?</button>
+    </div>
+  </header>
+  <div id="trail"><span class="muted">Click a function on the map. Your path through the connections shows up here.</span></div>
+  <main>
+    <div id="stage">
+      <canvas id="map"></canvas>
+      <div id="tools">
+        <button id="btnFit" title="Fit the whole map (F)">Fit</button>
+        <button id="btnLinks" title="Draw every link (L)">All links</button>
+        <span class="seg"><button id="lyAddr" class="on" title="Functions in address order: one module = one blob">Address layout</button><button id="lyCalls" title="Pull connected functions together (runs once, then saved)">Calls layout</button></span>
+        <button id="btnRebuild" title="Re-scan the sources and evidence files">Rebuild</button>
+      </div>
+      <div id="legend">
+        <div class="k"><span class="dot s0"></span>working and understood</div>
+        <div class="k"><span class="dot s1"></span>working, unclear or guessed name</div>
+        <div class="k"><span class="dot s2"></span>red-real: broken, stub or hang</div>
+        <div class="k"><span class="dot s3"></span>data, harmless (only .word data untranslated)</div>
+        <div class="k"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#39d0d8" stroke-width="2"/></svg>live: hit while playing</div>
+        <div class="k"><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="none" stroke="#e6edf3" stroke-width="1.5"/></svg>firmware import stub</div>
+        <div class="k"><svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="var(--in)" stroke-width="2"/></svg>callers &nbsp;<svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="var(--out)" stroke-width="2"/></svg>callees</div>
+      </div>
+      <div id="tip"></div>
+      <div id="busy"></div>
+      <div id="conn"><svg id="connSvg"></svg><div class="cols"><div class="col" id="colIn"></div><div class="col mid" id="colMid"></div><div class="col" id="colOut"></div></div></div>
+    </div>
+    <aside id="panel"></aside>
+  </main>
+</div>
+<div id="overlay"><div class="box"><div class="big">First Connection Game</div><div id="ovText" class="muted" style="margin-top:6px">Starting…</div><div class="prog"><i id="ovBar"></i></div><div id="ovWarn"></div></div></div>
+<div id="help" style="position:fixed;inset:0;background:#0d1117e6;z-index:55;align-items:center;justify-content:center"><div class="box" style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 24px">
+  <div class="big" style="font-size:20px">How to play</div>
+  <p class="muted">Every dot is one function of the port. Links are calls (who calls whom). The goal: turn the map green, one connection at a time.</p>
+  <table>
+    <tr><td><span class="dot s0"></span> green</td><td>working and understood: exact firmware name with a real handler, a name you gave it, a VERIFIED note, or a [GREEN] tag.</td></tr>
+    <tr><td><span class="dot s1"></span> yellow</td><td>working as far as we know, but the name is a guess. Hover the name source to see the guess's basis.</td></tr>
+    <tr><td><span class="dot s3"></span> data</td><td>Data, harmless: the lifter left only <span class="mono">.word</span> values that look like data (small or negative ints, a word whose opcode does not exist, a float constant), not code. See README.</td></tr>
+    <tr><td><span class="dot s2"></span> red</td><td>broken, stub or hang: untranslated instructions (/* TODO */), a branch into undecoded code, a stub/missing HLE handler, a thread spinning in it in a hang report, a [RED]/[BROKEN]/[HANG]/[STUB] tag, or you marked it.</td></tr>
+  </table>
+  <p><b>Mouse:</b> wheel = zoom, drag = move, click = pick a function, double-click = open its Connections.<br>
+  <b>Keys:</b> <kbd>/</kbd> search · <kbd>M</kbd> map · <kbd>C</kbd> connections · <kbd>F</kbd> fit · <kbd>L</kbd> all links · <kbd>Backspace</kbd> step back on your path · <kbd>Esc</kbd> clear</p>
+  <p class="muted">Names you save, colours you set and notes you write are stored in sf_explorer's index.db (notes go into its own notes table, so <span class="mono">sf_explorer.py notes</span> shows them too). Tag functions in your journal: <span class="mono">func_004A21D0 [NAME:save_list] [GREEN]</span>.</p>
+  <div style="text-align:right"><button onclick="document.getElementById('help').style.display='none'">Close</button></div>
+</div></div>
+<div id="ps"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Part Switch</h2>
+  <div class="muted" id="psTitle">switch off one part at a time, take the same screenshot, see which part changes (or fixes) the picture</div></div>
+  <button id="psClose">Close</button></div>
+  <div id="psSafety" style="margin-top:8px"></div>
+  <h3>Parts (real kill switches found in the sources)</h3>
+  <table id="psParts"></table>
+  <div id="psMissing" class="muted" style="margin-top:6px"></div>
+  <h3>Settings</h3>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+    <label>Screenshot at <input id="psAt" class="sm" type="text" value="104"> s</label>
+    <label>Run length <input id="psSecs" class="sm" type="text" value="105"> s</label>
+    <label><input id="psMatch" type="checkbox" checked> line up slower runs (pick the shot that looks most like the baseline)</label>
+    <label>Bad area x0,y0,x1,y1 (0..1, optional) <input id="psArea" class="tag" type="text" placeholder="e.g. 0.3,0.0,0.9,0.6"></label>
+  </div>
+  <h3>1. Plan (dry run: nothing is launched)</h3>
+  <button id="psPlan">Show plan</button> <div id="psPlanOut" style="margin-top:6px"></div>
+  <h3>2. Compare runs that already exist (no game launch)</h3>
+  <div>Baseline run (all on): <input id="psBase" class="tag" type="text"> &nbsp; Second all-on run (noise): <input id="psBase2" class="tag" type="text"> <span class="muted">tags of result_&lt;tag&gt;.json; the second run shows how much two normal runs differ</span></div>
+  <table id="psImport" style="margin-top:6px"></table>
+  <div style="margin-top:6px"><button id="psAddRow">+ row</button> <button id="psAnalyse" class="on">Compare</button></div>
+  <h3>3. Live bisect (takes GAME_LOCK, runs the game once per part)</h3>
+  <button id="psRun">Run bisect</button> <button id="psStop">Stop after this run</button> <span id="psRunNote" class="muted"></span>
+  <h3>Job</h3><div id="psJob" class="muted">idle</div><pre class="log" id="psLog"></pre>
+  <h3>Results</h3><div id="psRes" class="muted">no result yet</div>
+  <h3>Earlier results</h3><div id="psHist" class="muted"></div>
+</div></div>
+<!-- [hub] Games panel -->
+<div id="hub"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Games</h2>
+  <div class="muted">pick a game, open or drop a file, see original vs converted functions with measured counts</div></div>
+  <button id="hubClose">Close</button></div>
+  <h3>Game</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="hubGame"></select>
+    <button id="hubShow" class="on" title="open this game's function map in the main window">Show map</button>
+    <button id="hubAdd" title="add a converter output folder (has out\EBOOT.functions.json)">Add game folder…</button>
+    <button id="hubAC" title="open SAUD PS3 AutoConverter (it does not change anything by itself)">Open AutoConverter</button></div>
+  <div id="hubACNote" class="muted" style="margin-top:4px"></div>
+  <h3>Open a file or folder (or drop it anywhere on this window)</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="hubOpenF">Open file…</button><button id="hubOpenD">Open folder…</button>
+    <span class="muted">EBOOT.BIN, EBOOT.elf, PARAM.SFO, functions.json, ppu_recomp_*.cpp, PS3_GAME folder or converter output folder</span></div>
+  <div id="hubOpenOut" style="margin-top:6px"></div>
+  <h3>Original vs converted</h3>
+  <div class="notplay">Function coverage % is NOT the % of the game that is playable.</div>
+  <div id="hubCov" class="muted">pick a game</div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
+    <span class="seg" id="hubFilt">
+      <button data-f="all" class="on">all</button><button data-f="green">green</button><button data-f="data">data</button><button data-f="yellow">yellow (merged)</button><button data-f="red-real">red-real</button><button data-f="missing">missing</button><button data-f="ran">ran (sampler)</button></span>
+    <input id="hubQ" type="search" placeholder="address or file" style="width:220px">
+    <button id="hubPrev">‹</button><span id="hubPage" class="muted"></span><button id="hubNext">›</button></div>
+  <table id="hubRows" style="margin-top:6px"></table>
+  <h3>Screenshot → functions (from run logs)</h3>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button id="hubShot">Bug screenshot…</button><span id="hubShotP" class="mono muted"></span>
+    <button id="hubRun">Run folder…</button><span id="hubRunP" class="mono muted"></span>
+    <label>window ± <input id="hubWin" type="text" value="30" style="width:60px"> s</label><button id="hubAct" class="on">List functions</button></div>
+  <div id="hubActOut" style="margin-top:6px"></div>
+  <h3>Live (while playing)</h3>
+  <div class="muted">No current build writes per-function hits. When one does (format in LIVE_MODE_DESIGN.md), choose its hits file: hit functions get a cyan ring on the map, refreshed every 2 s.</div>
+  <div style="margin-top:6px"><button id="hubLive">Choose hits file…</button> <button id="hubLiveOff">Stop</button> <span id="hubLiveOut" class="muted"></span></div>
+  <h3>Find an existing tool (TOOLS_INDEX.md)</h3>
+  <div style="display:flex;gap:8px"><input id="hubToolQ" type="search" placeholder="words, e.g. screenshot annotate" style="width:360px"><button id="hubToolGo">Find</button></div>
+  <div id="hubToolOut" style="margin-top:6px"></div>
+</div></div>
+<div id="dropHint">Drop an EBOOT.BIN / ELF / PARAM.SFO / folder to identify it</div>
+
+<div id="psBig"><img id="psBigImg" alt=""></div>
+<div class="toast" id="toast"></div>
+<script>
+/*@@BOOT@@*/
+"use strict";
+const STATIC = window.FCG_STATIC || null;
+const TOKEN = window.FCG_TOKEN || "";
+const COL = ["#2fbf71", "#e3b341", "#f85149", "#9aa7b8"];
+const DIM = ["#2fbf7130", "#e3b34128", "#f8514930", "#9aa7b830"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hex = a => "0x" + (a >>> 0).toString(16).toUpperCase().padStart(8, "0");
+const fname = a => "func_" + (a >>> 0).toString(16).toUpperCase().padStart(8, "0");
+const SNAME = ["green", "yellow", "red", "data"];
+const LS = {get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+            set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }};   // storage may be blocked
+
+// ---------------------------------------------------------------- state
+const S = {
+  N: 0, addr: null, name: [], st: null, kind: null, size: null, flags: null, area: null, areas: [],
+  X: null, Y: null, HX: null, HY: null, outS: null, outL: null, inS: null, inL: null, idx: new Map(),
+  sel: -1, hover: -1, trail: [], tpos: -1, view: "map", filter: [true, true, true, true], live: new Set(), showAll: false, match: null,
+  cam: {s: 1, tx: 0, ty: 0}, grid: null, gcell: 10, layout: "addr", hash: "", detail: null, edits: {}, map: null
+};
+
+// ---------------------------------------------------------------- api (live server or a static snapshot)
+async function api(path, body) {
+  if (STATIC) return staticApi(path, body);
+  const r = await fetch(path, {method: body ? "POST" : "GET", headers: Object.assign({"X-FCG-Token": TOKEN}, body ? {"Content-Type": "application/json"} : {}),
+                               body: body ? JSON.stringify(body) : undefined});
+  let j = null; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((j && j.error) || ("HTTP " + r.status));
+  return j;
+}
+function staticApi(path, body) {
+  const u = new URL(path, "http://x/"); const a = u.searchParams.get("a");
+  const det = k => { const d = STATIC.details[String(k)]; if (!d) throw new Error("no function"); return d; };
+  switch (u.pathname) {
+    case "/api/status": return {ready: true, phase: "ready", warnings: STATIC.map.warnings};
+    case "/api/map": return STATIC.map;
+    case "/api/ping": return {ok: true};
+    case "/api/func":
+      if (!body) return det(+a);
+      { const d = det(+body.a), i = S.idx.get(+body.a), u0 = d.user || {};
+        const user = {name: body.name != null ? body.name : (u0.name || ""), status: body.status != null ? (body.status === "auto" ? "" : body.status) : (u0.status || ""),
+                      explanation: body.explanation != null ? body.explanation : (u0.explanation || ""), ts: "snapshot (not saved)"};
+        d.user = user;
+        if (user.name) { d.name = user.name; d.name_src = "you (this snapshot only)"; } else { d.name = d.auto.name; d.name_src = d.auto.name_src; }
+        const st = user.status || d.auto.status; d.status = st; d.status_src = user.status ? "you" : "auto";
+        if (user.explanation) d.explanation = user.explanation;
+        if (body.note) d.notes = (d.notes || []).concat([{text: body.note, verified: !!body.verified, ts: "snapshot"}]);
+        const fl = (S.flags[i] | 8);
+        return {detail: d, nodes: [[i, d.name, SNAME.indexOf(st), fl]], counts: null}; }
+    case "/api/code": return {code: (STATIC.code || {})[a] || "(the lifted C is not part of this snapshot)"};
+    case "/api/search": { const q = (u.searchParams.get("q") || "").toLowerCase(); const out = [];
+      for (const k in STATIC.details) { const d = STATIC.details[k];
+        const s = (d.strings || []).find(x => x.toLowerCase().includes(q)) || (d.notes || []).map(n => n.text).find(x => x.toLowerCase().includes(q));
+        if (s) { out.push({i: S.idx.get(+k), a: +k, n: d.name, s: SNAME.indexOf(d.status), hit: s.slice(0, 60)}); if (out.length > 50) break; } }
+      return out; }
+    case "/api/layout": return {ok: true};
+    default: throw new Error("not available in a read-only snapshot");
+  }
+}
+
+// ---------------------------------------------------------------- [picker] game picker (top bar)
+const GP = {cur: "", rows: []};
+async function gamePickerInit() {
+  const sel = $("gameSel"); if (!sel) return;
+  if (STATIC) { sel.style.display = "none"; return; }
+  let r; try { r = await api("/api/hub/games"); } catch (e) { sel.innerHTML = `<option>Games: ${esc(e.message)}</option>`; return; }
+  GP.cur = r.current; GP.rows = r.games;
+  sel.innerHTML = r.games.map(g => `<option value="${esc(g.title_id)}" title="${esc((g.where || []).join("\n"))}" ${g.title_id === r.current ? "selected" : ""}>${esc(g.label)}  ·  ${g.has_map ? "map available" : "game files only"}</option>`).join("");
+  if (!r.games.length) sel.innerHTML = "<option>No PS3 games found</option>";
+  sel.onchange = async () => {
+    const id = sel.value; if (!id || id === GP.cur) return;
+    try { await api("/api/hub/select_title", {title_id: id}); }
+    catch (e) { sel.value = GP.cur; return toast(e.message, true, 12000); }
+    location.reload();
+  };
+}
+// ---------------------------------------------------------------- boot
+async function boot() {
+  gamePickerInit();
+  if (STATIC) { $("subtitle").textContent = "snapshot (read-only)"; $("btnRebuild").style.display = "none"; }
+  for (;;) {
+    let st;
+    try { st = await api("/api/status"); } catch (e) { $("ovText").textContent = "Cannot reach the app: " + e.message; await sleep(1500); continue; }
+    if (st.game) $("subtitle").textContent = st.game;
+    if (st.error) { $("ovText").innerHTML = "<b>The map could not be built.</b><pre class='code'>" + esc(st.error) + "</pre>"; return; }
+    if (st.ready) break;
+    $("ovText").textContent = (st.game ? st.game + ": " : "") + (st.phase || "starting") + (st.total ? `  ${st.done} / ${st.total}` : "");
+    $("ovBar").style.width = st.total ? (100 * st.done / st.total) + "%" : "15%";
+    await sleep(400);
+  }
+  await loadMap();
+  $("overlay").style.display = "none";
+  if (!STATIC) setInterval(() => api("/api/ping").catch(() => {}), 30000), api("/api/ping").catch(() => {});
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function loadMap() {
+  const m = await api("/api/map");
+  S.map = m; S.hash = m.graph_hash; S.areas = m.areas;
+  const n = m.nodes.length; S.N = n;
+  S.addr = new Uint32Array(n); S.st = new Uint8Array(n); S.kind = new Uint8Array(n); S.size = new Uint32Array(n);
+  S.flags = new Uint8Array(n); S.area = new Uint16Array(n); S.HX = new Float32Array(n); S.HY = new Float32Array(n); S.name = new Array(n);
+  S.idx = new Map();
+  m.nodes.forEach((r, i) => { S.addr[i] = r[0]; S.name[i] = r[1]; S.st[i] = r[2]; S.kind[i] = r[3]; S.size[i] = r[4];
+    S.HX[i] = r[5] * 10; S.HY[i] = r[6] * 10; S.flags[i] = r[7]; S.area[i] = r[8]; S.idx.set(r[0], i); });
+  // adjacency (CSR)
+  const E = m.edges, M = E.length / 2;
+  const oc = new Uint32Array(n + 1), ic = new Uint32Array(n + 1);
+  for (let k = 0; k < M; k++) { oc[E[2 * k] + 1]++; ic[E[2 * k + 1] + 1]++; }
+  for (let i = 0; i < n; i++) { oc[i + 1] += oc[i]; ic[i + 1] += ic[i]; }
+  const ol = new Uint32Array(M), il = new Uint32Array(M), op = oc.slice(0, n), ip = ic.slice(0, n);
+  for (let k = 0; k < M; k++) { const a = E[2 * k], b = E[2 * k + 1]; ol[op[a]++] = b; il[ip[b]++] = a; }
+  S.outS = oc; S.outL = ol; S.inS = ic; S.inL = il; S.M = M;
+  const pref = LS.get("fcg.layout") || "calls";
+  const haveSaved = m.saved_layout && m.saved_layout.length === 2 * n;
+  if (pref === "calls" && haveSaved) useLayout("calls", m.saved_layout); else { useLayout("addr"); LS.set("fcg.layout", pref); }
+  const sa = LS.get("fcg.links"); S.showAll = sa == null ? M <= 60000 : sa === "1"; $("btnLinks").classList.toggle("on", S.showAll);
+  S.order = Uint32Array.from({length: n}, (_, i) => i).sort((a, b) => (S.inS[b + 1] - S.inS[b]) - (S.inS[a + 1] - S.inS[a]));
+  updateCounts(m.counts);
+  S.fmMtime = 0; await fmPoll();
+  fit(); draw();
+  if (pref === "calls" && !haveSaved && n > 1 && (!STATIC || n <= 30000)) setTimeout(() => runForce(true), 300);
+  if (m.warnings && m.warnings.length) toast(m.warnings[0], true, 6000);
+  if (S.sel >= 0 && S.sel < n) select(S.sel, false); else showQuests();
+}
+
+// ---------------------------------------------------------------- funcmap live colours
+S.fm = null; S.fmMtime = 0;
+async function fmPoll() {
+  if (STATIC || !S.addr) return;
+  let o; try { o = await api("/api/funcmap/overlay?since=" + (S.fmMtime || 0)); } catch (e) { return; }
+  if (!o.available) { $("fmLive").textContent = "funcmap: no result yet"; return; }
+  if (!o.changed) return;
+  S.fmMtime = o.mtime; S.fm = new Map(); let hit = 0;
+  for (let k = 0; k < o.addr.length; k++) {
+    S.fm.set(o.addr[k], {st: o.st[k], name: o.name[k], rule: o.rule[k]});
+    const i = S.idx.get(o.addr[k]); if (i == null) continue;
+    hit++; S.st[i] = o.st[k]; if (o.name[k]) S.name[i] = o.name[k];
+  }
+  const s = o.summary;
+  updateCounts({green: s.green, yellow: s.yellow, red: s.red, data: o.not_code, total: s.total + o.not_code});
+  $("pct").textContent = s.green_pct.toFixed(2) + "% green (" + s.green.toLocaleString("en-US") + " / " + s.total.toLocaleString("en-US") + ")";
+  $("fmLive").textContent = "live · funcmap " + (s.version || "") + " · " + o.ts + " · " + hit.toLocaleString("en-US") + " map nodes coloured";
+  if (S.sel >= 0 && S.detail) renderPanel(fmMerge(S.detail));
+  draw();
+}
+setInterval(fmPoll, 5000);
+function fmMerge(d) {
+  const f = S.fm && S.fm.get(d.a != null ? d.a : parseInt(d.addr, 16));
+  if (!f) return d;
+  const r = Object.assign({}, d); r.status = SNAME[f.st];
+  if (f.name) r.name = f.name;
+  r.status_src = "funcmap"; r.name_src = f.rule ? "funcmap rule: " + f.rule + (d.fmrow ? " · " + d.fmrow.evidence : "") : "funcmap: not identified yet (" + (d.fmrow ? d.fmrow.why : SNAME[f.st]) + ")";
+  r.reasons = d.fmrow ? [d.fmrow.why].concat((d.fmrow.checks || []).map(c => (c.ok ? "OK " : "FAIL ") + c.id + ": " + c.detail)) : d.reasons;
+  return r;
+}
+async function showChanged() {
+  let j; try { j = await api("/api/funcmap/changes"); } catch (e) { return toast(e.message, true); }
+  let box = $("fmChg");
+  if (!box) { box = document.createElement("div"); box.id = "fmChg";
+    box.style.cssText = "position:fixed;right:16px;top:56px;bottom:16px;width:560px;overflow:auto;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px;z-index:50;font-size:13px";
+    document.body.appendChild(box); }
+  const N = x => (x == null ? "-" : Number(x).toLocaleString("en-US"));
+  const chg = (j.changes || []).map((e, k) => `<div style="border-bottom:1px solid #30363d;padding:6px 0">
+      <b>${esc(e.ts)}</b> · ${esc(e.kind)} · v${esc(e.version || "")} · green ${N(e.counts.green)} / ${N(e.counts.total)} = ${e.counts.green_pct}%${e.first_run ? " · first run" : ""}<br>
+      <span style="color:#3fb950">+${N(e.to_green)} to green</span> · <span style="color:#d29922">${N(e.to_yellow)} to yellow</span> · <span style="color:#f85149">${N(e.to_red)} to red</span> · ${N(e.to_not_code)} to not code
+      ${e.steps ? `<table style="margin-top:4px;width:100%">${e.steps.map(s => `<tr><td>${esc(s.step)}</td><td style="text-align:right">${s.moved_to_green == null ? "" : "+" + N(s.moved_to_green)}</td><td style="text-align:right">${s.green_pct}%</td></tr>`).join("")}</table>` : ""}
+      <details><summary class="muted">functions (first 200 per colour)</summary>${["to_green", "to_yellow", "to_red", "to_not_code"].map(c => (e.examples[c] || []).length ? `<div><b>${c.replace("_", " ")}</b>: ${(e.examples[c]).map(x => `<a href="#" data-a="${parseInt(x[0], 16)}" title="was ${esc(x[1])}">${esc(x[0])}</a>`).join(" ")}</div>` : "").join("")}</details></div>`).join("");
+  const hist = (j.history || []).slice(0, 40).map(h => `<tr><td>${esc(h.ts || "")}</td><td>${esc(h.step || "run")}</td><td style="text-align:right">${N(h.green)}</td><td style="text-align:right">${h.green_pct}%</td></tr>`).join("");
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><b>What changed (${esc(j.game)})</b><button id="fmChgX">Close</button></div>
+    <div class="muted" style="margin:4px 0 8px">${esc(j.note)}</div>${chg || '<div class="muted">No change entries yet. The next funcmap run writes one.</div>'}
+    <h3 style="margin-top:12px">Step history (funcmap_history.jsonl)</h3><table style="width:100%"><tr><th>time</th><th>step</th><th>green</th><th>%</th></tr>${hist}</table>`;
+  $("fmChgX").onclick = () => box.remove();
+  box.querySelectorAll("a[data-a]").forEach(a => a.onclick = ev => { ev.preventDefault(); const i = S.idx.get(+a.dataset.a); if (i != null) select(i); else toast("not on this map", true); });
+}
+$("btnChanged").onclick = showChanged;
+
+function useLayout(kind, xy) {
+  const n = S.N;
+  S.X = new Float32Array(n); S.Y = new Float32Array(n);
+  if (kind === "calls" && xy) { for (let i = 0; i < n; i++) { S.X[i] = xy[2 * i]; S.Y[i] = xy[2 * i + 1]; } }
+  else { S.X.set(S.HX); S.Y.set(S.HY); kind = "addr"; }
+  S.layout = kind; LS.set("fcg.layout", kind);
+  $("lyAddr").classList.toggle("on", kind === "addr"); $("lyCalls").classList.toggle("on", kind === "calls");
+  buildGrid(); computeAreaLabels();
+  const [x0, y0, x1, y1] = bounds(); S.spacing = Math.sqrt(Math.max(1, (x1 - x0) * (y1 - y0)) / Math.max(1, S.N));
+}
+
+function updateCounts(c) {
+  if (!c) { c = {green: 0, yellow: 0, red: 0, data: 0, total: S.N}; for (let i = 0; i < S.N; i++) c[SNAME[S.st[i]]]++; }
+  c.data = c.data || 0;
+  $("cG").textContent = c.green.toLocaleString(); $("cY").textContent = c.yellow.toLocaleString(); $("cR").textContent = c.red.toLocaleString(); $("cD").textContent = c.data.toLocaleString();
+  const t = Math.max(1, c.green + c.yellow + c.red + c.data);
+  $("bG").style.width = (100 * c.green / t) + "%"; $("bY").style.width = (100 * c.yellow / t) + "%"; $("bR").style.width = (100 * c.red / t) + "%"; $("bD").style.width = (100 * c.data / t) + "%";
+  $("pct").textContent = (100 * c.green / t).toFixed(1) + "% understood";
+  S.counts = c;
+}
+
+// ---------------------------------------------------------------- canvas
+const cv = $("map"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  const r = $("stage").getBoundingClientRect(); DPR = window.devicePixelRatio || 1;
+  W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  draw(); if (S.view === "conn") drawConnLinks();
+}
+new ResizeObserver(resize).observe($("stage"));
+
+function bounds(onlyIdx) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const it = onlyIdx || null, n = it ? it.length : S.N;
+  for (let k = 0; k < n; k++) { const i = it ? it[k] : k; const x = S.X[i], y = S.Y[i];
+    if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+  return [x0, y0, x1, y1];
+}
+function fit(onlyIdx) {
+  if (!S.N) return;
+  const [x0, y0, x1, y1] = bounds(onlyIdx);
+  const w = Math.max(x1 - x0, 40), h = Math.max(y1 - y0, 40);
+  const s = Math.min((W - 60) / w, (H - 60) / h, onlyIdx ? 6 : 50);
+  S.cam = {s, tx: W / 2 - (x0 + w / 2) * s, ty: H / 2 - (y0 + h / 2) * s}; draw();
+}
+const rad = i => 1.6 + Math.min(2.6, Math.log2(1 + S.size[i]) / 4);
+const rs = i => Math.min(16, Math.max(rad(i) * S.cam.s, 2.2));
+function buildGrid() {
+  const n = S.N; if (!n) return;
+  const [x0, y0, x1, y1] = bounds();
+  const cell = Math.max(10, Math.sqrt(((x1 - x0 + 1) * (y1 - y0 + 1)) / n) * 1.2);
+  const g = new Map();
+  for (let i = 0; i < n; i++) { const k = Math.floor(S.X[i] / cell) + "," + Math.floor(S.Y[i] / cell); let a = g.get(k); if (!a) g.set(k, a = []); a.push(i); }
+  S.grid = g; S.gcell = cell;
+}
+function pick(mx, my) {
+  if (!S.grid) return -1;
+  const wx = (mx - S.cam.tx) / S.cam.s, wy = (my - S.cam.ty) / S.cam.s;
+  const lim = Math.max(7 / S.cam.s, 5), c = S.gcell, gx = Math.floor(wx / c), gy = Math.floor(wy / c), rr = Math.ceil(lim / c);
+  let best = -1, bd = lim * lim;
+  for (let dx = -rr; dx <= rr; dx++) for (let dy = -rr; dy <= rr; dy++) {
+    const a = S.grid.get((gx + dx) + "," + (gy + dy)); if (!a) continue;
+    for (const i of a) { const ex = S.X[i] - wx, ey = S.Y[i] - wy, d = ex * ex + ey * ey; if (d < bd) { bd = d; best = i; } }
+  }
+  return best;
+}
+function visible(i) { return S.filter[S.st[i]] && (!S.match || S.match.has(i)); }
+
+function computeAreaLabels() {
+  const acc = new Map();
+  for (let i = 0; i < S.N; i++) { if (!(S.flags[i] & 16) || !S.area[i]) continue;
+    const a = S.area[i]; let v = acc.get(a); if (!v) acc.set(a, v = [0, 0, 0]); v[0] += S.X[i]; v[1] += S.Y[i]; v[2]++; }
+  S.labels = [...acc.entries()].filter(([a, v]) => v[2] >= 5).map(([a, v]) => ({t: S.areas[a], x: v[0] / v[2], y: v[1] / v[2], n: v[2]})).sort((p, q) => q.n - p.n);
+}
+
+function draw() {
+  if (!S.N || !W) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); return; }
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  const {s, tx, ty} = S.cam;
+  const vx0 = -tx / s - 10, vy0 = -ty / s - 10, vx1 = (W - tx) / s + 10, vy1 = (H - ty) / s + 10;
+  const inView = i => S.X[i] >= vx0 && S.X[i] <= vx1 && S.Y[i] >= vy0 && S.Y[i] <= vy1;
+  // all links (faint)
+  if (S.showAll && S.M < 400000) {
+    ctx.beginPath(); ctx.strokeStyle = S.M > 20000 ? "rgba(150,165,190,0.05)" : "rgba(150,165,190,0.12)"; ctx.lineWidth = 1;
+    for (let a = 0; a < S.N; a++) { const ax = S.X[a] * s + tx, ay = S.Y[a] * s + ty;
+      for (let k = S.outS[a]; k < S.outS[a + 1]; k++) { const b = S.outL[k]; ctx.moveTo(ax, ay); ctx.lineTo(S.X[b] * s + tx, S.Y[b] * s + ty); } }
+    ctx.stroke();
+  }
+  // links of the selected function
+  const sel = S.sel;
+  if (sel >= 0) {
+    const nIn = S.inS[sel + 1] - S.inS[sel], nOut = S.outS[sel + 1] - S.outS[sel], arrows = nIn + nOut < 400;
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = "rgba(88,166,255,.85)"; ctx.fillStyle = "rgba(88,166,255,.95)";
+    for (let k = S.inS[sel]; k < S.inS[sel + 1]; k++) curve(S.inL[k], sel, arrows);
+    ctx.strokeStyle = "rgba(210,168,255,.85)"; ctx.fillStyle = "rgba(210,168,255,.95)";
+    for (let k = S.outS[sel]; k < S.outS[sel + 1]; k++) curve(sel, S.outL[k], arrows, tailOf(sel, S.outL[k]));
+  }
+  // nodes, batched per colour
+  const small = S.N > 15000 && s * (S.spacing || 10) < 4;
+  for (const dim of [true, false]) for (let c = 0; c < 4; c++) {
+    ctx.beginPath(); ctx.fillStyle = dim ? DIM[c] : COL[c];
+    for (let i = 0; i < S.N; i++) {
+      if (S.st[i] !== c || (visible(i) === dim) || !inView(i)) continue;
+      const x = S.X[i] * s + tx, y = S.Y[i] * s + ty, r = rs(i);
+      if (S.kind[i] === 3 && !small) continue;               // drawn hollow below
+      if (small) { ctx.rect(x - 1.2, y - 1.2, 2.4, 2.4); continue; }
+      if (c === 2) { ctx.moveTo(x, y - r * 1.25); ctx.lineTo(x + r * 1.25, y); ctx.lineTo(x, y + r * 1.25); ctx.lineTo(x - r * 1.25, y); ctx.closePath(); }
+      else { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832); }
+    }
+    ctx.fill();
+  }
+  // import stubs (ring) and not-lifted targets (hollow)
+  if (!small) {
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < S.N; i++) {
+      if ((S.kind[i] !== 2 && S.kind[i] !== 3) || !inView(i)) continue;
+      const x = S.X[i] * s + tx, y = S.Y[i] * s + ty, r = rs(i);
+      ctx.strokeStyle = S.kind[i] === 2 ? (visible(i) ? "#e6edf3" : "#e6edf333") : COL[S.st[i]];
+      ctx.beginPath(); ctx.arc(x, y, r + (S.kind[i] === 2 ? 1.6 : 0), 0, 6.2832); ctx.stroke();
+    }
+  }
+  // hang suspects: thin red ring
+  ctx.strokeStyle = "#f85149"; ctx.lineWidth = 1;
+  for (let i = 0; i < S.N; i++) if ((S.flags[i] & 1) && inView(i)) { const x = S.X[i] * s + tx, y = S.Y[i] * s + ty; ctx.beginPath(); ctx.arc(x, y, rs(i) + 3, 0, 6.2832); ctx.stroke(); }
+  // [hub] live: functions hit while playing (hits file)
+  if (S.live.size) { ctx.strokeStyle = "#39d0d8"; ctx.lineWidth = 2;
+    for (const i of S.live) if (inView(i)) { const x = S.X[i] * s + tx, y = S.Y[i] * s + ty; ctx.beginPath(); ctx.arc(x, y, rs(i) + 2.5, 0, 6.2832); ctx.stroke(); } }
+  // neighbours + selection rings
+  if (sel >= 0) {
+    ctx.lineWidth = 1.5;
+    const ring = (i, col, extra) => { const x = S.X[i] * s + tx, y = S.Y[i] * s + ty; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(x, y, rs(i) + extra, 0, 6.2832); ctx.stroke(); };
+    for (let k = S.inS[sel]; k < S.inS[sel + 1]; k++) ring(S.inL[k], "#58a6ff", 2.5);
+    for (let k = S.outS[sel]; k < S.outS[sel + 1]; k++) ring(S.outL[k], "#d2a8ff", 2.5);
+    ctx.lineWidth = 2.5; ring(sel, "#ffffff", 4);
+  }
+  if (S.hover >= 0 && S.hover !== sel) { ctx.lineWidth = 1.5; ctx.strokeStyle = "#ffffffaa"; const i = S.hover; ctx.beginPath(); ctx.arc(S.X[i] * s + tx, S.Y[i] * s + ty, rs(i) + 3, 0, 6.2832); ctx.stroke(); }
+  // names when zoomed in (no overlaps, busiest functions first), module/area names when zoomed out
+  ctx.textAlign = "center"; ctx.lineJoin = "round";
+  if (s * (S.spacing || 10) >= 9) {
+    ctx.font = "11px Segoe UI, system-ui, sans-serif";
+    const occ = new Set(), CW = 40, CH = 13;
+    const tryLabel = (i, strong) => {
+      if (!inView(i)) return false;
+      const t = S.name[i].length > 24 ? S.name[i].slice(0, 23) + "…" : S.name[i];
+      const x = S.X[i] * s + tx, y = S.Y[i] * s + ty + rs(i) + 11, w = t.length * 6.1 + 6;
+      const r0 = Math.floor((y - 9) / CH), r1 = Math.floor((y + 3) / CH), c0 = Math.floor((x - w / 2) / CW), c1 = Math.floor((x + w / 2) / CW);
+      if (!strong) for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (occ.has(r * 100000 + c)) return false;
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) occ.add(r * 100000 + c);
+      ctx.lineWidth = 3; ctx.strokeStyle = "#0d1117"; ctx.strokeText(t, x, y);
+      ctx.fillStyle = strong ? "#ffffff" : (visible(i) ? "#c9d1d9" : "#c9d1d955"); ctx.fillText(t, x, y); return true;
+    };
+    if (sel >= 0) { tryLabel(sel, true); for (let k = S.inS[sel]; k < S.inS[sel + 1]; k++) tryLabel(S.inL[k]); for (let k = S.outS[sel]; k < S.outS[sel + 1]; k++) tryLabel(S.outL[k]); }
+    if (S.hover >= 0) tryLabel(S.hover, true);
+    let placed = 0;
+    for (let k = 0; k < S.N && placed < 450; k++) { const i = S.order[k]; if (i === sel) continue; if (tryLabel(i)) placed++; }
+  } else if (S.labels) {
+    ctx.font = "600 13px Segoe UI, system-ui, sans-serif"; const placed = [];
+    for (const L of S.labels) { const x = L.x * s + tx, y = L.y * s + ty; if (x < 0 || y < 0 || x > W || y > H) continue;
+      if (placed.some(p => Math.abs(p[0] - x) < 70 && Math.abs(p[1] - y) < 22)) continue; placed.push([x, y]);
+      const t = L.t.toUpperCase(); ctx.lineWidth = 4; ctx.strokeStyle = "#0d1117d0"; ctx.strokeText(t, x, y); ctx.fillStyle = "#e6edf3c0"; ctx.fillText(t, x, y); }
+    if (sel >= 0) { ctx.font = "600 12px Segoe UI, system-ui, sans-serif"; const x = S.X[sel] * s + tx, y = S.Y[sel] * s + ty - rs(sel) - 8;
+      ctx.lineWidth = 4; ctx.strokeStyle = "#0d1117"; ctx.strokeText(S.name[sel], x, y); ctx.fillStyle = "#fff"; ctx.fillText(S.name[sel], x, y); }
+  }
+}
+function tailOf(a, b) { return !!(S.detail && S.detail.addr === S.addr[a] && S.tails && S.tails.has(S.addr[b])); }
+function curve(a, b, arrow, dashed) {
+  const {s, tx, ty} = S.cam;
+  const x1 = S.X[a] * s + tx, y1 = S.Y[a] * s + ty, x2 = S.X[b] * s + tx, y2 = S.Y[b] * s + ty;
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+  const cx = (x1 + x2) / 2 - dy * 0.15, cy = (y1 + y2) / 2 + dx * 0.15;
+  if (dashed) ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke();
+  if (dashed) ctx.setLineDash([]);
+  if (arrow && L > 14) {
+    const r = rs(b) + 3, ang = Math.atan2(y2 - cy, x2 - cx), ex = x2 - Math.cos(ang) * r, ey = y2 - Math.sin(ang) * r;
+    ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - Math.cos(ang - 0.45) * 7, ey - Math.sin(ang - 0.45) * 7); ctx.lineTo(ex - Math.cos(ang + 0.45) * 7, ey - Math.sin(ang + 0.45) * 7); ctx.closePath(); ctx.fill();
+  }
+}
+
+// pan / zoom / pick
+let drag = null;
+cv.addEventListener("mousedown", e => { drag = {x: e.offsetX, y: e.offsetY, tx: S.cam.tx, ty: S.cam.ty, moved: false}; });
+window.addEventListener("mouseup", e => {
+  if (drag && !drag.moved && e.target === cv) { const i = pick(e.offsetX, e.offsetY); if (i >= 0) select(i); else { S.sel = -1; draw(); showQuests(); } }
+  drag = null; cv.classList.remove("drag");
+});
+cv.addEventListener("mousemove", e => {
+  if (drag) { const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; cv.classList.add("drag"); }
+    if (drag.moved) { S.cam.tx = drag.tx + dx; S.cam.ty = drag.ty + dy; draw(); } return; }
+  const i = pick(e.offsetX, e.offsetY);
+  if (i !== S.hover) { S.hover = i; draw(); }
+  const tip = $("tip");
+  if (i >= 0) { tip.style.display = "block"; tip.style.left = Math.min(e.offsetX + 14, W - 300) + "px"; tip.style.top = (e.offsetY + 14) + "px";
+    tip.innerHTML = `<span class="dot s${S.st[i]}"></span> <b>${esc(S.name[i])}</b><div class="mono muted">${fname(S.addr[i])} · ${S.inS[i + 1] - S.inS[i]} callers · ${S.outS[i + 1] - S.outS[i]} callees</div>`; }
+  else tip.style.display = "none";
+});
+cv.addEventListener("mouseleave", () => { $("tip").style.display = "none"; if (S.hover >= 0) { S.hover = -1; draw(); } });
+cv.addEventListener("dblclick", e => { const i = pick(e.offsetX, e.offsetY); if (i >= 0) { select(i); setView("conn"); } });
+cv.addEventListener("wheel", e => {
+  e.preventDefault();
+  const f = Math.pow(1.0015, -e.deltaY), s0 = S.cam.s, s1 = Math.min(80, Math.max(0.02, s0 * f));
+  S.cam.tx = e.offsetX - (e.offsetX - S.cam.tx) * (s1 / s0); S.cam.ty = e.offsetY - (e.offsetY - S.cam.ty) * (s1 / s0); S.cam.s = s1; draw();
+}, {passive: false});
+
+// Frame a function together with its callers and callees. Leaves the camera alone when they are all on screen
+// and close enough for names; never zooms in further than "names readable".
+function centerOn(i) {
+  const pts = [i];
+  for (let k = S.inS[i]; k < Math.min(S.inS[i + 1], S.inS[i] + 300); k++) pts.push(S.inL[k]);
+  for (let k = S.outS[i]; k < Math.min(S.outS[i + 1], S.outS[i] + 300); k++) pts.push(S.outL[k]);
+  const [x0, y0, x1, y1] = bounds(pts), sp = S.spacing || 10, m = 50;
+  const {s, tx, ty} = S.cam;
+  const inside = (x, y) => x * s + tx >= m && x * s + tx <= W - m && y * s + ty >= m && y * s + ty <= H - m;
+  if (inside(x0, y0) && inside(x1, y1) && s * sp >= 9) return;
+  const s2 = Math.max(0.02, Math.min((W - 2 * m) / Math.max(x1 - x0, 1), (H - 2 * m) / Math.max(y1 - y0, 1), 18 / sp));
+  S.cam = {s: s2, tx: W / 2 - (x0 + x1) / 2 * s2, ty: H / 2 - (y0 + y1) / 2 * s2};
+}
+
+// ---------------------------------------------------------------- selection, trail, panel
+async function select(i, addTrail = true) {
+  if (i < 0 || i >= S.N) return;
+  S.sel = i;
+  if (addTrail) {
+    if (S.trail[S.tpos] !== i) { S.trail = S.trail.slice(0, S.tpos + 1); S.trail.push(i); if (S.trail.length > 60) S.trail.shift(); S.tpos = S.trail.length - 1; }
+  }
+  renderTrail();
+  if (S.view === "map") centerOn(i);
+  draw();
+  let d;
+  try { d = await api("/api/func?a=" + S.addr[i]); } catch (e) { toast(e.message, true); return; }
+  if (S.sel !== i) return;
+  if (S.fm && S.fm.has(S.addr[i])) { try { d.fmrow = (await api("/api/funcmap/func?a=" + S.addr[i])).row; } catch (e) {} d.a = S.addr[i]; }
+  if (S.sel !== i) return;
+  S.detail = d; S.tails = new Set(d.callees.filter(c => c.how === "tail").map(c => c.a)); renderPanel(fmMerge(d)); draw();
+  if (S.view === "conn") renderConn(d);
+}
+function renderTrail() {
+  const t = $("trail");
+  if (!S.trail.length) return;
+  t.innerHTML = S.trail.map((i, k) => (k ? '<span class="muted">→</span>' : "") +
+    `<span class="crumb${k === S.tpos ? " cur" : ""}" data-k="${k}"><span class="dot s${S.st[i]}"></span>${esc(S.name[i])}</span>`).join("");
+  t.querySelectorAll(".crumb").forEach(el => el.onclick = () => { S.tpos = +el.dataset.k; select(S.trail[S.tpos], false); });
+  const cur = t.querySelector(".cur"); if (cur) cur.scrollIntoView({block: "nearest", inline: "nearest"});
+}
+function back() { if (S.tpos > 0) { S.tpos--; select(S.trail[S.tpos], false); } }
+
+function rowsHtml(list, cap) {
+  const show = list.slice(0, cap);
+  return show.map(c => `<div class="row" data-a="${c.a}"><span class="dot s${c.s}"></span><span class="nm">${esc(c.n)}</span>${c.how === "tail" ? '<span class="tg" title="tail call (jump, no return)">tail</span>' : ""}<span class="ad">${hex(c.a).slice(2)}</span></div>`).join("")
+    + (list.length > cap ? `<div class="more" data-more="1">show all ${list.length}</div>` : "");
+}
+function wireRows(root) {
+  root.querySelectorAll(".row[data-a]").forEach(el => el.onclick = () => { const i = S.idx.get(+el.dataset.a); if (i != null) select(i); });
+}
+
+function renderPanel(d) {
+  const st = SNAME.indexOf(d.status);
+  const u = d.user || {};
+  const ev = (d.evidence || []).map(e => `<div class="ev ${esc(e.kind)}"><div class="src">${esc(e.kind)} · ${esc(e.file)}:${e.line}</div>${esc(e.text)}</div>`).join("");
+  const notes = (d.notes || []).map(n => `<div class="ev doc"><div class="src">${n.verified ? "VERIFIED" : "ASSUMED"} · ${esc(n.ts)}</div>${esc(n.text)}</div>`).join("");
+  const fact = (k, v) => v ? `<b>${k}</b><span>${v}</span>` : "";
+  const imp = d.import ? `${esc(d.import.name || "?")} · ${esc(d.import.lib || "")} · NID ${esc(d.import.nid)} · handler: <b>${esc(d.import.status || "unknown")}</b>${d.import.rt_calls ? " · called " + d.import.rt_calls + "× last run" : ""}` : "";
+  const html = `
+  <div class="sec">
+    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+      <span class="badge s${st}">${d.status === "data" && d.status_src === "funcmap" ? "NOT CODE" : d.status.toUpperCase()}${d.status_src === "you" ? " · set by you" : d.status_src === "funcmap" ? " · funcmap (byte-checked)" : ""}</span>
+      <span class="mono muted" title="copy" style="cursor:pointer" id="cpy">${esc(d.func)}</span>
+    </div>
+    <div class="fname">${esc(d.name)}</div>
+    <div class="sub" title="where the name comes from">name: ${esc(d.name_src)}</div>
+    ${d.reasons && d.reasons.length ? `<ul class="why">${d.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+  </div>
+  <div class="sec"><h3>What it does</h3><div>${esc(d.explanation)}</div>
+    ${d.suspect ? '<div class="warn">Hang suspect: a hang report shows a thread blocked inside this function.</div>' : ""}
+  </div>
+  <div class="sec"><h3>Callers <span>${d.callers.length}</span></h3>${d.callers.length ? rowsHtml(d.callers, 12) : '<div class="muted">No direct caller: reached through a function pointer (vtable, callback, thread entry) or never called.</div>'}</div>
+  <div class="sec"><h3>Callees <span>${d.callees.length}</span></h3>${d.callees.length ? rowsHtml(d.callees, 12) : '<div class="muted">Calls nothing (leaf).</div>'}
+    ${d.red_callees && d.red_callees.length ? `<div class="warn">Calls ${d.red_callees.length} red function(s): a fault may come from there.</div>` : ""}</div>
+  <div class="sec"><h3>Facts</h3><div class="facts">
+    ${fact("where", d.file ? `<span class="mono">${esc(d.file)}:${d.line}</span> (${d.nlines} lines)` : "")}
+    ${fact("area", d.area ? `${esc(d.area)} <span class="muted">(${esc(d.area_src)})</span>` : "")}
+    ${fact("import", imp)}
+    ${fact("firmware", d.imports_called.length ? esc(d.imports_called.join(", ")) : "")}
+    ${fact("syscalls", d.syscalls.length ? esc(d.syscalls.join(", ")) : "")}
+    ${fact("strings", d.strings.length ? d.strings.slice(0, 6).map(s => `<span class="mono">${esc(JSON.stringify(s))}</span>`).join(", ") : "")}
+    ${fact("TODO", d.ntodo ? `${d.todo_real} real, ${d.todo_data} data: <span class="mono">${esc(d.todo.join(" | "))}</span>${(d.todo_ex || []).map(x => `<div class="mono muted">${esc(x)}</div>`).join("")}` : "")}
+    ${fact("body", d.external ? "no lifted body" : `${d.shape} · loops ${d.features.loops} · float ${d.features.fp} · vector ${d.features.vec} · pointer calls ${d.features.indirect}`)}
+    ${fact("running", d.seen ? `${d.seen.pct}% of samples in ${esc(d.seen.file)}` : "")}
+  </div>
+  ${d.has_code ? `<div style="margin-top:8px"><button id="btnCode">Show lifted C</button></div><div id="codeBox"></div>` : ""}
+  </div>
+  ${ev ? `<div class="sec"><h3>Evidence <span>${d.evidence.length}</span></h3>${ev}</div>` : ""}
+  ${notes ? `<div class="sec"><h3>Notes</h3>${notes}</div>` : ""}
+  <div class="sec edit"><h3>Your verdict ${STATIC ? '<span class="muted" style="text-transform:none">snapshot: not saved</span>' : ""}</h3>
+    <label>Name</label><div class="line"><input id="eName" type="text" value="${esc(u.name || "")}" placeholder="${esc(d.auto ? d.auto.name : d.name)}"></div>
+    <label>Colour</label><div class="seg" id="eStatus">${["auto", "green", "yellow", "red", "data"].map(s => `<button data-s="${s}" class="${(u.status || "auto") === s ? "on" : ""}">${s}</button>`).join("")}</div>
+    <label>Explanation (yours replaces the automatic one)</label><textarea id="eExpl" placeholder="${esc(d.auto && d.status_src !== "you" ? d.explanation : "")}">${esc(u.explanation || "")}</textarea>
+    <label>Add a note (saved in sf_explorer's notes)</label><textarea id="eNote" placeholder="what you found, with the log line / run"></textarea>
+    <div class="line" style="margin-top:6px;justify-content:space-between"><label style="margin:0;text-transform:none;letter-spacing:0;display:flex;gap:6px;align-items:center;color:var(--text)"><input type="checkbox" id="eVer"> verified (I checked it)</label>
+      <span style="display:flex;gap:6px">${STATIC ? "" : '<button id="btnAI" title="Ask the AI on this PC (Ollama) for a name and explanation">Ask local AI</button>'}<button id="btnSave" class="on">Save</button></span></div>
+    <div id="aiBox"></div>
+  </div>
+  ${STATIC ? "" : `<div class="sec edit"><h3>History (which build fixed it)</h3><div id="histList" class="muted">loading…</div>
+    <label>Build</label><input id="hBuild" type="text" placeholder="e.g. cl1k">
+    <label>Status</label><div class="seg" id="hStat">${["fixed", "changed", "broke"].map((s, k) => `<button data-s="${s}" class="${k ? "" : "on"}">${s}</button>`).join("")}</div>
+    <label>Before picture (path)</label><input id="hBefore" type="text" placeholder="C:\\...\\before.png">
+    <label>After picture (path)</label><input id="hAfter" type="text" placeholder="C:\\...\\after.png">
+    <label>Note</label><input id="hNote" type="text">
+    <div class="line" style="margin-top:6px;justify-content:space-between"><button id="hEdit" title="edit the raw JSON of this function's history">Edit JSON</button><button id="hAdd" class="on">Add to history</button></div>
+    <div id="hJson"></div></div>`}`;
+  const P = $("panel"); P.innerHTML = html; P.scrollTop = 0;
+  wireRows(P);
+  if (!STATIC) hubHistory(d);
+  P.querySelectorAll(".more").forEach(el => el.onclick = () => { const sec = el.parentElement; const isCallers = sec.querySelector("h3").textContent.startsWith("Callers");
+    const list = isCallers ? d.callers : d.callees; const h = sec.querySelector("h3").outerHTML; sec.innerHTML = h + rowsHtml(list, 1e9); wireRows(sec); });
+  $("cpy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(d.func); toast("copied " + d.func); };
+  if ($("btnCode")) $("btnCode").onclick = loadCode;
+  let stSel = u.status || "auto";
+  $("eStatus").querySelectorAll("button").forEach(b => b.onclick = () => { stSel = b.dataset.s; $("eStatus").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+  $("btnSave").onclick = () => save({a: d.addr, name: $("eName").value, status: stSel, explanation: $("eExpl").value, note: $("eNote").value, verified: $("eVer").checked});
+  if ($("btnAI")) $("btnAI").onclick = askAI;
+}
+
+async function loadCode() {
+  const d = S.detail; const box = $("codeBox"); box.innerHTML = '<div class="muted">loading…</div>';
+  try {
+    const r = await api("/api/code?a=" + d.addr);
+    let h = esc(r.code).replace(/func_([0-9A-F]{8})(?=\(ctx\)|;)/g, (m, a) => `<a data-a="${parseInt(a, 16)}">${m}</a>`)
+                        .replace(/\/\* TODO:[^*]*\*\//g, m => `<span class="todo">${m}</span>`);
+    box.innerHTML = `<pre class="code">${h}</pre>`;
+    box.querySelectorAll("a[data-a]").forEach(el => el.onclick = () => { const i = S.idx.get(+el.dataset.a); if (i != null) select(i); });
+    $("btnCode").style.display = "none";
+  } catch (e) { box.innerHTML = `<div class="warn">${esc(e.message)}</div>`; }
+}
+
+async function save(body) {
+  try {
+    const r = await api("/api/func", body);
+    for (const [i, n, s, f] of r.nodes) { S.name[i] = n; S.st[i] = s; S.flags[i] = f; }
+    updateCounts(r.counts || null);
+    S.detail = r.detail; S.tails = new Set(r.detail.callees.filter(c => c.how === "tail").map(c => c.a)); renderPanel(r.detail); renderTrail(); draw();
+    if (S.view === "conn") renderConn(r.detail);
+    toast(STATIC ? "changed in this snapshot only" : "saved");
+  } catch (e) { toast(e.message, true); }
+}
+
+async function askAI() {
+  const d = S.detail, box = $("aiBox"), b = $("btnAI");
+  b.disabled = true; box.innerHTML = '<div class="ai muted">asking the local model… (can take a minute on CPU)</div>';
+  try {
+    const r = await api("/api/ai", {a: d.addr});
+    box.innerHTML = `<div class="ai"><div class="sub">suggestion from ${esc(r.model)} · confidence ${esc(r.confidence)} · an AI guess, check it before you save</div>
+      <div class="fname" style="font-size:14px">${esc(r.name)}</div><div>${esc(r.explanation)}</div>
+      <div style="margin-top:6px;display:flex;gap:6px"><button id="aiName">Use name</button><button id="aiBoth">Use name + explanation</button></div></div>`;
+    $("aiName").onclick = () => { $("eName").value = r.name; };
+    $("aiBoth").onclick = () => { $("eName").value = r.name; $("eExpl").value = r.explanation + " (local AI " + r.model + ", checked by me)"; };
+  } catch (e) { box.innerHTML = `<div class="ai">${esc(e.message)}</div>`; }
+  b.disabled = false;
+}
+
+// ---------------------------------------------------------------- quests (nothing selected)
+function showQuests() {
+  const n = S.N, deg = i => S.inS[i + 1] - S.inS[i];
+  const reds = [], yel = [], sus = [], mine = [];
+  for (let i = 0; i < n; i++) {
+    if (S.st[i] === 2) reds.push(i);
+    else if (S.st[i] === 1 && S.kind[i] < 2) yel.push(i);
+    if (S.flags[i] & 1) sus.push(i);
+    if (S.flags[i] & 8) mine.push(i);
+  }
+  reds.sort((a, b) => deg(b) - deg(a)); yel.sort((a, b) => deg(b) - deg(a));
+  const row = i => `<div class="row" data-a="${S.addr[i]}"><span class="dot s${S.st[i]}"></span><span class="nm">${esc(S.name[i])}</span><span class="ad">${deg(i)} callers</span></div>`;
+  const c = S.counts || {green: 0, yellow: 0, red: 0, data: 0};
+  const m = S.map || {};
+  $("panel").innerHTML = `
+  <div class="sec"><h3>Score</h3>
+    <div class="quest"><div><div class="big" style="color:var(--g)">${c.green.toLocaleString()}</div><div class="muted">understood</div></div>
+    <div><div class="big" style="color:var(--y)">${c.yellow.toLocaleString()}</div><div class="muted">to explore</div></div>
+    <div><div class="big" style="color:var(--r)">${c.red.toLocaleString()}</div><div class="muted">to fix (red-real)</div></div>
+    <div><div class="big" style="color:var(--d)">${(c.data || 0).toLocaleString()}</div><div class="muted">data, harmless</div></div></div>
+    <div class="sub" style="margin-top:6px">${S.N.toLocaleString()} functions · ${S.M.toLocaleString()} links${m.built ? " · built " + esc(m.built) : ""}${m.build_secs ? " in " + m.build_secs + " s" : ""}</div>
+    ${(m.warnings || []).map(w => `<div class="warn">${esc(w)}</div>`).join("")}
+  </div>
+  <div class="sec"><h3>Fix first: red, most called <span>${reds.length}</span></h3>${reds.slice(0, 25).map(row).join("") || '<div class="muted">No red functions. 🎉</div>'}</div>
+  ${sus.length ? `<div class="sec"><h3>Hang suspects <span>${sus.length}</span></h3>${sus.slice(0, 15).map(row).join("")}</div>` : ""}
+  <div class="sec"><h3>Biggest unknowns: yellow, most called <span>${yel.length}</span></h3><div class="sub" style="margin-bottom:4px">Naming one of these explains every place that calls it.</div>${yel.slice(0, 25).map(row).join("")}</div>
+  ${mine.length ? `<div class="sec"><h3>Your edits <span>${mine.length}</span></h3>${mine.slice(0, 40).map(row).join("")}</div>` : ""}
+  <div class="sec"><h3>Data</h3><div class="facts">${Object.entries(m.paths || {}).map(([k, v]) => `<b>${esc(k)}</b><span class="mono" style="word-break:break-all">${esc(v)}</span>`).join("")}</div></div>`;
+  wireRows($("panel"));
+}
+
+// ---------------------------------------------------------------- connections view
+function setView(v) {
+  S.view = v; $("vMap").classList.toggle("on", v === "map"); $("vConn").classList.toggle("on", v === "conn");
+  $("conn").style.display = v === "conn" ? "block" : "none";
+  $("legend").style.display = $("tools").style.display = v === "map" ? "" : "none";
+  if (v === "conn") { if (S.detail && S.sel >= 0) renderConn(S.detail); else $("colMid").innerHTML = '<div class="muted">Pick a function first (search, or click one on the map).</div>'; }
+  else draw();
+}
+function card(c, extra) {
+  return `<div class="card s${c.s}" data-a="${c.a}"><div class="cn">${esc(c.n)}</div><div class="ca">${fname(c.a)}${c.how === "tail" ? " · tail call" : ""}${extra || ""}</div></div>`;
+}
+function renderConn(d) {
+  const cap = 120;
+  const col = (list, title) => `<div class="colh">${title} · ${list.length}</div>` + list.slice(0, cap).map(c => card(c)).join("") + (list.length > cap ? `<div class="muted">+${list.length - cap} more (see the panel)</div>` : "");
+  $("colIn").innerHTML = d.callers.length ? col(d.callers, "callers") : '<div class="colh">callers · 0</div><div class="muted">reached through a function pointer</div>';
+  $("colOut").innerHTML = d.callees.length ? col(d.callees, "callees") : '<div class="colh">callees · 0</div><div class="muted">leaf: calls nothing</div>';
+  const st = SNAME.indexOf(d.status);
+  $("colMid").innerHTML = `<div class="card center s${st}" id="midCard"><span class="badge s${st}">${d.status.toUpperCase()}</span><div class="cn">${esc(d.name)}</div><div class="ca">${esc(d.func)}</div><div class="ex">${esc(d.explanation)}</div></div>`;
+  for (const id of ["colIn", "colOut"]) $(id).querySelectorAll(".card").forEach(el => el.onclick = () => { const i = S.idx.get(+el.dataset.a); if (i != null) select(i); });
+  requestAnimationFrame(drawConnLinks);
+}
+function drawConnLinks() {
+  const svg = $("connSvg"), base = $("conn").getBoundingClientRect(), mid = $("midCard");
+  if (!mid) { svg.innerHTML = ""; return; }
+  const m = mid.getBoundingClientRect();
+  let p = "";
+  const mk = (x1, y1, x2, y2, col, dash) => { const dx = Math.max(30, (x2 - x1) / 2); p += `<path d="M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}" stroke="${col}" stroke-width="1.4" fill="none" opacity=".75"${dash ? ' stroke-dasharray="5 4"' : ""}/>`; };
+  const vis = (r, colR) => r.bottom > colR.top && r.top < colR.bottom;
+  const ci = $("colIn").getBoundingClientRect(), co = $("colOut").getBoundingClientRect();
+  $("colIn").querySelectorAll(".card").forEach(el => { const r = el.getBoundingClientRect(); if (vis(r, ci)) mk(r.right - base.left, r.top + r.height / 2 - base.top, m.left - base.left, m.top + m.height / 2 - base.top, "#58a6ff"); });
+  $("colOut").querySelectorAll(".card").forEach(el => { const r = el.getBoundingClientRect(); if (vis(r, co)) mk(m.right - base.left, m.top + m.height / 2 - base.top, r.left - base.left, r.top + r.height / 2 - base.top, "#d2a8ff", el.textContent.includes("tail call")); });
+  svg.innerHTML = p;
+}
+$("colIn").addEventListener("scroll", drawConnLinks); $("colOut").addEventListener("scroll", drawConnLinks);
+
+// ---------------------------------------------------------------- search
+let qTimer = null;
+$("q").addEventListener("input", () => { clearTimeout(qTimer); qTimer = setTimeout(runSearch, 160); });
+$("q").addEventListener("keydown", e => {
+  if (e.key === "Enter") { const f = $("results").querySelector(".row"); if (f) f.click(); }
+  if (e.key === "Escape") { $("q").value = ""; runSearch(); $("q").blur(); }
+});
+document.addEventListener("click", e => { if (!$("searchWrap").contains(e.target)) $("results").style.display = "none"; });
+$("q").addEventListener("focus", () => { if ($("q").value.trim()) $("results").style.display = "block"; });
+async function runSearch() {
+  const q = $("q").value.trim().toLowerCase(), R = $("results");
+  if (!q) { S.match = null; R.style.display = "none"; draw(); return; }
+  const qa = q.replace(/^func_/, "").replace(/^0x/, "");
+  const isHex = /^[0-9a-f]{3,8}$/.test(qa);
+  const hits = [];
+  for (let i = 0; i < S.N; i++) {
+    const nm = S.name[i].toLowerCase(), ad = S.addr[i].toString(16).padStart(8, "0");
+    let sc = 0;
+    if (nm === q) sc = 100; else if (nm.startsWith(q)) sc = 60; else if (nm.includes(q)) sc = 40;
+    if (isHex && ad.endsWith(qa.padStart(8, "0").slice(-qa.length)) && ad.includes(qa)) sc = Math.max(sc, ad === qa.padStart(8, "0") ? 120 : 50);
+    if (sc) hits.push([sc, i]);
+  }
+  hits.sort((a, b) => b[0] - a[0] || (S.inS[b[1] + 1] - S.inS[b[1]]) - (S.inS[a[1] + 1] - S.inS[a[1]]));
+  S.match = hits.length ? new Set(hits.map(h => h[1])) : null; draw();
+  let html = hits.slice(0, 30).map(([sc, i]) => `<div class="row" data-a="${S.addr[i]}"><span class="dot s${S.st[i]}"></span><span class="nm">${esc(S.name[i])}</span><span class="ad">${hex(S.addr[i]).slice(2)}</span></div>`).join("");
+  if (hits.length > 30) html += `<div class="muted" style="padding:4px 10px">${hits.length} matches (all lit on the map)</div>`;
+  R.innerHTML = html || '<div class="muted" style="padding:6px 10px">no name matches…</div>'; R.style.display = "block"; wireSearch();
+  if (q.length >= 3) {
+    try {
+      const more = await api("/api/search?q=" + encodeURIComponent(q));
+      if ($("q").value.trim().toLowerCase() !== q) return;
+      const seen = new Set(hits.slice(0, 30).map(h => h[1]));
+      const extra = more.filter(m => !seen.has(m.i)).slice(0, 20).map(m => `<div class="row" data-a="${m.a}"><span class="dot s${m.s}"></span><span class="nm">${esc(m.n)}<br><span class="muted" style="font-size:11px">${esc(m.hit)}</span></span><span class="ad">${hex(m.a).slice(2)}</span></div>`).join("");
+      if (extra) { R.innerHTML = (hits.length ? R.innerHTML.replace(/<div class="muted" style="padding:6px 10px">no name matches…<\/div>/, "") : "") + '<div class="muted" style="padding:4px 10px;border-top:1px solid var(--line)">in strings, notes, evidence</div>' + extra; wireSearch(); }
+    } catch (e) {}
+  }
+}
+function wireSearch() { $("results").querySelectorAll(".row").forEach(el => el.onclick = () => { $("results").style.display = "none"; const i = S.idx.get(+el.dataset.a); if (i != null) select(i); }); }
+
+// ---------------------------------------------------------------- toolbar
+document.querySelectorAll(".chip[data-s]").forEach(el => el.onclick = () => { const s = +el.dataset.s; S.filter[s] = !S.filter[s]; el.classList.toggle("off", !S.filter[s]); draw(); });
+$("vMap").onclick = () => setView("map"); $("vConn").onclick = () => setView("conn");
+$("btnFit").onclick = () => fit();
+$("btnLinks").onclick = () => { S.showAll = !S.showAll; LS.set("fcg.links", S.showAll ? "1" : "0"); $("btnLinks").classList.toggle("on", S.showAll); draw(); };
+$("btnHelp").onclick = () => $("help").style.display = "flex";
+$("lyAddr").onclick = () => { useLayout("addr"); fit(); };
+$("lyCalls").onclick = () => { if (S.map.saved_layout && S.map.saved_layout.length === 2 * S.N) { useLayout("calls", S.map.saved_layout); fit(); } else runForce(); };
+$("btnRebuild").onclick = async () => {
+  try { await api("/api/rebuild", {}); } catch (e) { return toast(e.message, true); }
+  busy("rebuilding…");
+  for (;;) { await sleep(500); const st = await api("/api/status"); if (st.error) { busy(""); return toast("rebuild failed: see fcg_app.log", true); }
+    if (st.ready) break; busy(`${st.phase} ${st.total ? st.done + "/" + st.total : ""}`); }
+  busy(""); const keep = S.sel >= 0 ? S.addr[S.sel] : null; await loadMap(); if (keep != null && S.idx.has(keep)) select(S.idx.get(keep), false); toast("map rebuilt");
+};
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,textarea")) { if (e.key === "Escape") e.target.blur(); return; }
+  if (e.key === "/") { e.preventDefault(); $("q").focus(); $("q").select(); }
+  else if (e.key === "m" || e.key === "M") setView("map");
+  else if (e.key === "c" || e.key === "C") setView("conn");
+  else if (e.key === "f" || e.key === "F") fit();
+  else if (e.key === "l" || e.key === "L") $("btnLinks").click();
+  else if (e.key === "?") $("help").style.display = "flex";
+  else if ((e.key === "p" || e.key === "P") && !STATIC) psOpen();
+  else if ((e.key === "g" || e.key === "G") && !STATIC) hubOpen();
+  else if (e.key === "Backspace") { e.preventDefault(); back(); }
+  else if (e.key === "Escape") { $("help").style.display = "none"; $("ps").style.display = "none"; $("hub").style.display = "none"; $("psBig").style.display = "none"; S.sel = -1; S.match = null; $("q").value = ""; draw(); showQuests(); }
+});
+function busy(t) { const b = $("busy"); b.textContent = t; b.style.display = t ? "block" : "none"; }
+let toastT = null;
+function toast(t, err, ms) { const el = $("toast"); el.textContent = t; el.classList.toggle("err", !!err); el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, ms || 2200); }
+
+
+// ---------------------------------------------------------------- [partswitch] Part Switch panel (fcg_partswitch.py)
+const PSX = {info: null, poll: null, last: ""};
+function psImg(r, f) { return `/api/ps/img?r=${encodeURIComponent(r)}&f=${encodeURIComponent(f)}&t=${encodeURIComponent(TOKEN)}`; }
+function psParts() { return [...document.querySelectorAll("#psParts input[data-p]")].filter(c => c.checked).map(c => c.dataset.p); }
+function psArea() { const v = $("psArea").value.trim(); if (!v) return null; const a = v.split(",").map(Number);
+  if (a.length !== 4 || a.some(x => !(x >= 0 && x <= 1))) { toast("bad area: 4 numbers 0..1", true); throw new Error("area"); } return a; }
+async function psOpen() {
+  $("ps").style.display = "block";
+  let I; try { I = PSX.info = await api("/api/ps/info"); } catch (e) { $("psSafety").innerHTML = `<span class="bad">${esc(e.message)}</span>`; return; }
+  const P = I.profile;
+  $("psTitle").textContent = `${P.title_id} - ${P.game}   (profile: ${I.profile_path})`;
+  $("psAt").value = P.shot_at_s || 104; $("psSecs").value = (P.harness || {}).secs || 105;
+  const sf = I.safety;
+  $("psSafety").innerHTML = sf.ok ? `<span class="ok">Live run possible now: lock is free and no game process is running.</span>`
+    : `<span class="warn"><b>Live run blocked:</b> ${sf.reasons.map(esc).join(" · ")}</span><div class="muted">Plan and Compare still work.</div>`;
+  $("psRun").disabled = !sf.ok;
+  $("psParts").innerHTML = `<tr><th></th><th>id</th><th>switch</th><th>what it turns off</th><th>source (file:line)</th><th>risk</th></tr>` +
+    P.parts.map(x => `<tr><td><input type="checkbox" data-p="${esc(x.id)}" ${x.default !== false ? "checked" : ""}></td><td><b>${esc(x.id)}</b></td>
+      <td class="mono">${esc(Object.entries(x.env).map(([k, v]) => k + "=" + v).join(" "))}</td><td>${esc(x.name)}</td>
+      <td class="mono">${esc(x.source || "")}</td><td class="muted">${esc(x.risk || "")}</td></tr>`).join("");
+  $("psMissing").innerHTML = (P.proposed_parts || []).map(x => `<div>Missing switch <b>${esc(x.id)}</b>: ${esc(x.name)} - ${esc(x.why)}</div>`).join("");
+  const K = I.known_runs || {};
+  $("psBase").value = (K.baseline || {}).tag || ""; $("psBase2").value = (K.baseline_repeat || {}).tag || "";
+  $("psImport").innerHTML = `<tr><th>part (id or label)</th><th>run tag</th><th>found</th><th>exe / env of that run</th><th>note</th></tr>`;
+  for (const [k, v] of Object.entries(K)) if (k !== "baseline" && k !== "baseline_repeat") psRow(k, v.tag, v.meta, v.note);
+  psHist(I.history);
+}
+function psRow(part, tag, meta, note) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td><input class="tag" type="text" value="${esc(part || "")}"></td><td><input class="tag" type="text" value="${esc(tag || "")}"></td>
+    <td>${meta ? (meta.found ? '<span class="ok">yes</span>' : '<span class="bad">no</span>') : ""}</td>
+    <td class="mono">${meta && meta.found ? esc(meta.exe + " " + JSON.stringify(meta.extra_env)) : ""}</td><td class="muted">${esc(note || "")}</td>`;
+  $("psImport").appendChild(tr);
+}
+function psHist(h) {
+  $("psHist").innerHTML = (h || []).length ? h.map(x => `<div><a href="#" data-r="${esc(x.dir)}">${esc(x.dir)}</a> baseline ${esc(x.baseline)}: ${esc(x.parts.join(", "))}</div>`).join("") : "none";
+  $("psHist").querySelectorAll("a").forEach(a => a.onclick = async e => { e.preventDefault(); psShow(await api("/api/ps/result?r=" + encodeURIComponent(a.dataset.r))); });
+}
+function psShow(R) {
+  const rn = R.out_dir.split(/[\\/]/).pop();
+  const f = x => x == null ? "" : x;
+  let h = `<div class="muted">Folder: <span class="mono">${esc(R.out_dir)}</span> · made ${esc(R.made)} · baseline <b>${esc(R.baseline.tag)}</b> at t=${R.baseline.t}s</div>`;
+  if (R.reference) h += `<div class="muted">Reference: <span class="mono">${esc(R.reference.shot)}</span> ${esc(R.reference.note || "")} · baseline vs reference: ${R.reference.baseline_vs_reference.changed_pct}% changed</div>`;
+  if (R.noise && R.noise.vs_baseline) h += `<div>Run-to-run noise (${esc(R.noise.tag)} vs baseline, both all on): <b>${R.noise.vs_baseline.changed_pct}%</b> changed. A part counts only above this.</div>`;
+  h += `<div style="margin:6px 0"><b>Most change when switched off:</b> ${esc((R.ranking || []).join(" > ") || "-")}</div>`;
+  h += `<table><tr><th>part</th><th>run</th><th>shot used</th><th>changed vs baseline</th><th>bad area</th><th>vs reference</th><th>verdict</th><th>baseline</th><th>part off</th><th>annotated</th></tr>`;
+  for (const p of R.parts) {
+    if (p.error) { h += `<tr><td><b>${esc(p.part)}</b></td><td>${esc(p.tag)}</td><td colspan="8" class="bad">${esc(p.error)}</td></tr>`; continue; }
+    const d = p.vs_baseline, v = p.verdict, rf = p.vs_reference;
+    h += `<tr><td><b>${esc(p.part)}</b><div class="muted">${esc(p.name)}</div></td><td class="mono">${esc(p.tag)}<div>${esc((p.meta || {}).exe || "")}</div></td>
+      <td>t=${p.t}s${p.matched_from != null ? `<div class="muted">lined up (same time ${p.matched_from}s)</div>` : ""}</td>
+      <td>${d.changed_pct}% <span class="muted">(mean ${d.mean_abs})</span></td><td>${d.area_changed_pct != null ? d.area_changed_pct + "%" : "-"}</td>
+      <td>${rf ? rf.changed_pct + "%" + (v.closer_to_reference_by != null ? `<div class="${v.closer_to_reference_by > 0 ? "ok" : "muted"}">closer by ${v.closer_to_reference_by}</div>` : "") : "-"}</td>
+      <td>${esc(v.change)}${v.above_noise != null ? `<div class="muted">above noise: ${v.above_noise}</div>` : ""}<div dir="rtl">${esc(v.change_ar)}</div></td>
+      <td><img class="th" src="${psImg(rn, R.baseline.thumb)}"></td><td><img class="th" src="${psImg(rn, p.thumb)}"></td>
+      <td><img class="th" src="${psImg(rn, p.annotated)}"></td></tr>`;
+  }
+  h += `</table><div class="muted" style="margin-top:4px">Numbers are pixel differences of the two screenshots (FPS overlay masked). "changed" does not mean "fixed": look at the annotated picture.</div>`;
+  $("psRes").innerHTML = h;
+  $("psRes").querySelectorAll("img.th").forEach(im => im.onclick = () => { $("psBigImg").src = im.src; $("psBig").style.display = "flex"; });
+}
+async function psPoll() {
+  clearTimeout(PSX.poll);
+  let j; try { j = await api("/api/ps/status"); } catch (e) { return; }
+  $("psJob").innerHTML = `${esc(j.kind || "")} <b>${esc(j.state)}</b> ${j.error ? `<span class="bad">${esc(j.error)}</span>` : ""}`;
+  $("psLog").textContent = (j.log || []).join("\n");
+  if (j.state === "running") PSX.poll = setTimeout(psPoll, 1500);
+  else if (j.result && PSX.last !== j.result.out_dir) { PSX.last = j.result.out_dir; psShow(j.result); try { psHist((await api("/api/ps/info")).history); } catch (e) {} }
+}
+$("btnPS").onclick = psOpen;
+// ---------------------------------------------------------------- [hub] Games panel, drop, history, live
+const HUB = {info: null, filt: "all", off: 0, shot: "", run: "", liveT: null};
+const stCls = s => "st-" + s;
+async function hubOpen() {
+  $("hub").style.display = "block";
+  let I; try { I = HUB.info = await api("/api/hub/info"); } catch (e) { $("hubCov").textContent = e.message; return; }
+  $("hubGame").innerHTML = I.games.map(g => `<option value="${esc(g.key)}" ${I.game && g.key === I.game.key ? "selected" : ""}>${esc(g.label)} [${esc(g.kind)}]</option>`).join("");
+  $("hubACNote").textContent = I.autoconverter.exists ? I.autoconverter.how : "AutoConverter not found at " + I.autoconverter.gui;
+  $("hubAC").disabled = !I.autoconverter.exists;
+  hubCov();
+}
+async function hubCov(refresh) {
+  const g = $("hubGame").value; if (!g) return;
+  $("hubCov").innerHTML = '<span class="muted">counting (the first time reads every lifted file; later it is cached)…</span>';
+  let c; try { c = await api(`/api/hub/coverage?game=${encodeURIComponent(g)}${refresh ? "&refresh=1" : ""}`); } catch (e) { $("hubCov").innerHTML = `<span class="st-red-real">${esc(e.message)}</span>`; return; }
+  const k = (v, l, cls) => `<div class="k"><b class="${cls || ""}">${v == null ? "-" : (+v).toLocaleString()}</b>${l}</div>`;
+  const C = c.counts;
+  $("hubCov").innerHTML = `<div class="cards">
+    ${k(c.original.count, "functions in the original executable")}${k(c.converted.bodies, "converted bodies (" + c.converted.files + " files)")}
+    ${k(C.green, "green: clean", "st-green")}${k(C.data, "data, harmless", "st-data")}${k(C.yellow, "yellow: merged into another", "st-yellow")}
+    ${k(C["red-real"], "red-real: broken spots", "st-red-real")}${k(C.missing, "missing: not converted", "st-missing")}
+    ${k(c.ran.count, "ran (seen in " + c.ran.profile_files + " sampler profiles)")}</div>
+    <div style="margin-top:6px">Function coverage: <b>${c.coverage_pct == null ? "-" : c.coverage_pct + "%"}</b> = (${(c.original.count - C.missing).toLocaleString()} converted of ${c.original.count.toLocaleString()} original) ·
+      clean (green + data): <b>${c.clean_pct == null ? "-" : c.clean_pct + "%"}</b> · lifter found ${c.converted.extra_not_in_original_list.toLocaleString()} more bodies that are not in the original list ·
+      all converted bodies: ${c.converted.all_bodies_split.red_real.toLocaleString()} red-real, ${c.converted.all_bodies_split.red_data.toLocaleString()} data-only</div>
+    <div class="muted mono">original: ${esc(c.original.source)} · converted: ${esc(c.converted.source)}</div>
+    <div class="muted">${esc(c.ran.note)}</div>${(c.notes || []).map(n => `<div class="muted">${esc(n)}</div>`).join("")}
+    <div><a href="#" id="hubRecount" class="more">recount</a></div>`;
+  $("hubRecount").onclick = e => { e.preventDefault(); hubCov(true); };
+  HUB.off = 0; hubRows();
+}
+async function hubRows() {
+  const g = $("hubGame").value;
+  let r; try { r = await api(`/api/hub/funcs?game=${encodeURIComponent(g)}&status=${HUB.filt}&q=${encodeURIComponent($("hubQ").value)}&offset=${HUB.off}&limit=200`); } catch (e) { return; }
+  $("hubPage").textContent = r.total ? `${r.offset + 1}-${Math.min(r.total, r.offset + 200)} of ${r.total.toLocaleString()}` : "none";
+  $("hubRows").innerHTML = `<tr><th>address</th><th>size</th><th>status</th><th>why</th><th>converted in</th><th>ran</th></tr>` +
+    r.rows.map(x => `<tr><td class="mono"><a href="#" data-a="${x.addr}">func_${x.addr.slice(2)}</a></td><td>${x.size}</td><td class="${stCls(x.status)}">${x.status}</td><td>${esc(x.why)}</td><td class="mono">${x.file ? esc(x.file) + ":" + x.line : ""}</td><td class="muted">${esc(x.ran)}</td></tr>`).join("");
+  $("hubRows").querySelectorAll("a[data-a]").forEach(a => a.onclick = e => { e.preventDefault();
+    if (HUB.info && HUB.info.game && HUB.info.game.key !== g) return toast("press Show map for this game first", true);
+    const i = S.idx.get(parseInt(a.dataset.a, 16)); if (i == null) return toast("not on the map (no lifted body)", true); $("hub").style.display = "none"; select(i); });
+}
+function hubOpenResult(r) {
+  const known = r.game ? `<button id="hubGo" class="on">Show ${esc(r.game)}</button>` : "";
+  let extra = "";
+  if (r.coverage) extra = `<div>${(r.coverage.original.count).toLocaleString()} original functions, ${(r.coverage.converted.bodies).toLocaleString()} converted, coverage ${r.coverage.coverage_pct}% <span class="muted">(${esc(r.coverage.warning)})</span></div>`;
+  if (r.original_count != null && !r.coverage) extra += `<div>${r.original_count.toLocaleString()} functions in the original list</div>`;
+  if (r.converted_bodies != null) extra += `<div>${r.converted_bodies} converted: ${r.red_real} red-real, ${r.red_data} data-only</div>`;
+  $("hubOpenOut").innerHTML = `<div><b>${esc(r.kind)}</b> · <span class="mono">${esc(r.dropped_name || r.path)}</span></div><div>${esc(r.summary)}</div>${extra}
+    ${r.candidate ? `<button id="hubKeep">Add this folder as a game</button>` : ""} ${known}`;
+  if (r.game) $("hubGo").onclick = () => { $("hubGame").value = r.game; hubSelect(r.game); };
+  if (r.candidate) $("hubKeep").onclick = () => hubAddPath(r.path);
+}
+async function hubSelect(key) {
+  try { await api("/api/hub/select", {game: key}); } catch (e) { return toast(e.message, true); }
+  location.reload();
+}
+async function hubPick(kind) { const r = await api("/api/hub/pick", {kind}); return r.path; }
+async function hubAddPath(p) { try { const r = await api("/api/hub/add_game", {path: p}); toast("added " + r.game.label); hubOpen(); } catch (e) { toast(e.message, true); } }
+async function hubHistory(d) {
+  const L = $("histList"); if (!L) return;
+  let r; try { r = await api("/api/hub/history?a=" + d.addr); } catch (e) { L.textContent = e.message; return; }
+  const show = es => { L.innerHTML = es.length ? es.map(e => `<div class="ev doc"><div class="src">${esc(e.build)} · ${esc(e.status)} · ${esc(e.ts)}</div>${esc(e.note)}${e.before ? `<div class="mono">before: ${esc(e.before)}</div>` : ""}${e.after ? `<div class="mono">after: ${esc(e.after)}</div>` : ""}</div>`).join("") : "no history yet"; };
+  show(r.entries);
+  let hs = "fixed";
+  $("hStat").querySelectorAll("button").forEach(b => b.onclick = () => { hs = b.dataset.s; $("hStat").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
+  $("hAdd").onclick = async () => { try { const x = await api("/api/hub/history", {a: d.addr, build: $("hBuild").value.trim(), status: hs, note: $("hNote").value, before: $("hBefore").value.trim(), after: $("hAfter").value.trim()}); show(x.entries); toast("saved (" + r.file + ")"); } catch (e) { toast(e.message, true); } };
+  $("hEdit").onclick = () => { $("hJson").innerHTML = `<textarea id="hJsonT" style="min-height:140px" class="mono">${esc(JSON.stringify(r.entries, null, 1))}</textarea><button id="hJsonS" class="on">Save JSON</button>`;
+    $("hJsonS").onclick = async () => { let es; try { es = JSON.parse($("hJsonT").value); } catch (e) { return toast("not valid JSON", true); }
+      try { const x = await api("/api/hub/history", {a: d.addr, entries: es}); r.entries = x.entries; show(x.entries); $("hJson").innerHTML = ""; toast("saved (backup kept)"); } catch (e) { toast(e.message, true); } }; };
+}
+$("btnHub").onclick = hubOpen;
+$("hubClose").onclick = () => { $("hub").style.display = "none"; };
+$("hubGame").onchange = () => hubCov();
+$("hubShow").onclick = () => hubSelect($("hubGame").value);
+$("hubAdd").onclick = async () => { const p = await hubPick("game"); if (p) hubAddPath(p); };
+$("hubAC").onclick = async () => { if (!confirm("Open SAUD PS3 AutoConverter? (it opens its own window; nothing is converted until you start it there)")) return;
+  try { const r = await api("/api/hub/autoconverter", {game: $("hubGame").value, confirm: true}); $("hubACNote").textContent = "opened. " + (r.tip || ""); } catch (e) { toast(e.message, true); } };
+$("hubOpenF").onclick = async () => { const p = await hubPick("file"); if (p) try { hubOpenResult(await api("/api/hub/open", {path: p})); } catch (e) { toast(e.message, true); } };
+$("hubOpenD").onclick = async () => { const p = await hubPick("folder"); if (p) try { hubOpenResult(await api("/api/hub/open", {path: p})); } catch (e) { toast(e.message, true); } };
+$("hubFilt").querySelectorAll("button").forEach(b => b.onclick = () => { HUB.filt = b.dataset.f; HUB.off = 0; $("hubFilt").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); hubRows(); });
+$("hubQ").oninput = () => { HUB.off = 0; clearTimeout(HUB.qt); HUB.qt = setTimeout(hubRows, 250); };
+$("hubPrev").onclick = () => { HUB.off = Math.max(0, HUB.off - 200); hubRows(); };
+$("hubNext").onclick = () => { HUB.off += 200; hubRows(); };
+$("hubShot").onclick = async () => { HUB.shot = await hubPick("image"); $("hubShotP").textContent = HUB.shot; };
+$("hubRun").onclick = async () => { HUB.run = await hubPick("run"); $("hubRunP").textContent = HUB.run; };
+$("hubAct").onclick = async () => { if (!HUB.run) return toast("choose the run folder", true);
+  let r; try { r = await api("/api/hub/activity", {run_dir: HUB.run, shot: HUB.shot, window: +$("hubWin").value || 30}); } catch (e) { return toast(e.message, true); }
+  const rec = x => `<div class="ev doc"><div class="src">${esc(x.file)} · ${esc(x.time)} (${esc(x.time_from)})${x.dt_s != null ? " · " + x.dt_s + " s from the shot" : ""} · ${x.functions} functions</div>${x.top.map(f => `<a href="#" class="mono" data-f="${f.func}">${f.func}</a>${f.pct != null ? " " + f.pct + "%" : ""}`).join(", ")}</div>`;
+  $("hubActOut").innerHTML = `<div class="muted">${esc(r.note)}</div><div>shot time: ${esc(r.shot_time || "-")} ${r.shot_time_from ? "(" + esc(r.shot_time_from) + ")" : ""} · records: ${r.records}</div>
+    <h3>Within ±${r.window_s} s: ${r.near.length}</h3>${r.near.map(rec).join("") || '<div class="muted">none</div>'}${r.others.length ? `<h3>Other records in this run</h3>${r.others.map(rec).join("")}` : ""}`;
+  $("hubActOut").querySelectorAll("a[data-f]").forEach(a => a.onclick = e => { e.preventDefault(); const i = S.idx.get(parseInt(a.dataset.f.slice(5), 16)); if (i == null) return toast("not on this map", true); $("hub").style.display = "none"; select(i); }); };
+async function hubLivePoll() {
+  let r; try { r = await api("/api/hub/live?since=0"); } catch (e) { return; }
+  S.live = new Set(r.hits.map(h => h[0])); $("hubLiveOut").textContent = r.file ? `${r.functions} functions hit · ${r.exists ? "" : "file not there yet · "}${r.file}` : r.note; draw();
+}
+$("hubLive").onclick = async () => { const p = await hubPick("hits"); if (!p) return; await api("/api/hub/live_file", {file: p}); clearInterval(HUB.liveT); hubLivePoll(); HUB.liveT = setInterval(hubLivePoll, 2000); };
+$("hubLiveOff").onclick = async () => { clearInterval(HUB.liveT); await api("/api/hub/live_file", {file: ""}); S.live = new Set(); $("hubLiveOut").textContent = "stopped"; draw(); };
+$("hubToolGo").onclick = async () => { let r; try { r = await api("/api/hub/tools?q=" + encodeURIComponent($("hubToolQ").value)); } catch (e) { return toast(e.message, true); }
+  $("hubToolOut").innerHTML = `<div class="muted">${r.matches || 0} matches in ${esc(r.index || r.error)}</div><table><tr><th>tool</th><th>purpose</th><th>run</th><th>status</th></tr>${(r.results || []).map(x => `<tr><td class="mono">${esc(x.path)}${x.exists ? "" : " (missing)"}</td><td>${esc(x.purpose)}</td><td class="mono">${esc(x.run)}</td><td class="muted">${esc(x.status)}</td></tr>`).join("")}</table>`; };
+$("hubToolQ").addEventListener("keydown", e => { if (e.key === "Enter") $("hubToolGo").click(); });
+// drag and drop anywhere: files are sent as bytes (the browser does not give a real path); folders as a file-name list
+if (!STATIC) {
+  let dragN = 0;
+  document.addEventListener("dragenter", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) { dragN++; $("dropHint").style.display = "flex"; } });
+  document.addEventListener("dragleave", () => { if (--dragN <= 0) { dragN = 0; $("dropHint").style.display = "none"; } });
+  document.addEventListener("dragover", e => e.preventDefault());
+  document.addEventListener("drop", async e => {
+    e.preventDefault(); dragN = 0; $("dropHint").style.display = "none";
+    const it = e.dataTransfer.items && e.dataTransfer.items[0], en = it && it.webkitGetAsEntry && it.webkitGetAsEntry();
+    const f0 = e.dataTransfer.files && e.dataTransfer.files[0];
+    hubOpen();
+    // [hub gap 5] a browser drop has no real path: ask the Windows picker (it starts in the folder that holds the
+    // dropped name). Only if the picker is cancelled is the old path-less identification used.
+    const dname = en ? en.name : (f0 ? f0.name : "");
+    if (dname) {
+      try {
+        $("hubOpenOut").innerHTML = `<span class="muted">you dropped ${esc(dname)}: confirm it in the Windows dialog so the hub gets its real path…</span>`;
+        const pk = await api("/api/hub/pick", {kind: en && en.isDirectory ? "dropdir" : "dropfile", name: dname});
+        if (pk.path) { const r = await api("/api/hub/open", {path: pk.path}); r.note = "real path from the Windows dialog"; hubOpenResult(r); return; }
+        toast("dialog cancelled: " + dname + " is identified without its real path");
+      } catch (er) { toast(er.message, true); }
+    }
+    try {
+      if (en && en.isDirectory) {
+        const files = []; let sfo = null;
+        const walk = (d, pre, depth) => new Promise(res => { if (depth > 6 || files.length > 20000) return res(); const rd = d.createReader(); const all = [];
+          const more = () => rd.readEntries(async es => { if (!es.length) { for (const x of all) { const p = pre + x.name;
+            if (x.isFile) { files.push(p); if (x.name.toUpperCase() === "PARAM.SFO" && !sfo) sfo = x; } else await walk(x, p + "/", depth + 1); } return res(); } all.push(...es); more(); }, () => res());
+          more(); });
+        await walk(en, "", 0);
+        let b64 = "";
+        if (sfo) b64 = await new Promise(res => sfo.file(f => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1] || ""); r.readAsDataURL(f); }, () => res("")));
+        hubOpenResult(await api("/api/hub/drop_folder", {name: en.name, files, sfo: b64}));
+      } else {
+        const f = e.dataTransfer.files[0]; if (!f) return;
+        $("hubOpenOut").innerHTML = `<span class="muted">reading ${esc(f.name)} (${(f.size / 1048576).toFixed(1)} MB)…</span>`;
+        const r = await fetch("/api/hub/upload", {method: "POST", headers: {"X-FCG-Token": TOKEN, "X-File-Name": encodeURIComponent(f.name)}, body: f});
+        const j = await r.json(); if (!r.ok) throw new Error(j.error || "HTTP " + r.status); hubOpenResult(j);
+      }
+    } catch (er) { toast(er.message, true); }
+  });
+}
+
+$("psClose").onclick = () => $("ps").style.display = "none";
+$("psBig").onclick = () => $("psBig").style.display = "none";
+$("psAddRow").onclick = () => psRow("", "", null, "");
+$("psPlan").onclick = async () => {
+  try {
+    const p = await api("/api/ps/plan", {parts: psParts(), secs: +$("psSecs").value, at: +$("psAt").value});
+    $("psPlanOut").innerHTML = `<div>${p.runs.length} runs, about ${p.est_minutes} min. Exe <span class="mono">${esc(p.exe)}</span>. Nothing was launched.</div>
+      <table>${p.runs.map(r => `<tr><td><b>${esc(r.tag)}</b></td><td>${esc(r.part || "baseline (all on)")}</td><td class="mono">${esc(r.cmd.join(" "))}</td>
+      <td class="mono">${esc(Object.entries(r.harness_env).map(([k, v]) => k + "=" + v).join(" "))}</td><td>${r.exists ? '<span class="bad">exists: refused</span>' : ""}</td></tr>`).join("")}</table>`;
+  } catch (e) { toast(e.message, true); }
+};
+$("psAnalyse").onclick = async () => {
+  const runs = {};
+  [...$("psImport").querySelectorAll("tr")].slice(1).forEach(tr => { const i = tr.querySelectorAll("input"); if (i[0].value.trim() && i[1].value.trim()) runs[i[0].value.trim()] = i[1].value.trim(); });
+  try { await api("/api/ps/analyse", {baseline: $("psBase").value.trim(), baseline_repeat: $("psBase2").value.trim(), runs, at: +$("psAt").value, match: $("psMatch").checked, area: psArea()}); psPoll(); }
+  catch (e) { if (e.message !== "area") toast(e.message, true); }
+};
+$("psRun").onclick = async () => {
+  const parts = psParts();
+  if (!confirm(`Live bisect: ${parts.length + 1} game runs of ${$("psSecs").value} s each (baseline + ${parts.join(", ")}). The game window will open. Start?`)) return;
+  try { await api("/api/ps/run", {parts, secs: +$("psSecs").value, at: +$("psAt").value, confirm: true}); psPoll(); }
+  catch (e) { toast(e.message, true, 6000); $("psRunNote").textContent = e.message; }
+};
+$("psStop").onclick = () => api("/api/ps/stop", {}).then(() => toast("will stop after the current run")).catch(e => toast(e.message, true));
+if (STATIC) $("btnPS").style.display = "none";
+if (STATIC) $("btnHub").style.display = "none";
+
+// ---------------------------------------------------------------- calls layout (force-directed, Barnes-Hut, in a worker)
+const WORKER = `
+onmessage = e => {
+  const {N, x, y, edges, iters} = e.data; const X = new Float32Array(x), Y = new Float32Array(y);
+  const M = edges.length / 2, deg = new Float32Array(N);
+  for (let k = 0; k < M; k++) { deg[edges[2*k]]++; deg[edges[2*k+1]]++; }
+  const vx = new Float32Array(N), vy = new Float32Array(N), fx = new Float32Array(N), fy = new Float32Array(N);
+  let cap = 4 * N + 64, qx0 = new Float32Array(cap), qy0 = new Float32Array(cap), qw = new Float32Array(cap), qm = new Float32Array(cap),
+      qsx = new Float32Array(cap), qsy = new Float32Array(cap), qc = new Int32Array(cap * 4), qb = new Int32Array(cap), used = 0;
+  function grow() { cap *= 2; const g = (A, T, k) => { const B = new T(cap * (k || 1)); B.set(A); return B; };
+    qx0 = g(qx0, Float32Array); qy0 = g(qy0, Float32Array); qw = g(qw, Float32Array); qm = g(qm, Float32Array); qsx = g(qsx, Float32Array); qsy = g(qsy, Float32Array); qc = g(qc, Int32Array, 4); qb = g(qb, Int32Array); }
+  function node(x0, y0, w) { if (used >= cap) grow(); const n = used++; qx0[n] = x0; qy0[n] = y0; qw[n] = w; qm[n] = 0; qsx[n] = 0; qsy[n] = 0; qb[n] = -1; qc[4*n] = qc[4*n+1] = qc[4*n+2] = qc[4*n+3] = -1; return n; }
+  function quad(n, px, py) { const h = qw[n] / 2; return (px >= qx0[n] + h ? 1 : 0) + (py >= qy0[n] + h ? 2 : 0); }
+  function child(n, q) { let c = qc[4*n+q]; if (c < 0) { const h = qw[n] / 2; c = node(qx0[n] + (q & 1 ? h : 0), qy0[n] + (q & 2 ? h : 0), h); qc[4*n+q] = c; } return c; }
+  function insert(i) {
+    let n = 0, depth = 0;
+    for (;;) {
+      if (qm[n] === 0 && qb[n] === -1) { qb[n] = i; qm[n] = 1; qsx[n] = X[i]; qsy[n] = Y[i]; return; }
+      qm[n]++; qsx[n] += X[i]; qsy[n] += Y[i];
+      if (depth > 28) return;
+      if (qb[n] >= 0) { const b = qb[n]; qb[n] = -2; const cb = child(n, quad(n, X[b], Y[b])); qb[cb] = b; qm[cb] = 1; qsx[cb] = X[b]; qsy[cb] = Y[b]; }
+      n = child(n, quad(n, X[i], Y[i])); depth++;
+    }
+  }
+  const stack = new Int32Array(4096);
+  const L = 14, KR = 60, theta2 = 0.81;
+  for (let it = 0; it < iters; it++) {
+    const alpha = 1 - it / iters;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = 0; i < N; i++) { if (X[i] < x0) x0 = X[i]; if (Y[i] < y0) y0 = Y[i]; if (X[i] > x1) x1 = X[i]; if (Y[i] > y1) y1 = Y[i]; }
+    used = 0; node(x0 - 1, y0 - 1, Math.max(x1 - x0, y1 - y0) + 2);
+    for (let i = 0; i < N; i++) insert(i);
+    fx.fill(0); fy.fill(0);
+    for (let i = 0; i < N; i++) {
+      let sp = 0; stack[sp++] = 0; const xi = X[i], yi = Y[i];
+      while (sp) {
+        const n = stack[--sp]; if (qm[n] === 0 || qb[n] === i) continue;
+        const cx = qsx[n] / qm[n], cy = qsy[n] / qm[n]; let dx = xi - cx, dy = yi - cy; let d2 = dx*dx + dy*dy;
+        if (qb[n] >= 0 || qw[n] * qw[n] < theta2 * d2) { if (d2 < 1) { d2 = 1; dx += Math.random() - .5; dy += Math.random() - .5; } const f = KR * qm[n] / d2; fx[i] += dx * f; fy[i] += dy * f; }
+        else { for (let q = 0; q < 4; q++) { const c = qc[4*n+q]; if (c >= 0 && sp < 4090) stack[sp++] = c; } }
+      }
+    }
+    for (let k = 0; k < M; k++) { const a = edges[2*k], b = edges[2*k+1]; if (a === b) continue;
+      const dx = X[b] - X[a], dy = Y[b] - Y[a], d = Math.sqrt(dx*dx + dy*dy) || 1, f = (d - L) / d * 0.08;
+      const wa = 1 / Math.max(1, Math.sqrt(deg[a])), wb = 1 / Math.max(1, Math.sqrt(deg[b]));
+      fx[a] += dx * f * wa; fy[a] += dy * f * wa; fx[b] -= dx * f * wb; fy[b] -= dy * f * wb; }
+    const cmx = (x0 + x1) / 2, cmy = (y0 + y1) / 2, step = 2 + 14 * alpha;
+    for (let i = 0; i < N; i++) {
+      fx[i] -= (X[i] - cmx) * 0.0025; fy[i] -= (Y[i] - cmy) * 0.0025;
+      vx[i] = (vx[i] + fx[i]) * 0.55; vy[i] = (vy[i] + fy[i]) * 0.55;
+      const m = Math.hypot(vx[i], vy[i]); if (m > step) { vx[i] *= step / m; vy[i] *= step / m; }
+      X[i] += vx[i]; Y[i] += vy[i];
+    }
+    if (it % 5 === 0) postMessage({p: it / iters});
+  }
+  postMessage({done: true, x: X, y: Y});
+};`;
+function runForce(auto) {
+  const n = S.N; if (!n) return;
+  const iters = n > 30000 ? 120 : n > 8000 ? 200 : 300;
+  const w = new Worker(URL.createObjectURL(new Blob([WORKER], {type: "text/javascript"})));
+  $("lyCalls").disabled = true; busy((auto ? "first start: " : "") + "arranging the map by calls… 0%");
+  const x = new Float32Array(n), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { x[i] = S.HX[i] * 1.6; y[i] = S.HY[i] * 1.6; }
+  w.onmessage = async e => {
+    if (!e.data.done) { busy((auto ? "first start: " : "") + "arranging the map by calls… " + Math.round(100 * e.data.p) + "%"); return; }
+    w.terminate(); busy(""); $("lyCalls").disabled = false;
+    const xy = new Array(2 * n); for (let i = 0; i < n; i++) { xy[2 * i] = Math.round(e.data.x[i] * 10) / 10; xy[2 * i + 1] = Math.round(e.data.y[i] * 10) / 10; }
+    const keepCam = S.sel >= 0; S.map.saved_layout = xy; useLayout("calls", xy); fit(); if (keepCam) { centerOn(S.sel); draw(); }
+    if (STATIC) return;   // a snapshot cannot save; it arranges itself again on the next open
+    try { await api("/api/layout", {hash: S.hash, xy}); toast("calls layout saved"); } catch (er) { toast(er.message, true); }
+  };
+  w.postMessage({N: n, x, y, edges: Int32Array.from(S.map.edges), iters});
+}
+
+boot();
+</script>
+</body>
+</html>

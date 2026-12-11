@@ -1,0 +1,23 @@
+{
+ "schema": "saud_tool/1",
+ "license": "AGPL-3.0-or-later",
+ "name": "SAUD Physics Inspector",
+ "area": "Diagnose",
+ "purpose": "Simulation (guest memory) of our PC build vs RPCS3 or a second PC baseline at one game state: position, ground height, floor penetration, speed, jump arcs (rise/airtime), water state/level/buoyancy; explicit render vs physics vs collision rule (R0-R3); findings in the shared inspector format; red-box pictures via annotate_shot.ps1; known issues per game with source file:line. Diagnosis only.",
+ "file": "physics_inspector.py",
+ "path": "sfauto\\tools\\saud_hub\\inspectors\\physics\\physics_inspector.py",
+ "run": "python physics_inspector.py known --game <TITLE> | inspect --game <TITLE> --state <S> --pc PC.csv [--ref RPCS3.csv] [--pc2 PC2.csv] | water --game <TITLE> --dir <water_aba dir> [--annotate] | sample --game <TITLE> --target pc|rpcs3 --secs N --out T.csv | locate-base --image rpcs3.exe --elf EBOOT.elf | find-cell ...",
+ "inputs": "physics_profiles\\<TITLE>.json; trace CSVs (Water Boundary format); partswitch_results\\<stamp>_water_aba_*; optional imgdiff report.json",
+ "outputs": "inspectors\\physics\\results\\<stamp>_<TITLE>_*\\findings.json (+ <state>_A1_annotated.png, annotations.json)",
+ "games": ["BCES00301", "BLJM60313", "BLUS30471"],
+ "starts_game": false,
+ "kind": "py",
+ "tests": "test_physics_inspector.py",
+ "verified": true,
+ "level": "selftest-ran",
+ "perm_level": 2,
+ "perm_level_by": "author",
+ "perm_reason": "reads files; 'sample' / 'find-cell' / 'locate-base' attach READ-ONLY (PROCESS_QUERY_INFORMATION | PROCESS_VM_READ) to a game that is already running; it never starts or changes a game",
+ "note": "A passing self-test proves the tool on its own known cases; it is not Level 4 verification of a game change.",
+ "generated_by": "Salem (author manifest, 2026-12-08)"
+}

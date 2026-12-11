@@ -1,0 +1,28 @@
+{
+ "schema": "saud_tool/1",
+ "license": "AGPL-3.0-or-later",
+ "name": "hub_autoconv_open",
+ "area": "Build",
+ "purpose": "Opens the SAUD AutoConverter GUI with the hub's selected game as its source (the original autoconv_gui.py is not changed).",
+ "file": "hub_autoconv_open.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_autoconv_open.py",
+ "run": "pythonw hub_autoconv_open.py <AutoConverter dir> [<game path>]",
+ "inputs": "AutoConverter folder, game path",
+ "outputs": "the AutoConverter window",
+ "games": [],
+ "starts_game": false,
+ "kind": "py",
+ "tests": "test_hub.py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python -m unittest test_hub (test_autoconverter runs the opener with a fake AutoConverter module), run twice by hub_audit.py (20261208_100734)",
+  "date": "20261208",
+  "detail": "unittest: 18 tests OK; deterministic"
+ },
+ "perm_level": 1,
+ "perm_level_by": "author",
+ "perm_reason": "opens the AutoConverter window with the selected game filled in; starts nothing else",
+ "note": "A passing self-test proves the tool on its own known case; it is not Level 4 verification of a game change.",
+ "generated_by": "Claude (author manifest, 2026-12-08)"
+}

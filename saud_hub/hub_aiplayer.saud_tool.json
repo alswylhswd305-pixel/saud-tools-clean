@@ -1,0 +1,20 @@
+{
+ "schema": "saud_tool/1",
+ "license": "AGPL-3.0-or-later",
+ "name": "hub_aiplayer",
+ "area": "Play",
+ "purpose": "AI PLAYER + BUG HUNTER: a local vision model (eyes) + a local LLM (brain) play the converted game through the runtime PAD_FILE (hands) with a fixed command set (menu_confirm, menu_back, menu_move, go, attack, musou, dodge, wait, report) and a deterministic pad translator. While it plays, fixed rules flag freezes, crashes/exits, crash log lines, black frames, magenta/green fill, stuck screens; after the run the LIVE board checks are replayed over its frames CSV + log. Writes bugs_<stamp>.md/.json ranked by severity. Lockstep mode suspends the game while the AI thinks.",
+ "file": "hub_aiplayer.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_aiplayer.py",
+ "run": "START_AIPLAYER.bat [--mode realtime|lockstep] [--seconds N<=300] | python saud_hub.py --aiplayer run ... | python hub_aiplayer.py commands | selftest",
+ "inputs": "side exe build_system_ui_v2_2 (read only), game\\saves (COPIED into the session sandbox), local Ollama models",
+ "outputs": "aiplayer_sessions\\<stamp>_<TITLE>_<mode>\\ steps.jsonl, thumbs\\, bug_shots\\, bugs_<stamp>.md/json, summary.json, frames.csv, game_stdout.log, LIVE replay folder",
+ "games": ["BLJM60313"],
+ "starts_game": true,
+ "kind": "py",
+ "tests": "test_hub_aiplayer.py",
+ "perm_level": 2,
+ "perm_reason": "starts ONE test instance of the side exe in its own sandbox (needs GAME_LOCK free, writes it back free after, .bak first), stops only that process; never deletes, never edits an exe, bat, ini or Saud's saves",
+ "note": "Training data rule: steps.jsonl holds only local open-licence model output (qwen3.5 / qwen3, Apache-2.0); never Claude/ChatGPT/Grok/Gemini output. Missing-geometry compare vs RPCS3 not in v1.",
+ "generated_by": "Salem (author manifest, 2026-12-08)"
+}

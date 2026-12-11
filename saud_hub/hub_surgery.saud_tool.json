@@ -1,0 +1,26 @@
+{
+ "license": "AGPL-3.0-or-later",
+ "schema": "saud_tool/1",
+ "name": "hub_surgery",
+ "area": "Performance",
+ "purpose": "SAUD Hub live switch toggles and automated OFF/ON/ON/OFF A/B bench via saud_live.ctl for builds with live control polling.",
+ "file": "hub_surgery.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_surgery.py",
+ "run": "python hub_surgery.py list|set|reset|ab --game <TITLE_ID> --ctl PATH",
+ "inputs": "--game, --ctl, --keys, --window, --settle, --attach",
+ "outputs": "live_ab\\*.json, live_profiles\\recommended_*.ctl/.json",
+ "games": ["*"],
+ "starts_game": false,
+ "kind": "py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python test_hub_surgery.py",
+  "date": "2026-12-09",
+  "detail": "Atomic control-file toggling and deterministic A/B comparison"
+ },
+ "perm_level": 3,
+ "perm_level_by": "author",
+ "perm_reason": "Writes saud_live.ctl to flip live experiment switches on a running test build (Level 3 Isolated Experiment)",
+ "generated_by": "author"
+}

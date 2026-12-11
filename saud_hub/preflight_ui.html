@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root. -->
+<html><head><meta charset="utf-8"><title>SAUD Hub - Pre-flight</title>
+<style>
+body{font-family:Segoe UI,Arial;background:#14161a;color:#e8e8e8;margin:0;padding:14px}
+h1{font-size:20px;margin:0 0 10px} h2{font-size:16px;margin:14px 0 6px;color:#9cc4ff}
+.row{display:flex;gap:14px;align-items:flex-start} .col{flex:1;min-width:0}
+button{background:#2b5fb4;color:#fff;border:0;padding:8px 14px;border-radius:5px;font-size:14px;cursor:pointer}
+button:disabled{background:#444;color:#888;cursor:default} button.play{background:#1f8b3a;font-size:16px;padding:10px 22px}
+select,input{background:#22252b;color:#eee;border:1px solid #444;padding:4px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:13px} td,th{border-bottom:1px solid #2c2f36;padding:4px 6px;text-align:left;vertical-align:top}
+.green{color:#3fd06a;font-weight:bold}.warn{color:#f0c040;font-weight:bold}.red{color:#ff5a5a;font-weight:bold}
+.box{background:#1b1e23;border:1px solid #2c2f36;border-radius:6px;padding:10px;margin-bottom:10px}
+.small{font-size:12px;color:#aaa} #sw{max-height:62vh;overflow:auto} .verdict{font-size:16px;margin:6px 0}
+</style></head><body>
+<h1>SAUD Hub - Pre-flight board <a id="livelink" style="font-size:14px;margin-left:16px;color:#9cc4ff">Open the LIVE board</a></h1>
+<div class="box">Game <select id="game"></select> &nbsp; Launch profile <select id="prof"></select>
+ &nbsp; <span class="small" id="exe"></span></div>
+<div class="row">
+<div class="col box"><h2>Switches</h2>
+ <div class="small">Fix switches: tick = fix ON (default). Settings: empty = launcher default.
+  <label><input type="checkbox" id="dbg"> show debug switches</label></div>
+ Base launcher <select id="base"></select><br>
+ Save as <input id="pname" size="16" value="default"> <button onclick="save()">Save profile + make bat</button> <span id="saved" class="small"></span>
+ <div id="sw"></div></div>
+<div class="col">
+ <div class="box"><h2>Stage 1 - Offline checks (game not started)</h2><button onclick="stage('check')">Run checks</button>
+  <button onclick="fixwarn()">Fix yellow checks</button> <span class="small">runs each yellow check's fix / test step, then re-checks</span>
+  <div id="b1"></div><div id="b1f"></div></div>
+ <div class="box"><h2>Stage 2 - Silent boot (minimized, muted, no input)</h2>
+  Seconds <input id="secs" size="4" value="75"> <button id="sbtn" onclick="stage('silent')" disabled>Run silent boot</button>
+  <div class="small">Needs Stage 1 without RED and GAME_LOCK free. Closes the game itself and puts the lock back.</div>
+  <div id="b2"></div></div>
+ <div class="box"><h2>Stage 3 - Play</h2><button class="play" id="pbtn" onclick="stage('play')" disabled>Play</button>
+  <div id="b3" class="small">Enabled when Stage 1 has no RED.</div></div>
+</div></div>
+<script>
+const T=new URLSearchParams(location.search).get('t'); let S=null;
+async function api(p,b){const u=p+(p.includes('?')?'&':'?')+'t='+T;const r=b?await fetch(u,{method:'POST',body:JSON.stringify(b)}):await fetch(u);return r.json()}
+function esc(s){return String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+async function init(){const g=await api('/api/games');const sel=document.getElementById('game');
+ sel.innerHTML=g.games.map(x=>`<option value="${x.title_id}">${x.title_id} - ${esc(x.game)}</option>`).join('');
+ const q=new URLSearchParams(location.search).get('game')||g.default; if(q) sel.value=q; sel.onchange=()=>load('default');
+ document.getElementById('prof').onchange=e=>load(e.target.value); document.getElementById('dbg').onchange=draw; load('default')}
+async function load(p){S=await api(`/api/state?game=${game.value}&profile=${p}`); if(S.error){alert(S.error);return}
+ prof.innerHTML=S.profiles.map(x=>`<option ${x==p?'selected':''}>${x}</option>`).join(''); pname.value=p;
+ base.innerHTML=S.bats.filter(b=>!b.includes('_PREFLIGHT_')).map(b=>`<option ${b==S.profile.base_bat?'selected':''}>${b}</option>`).join('');
+ exe.textContent=S.exe; draw(); ['b1','b2'].forEach(i=>document.getElementById(i).innerHTML=''); sbtn.disabled=pbtn.disabled=true}
+function draw(){const env=S.profile.env, d=dbg.checked; let h='<table><tr><th>Switch</th><th>On / value</th><th>What it is</th></tr>';
+ for(const s of S.switches){ if(s.kind=='debug'&&!d) continue; const v=env[s.name]??'';
+  const ctl=s.kind=='fix'?`<input type="checkbox" data-n="${s.name}" data-k="fix" ${v=='1'?'':'checked'}>`
+   :`<input size="6" data-n="${s.name}" data-k="val" value="${esc(v)}">`;
+  const why=esc(s.desc)+(s.fix_memory_mentions?` <span class="small">(${s.fix_memory_mentions} fix-memory notes)</span>`:'')+(s.known_fix?' <span class="small">[known fix]</span>':'');
+  h+=`<tr><td>${s.name}<div class="small">${s.kind}</div></td><td>${ctl}</td><td>${why}</td></tr>`}
+ document.getElementById('sw').innerHTML=h+'</table>'}
+function envFromUI(){const e={}; document.querySelectorAll('#sw input').forEach(i=>{const n=i.dataset.n;
+ if(i.dataset.k=='fix'){ if(!i.checked) e[n]='1' } else if(i.value.trim()!=='') e[n]=i.value.trim()});
+ for(const [k,v] of Object.entries(S.profile.env)) if(!document.querySelector(`#sw input[data-n="${k}"]`)) e[k]=v; return e}
+async function save(){const r=await api('/api/save',{game:game.value,name:pname.value,env:envFromUI(),base_bat:base.value});
+ saved.textContent=r.error?r.error:('saved; bat: '+r.bat); if(!r.error) load(pname.value)}
+function board(b){if(b.error) return `<div class="red">${esc(b.error)}</div>`; if(b.refused) return `<div class="red">Refused: ${esc(b.refused)}</div>`;
+ let h=`<div class="verdict ${b.play_allowed?'green':'red'}">${esc(b.verdict)}</div><table>`;
+ for(const c of b.checks) h+=`<tr><td class="${c.status}">${c.status.toUpperCase()}</td><td>${c.id}</td><td>${esc(c.group)}</td><td><b>${esc(c.title)}</b><br>${esc(c.reason)}</td></tr>`;
+ return h+'</table>'}
+async function stage(k){const out={check:'b1',silent:'b2',play:'b3'}[k]; const el=document.getElementById(out);
+ el.innerHTML=k=='silent'?`running ${secs.value} s ...`:'running ...';
+ const r=await api('/api/'+k,{game:game.value,profile:prof.value,secs:parseInt(secs.value)||75});
+ if(k=='play'){el.innerHTML=r.started?`<span class="green">Started (pid ${r.pid})</span> - ${esc(r.lock)}`:`<span class="red">Not started: ${esc(r.refused||r.error||'no game process seen')}</span>`;return}
+ el.innerHTML=board(r); if(k=='check'){sbtn.disabled=pbtn.disabled=!r.play_allowed}}
+async function fixwarn(){const el=document.getElementById('b1f'); el.innerHTML='running fix steps + re-check ...';
+ const r=await api('/api/fixwarn',{game:game.value,profile:prof.value}); if(r.error){el.innerHTML=`<div class="red">${esc(r.error)}</div>`;return}
+ let h=`<div class="verdict">Green ${r.pct_green_before}% -> ${r.pct_green_after}% (${r.after.green} green, ${r.after.warn} warn, ${r.after.red} red)</div><table><tr><th>Check</th><th>Before</th><th>After</th><th>Done</th><th>Still blocked by</th></tr>`;
+ for(const c of r.warn_checks) h+=`<tr><td>${c.id}<div class="small">${esc(c.title)}</div></td><td class="${c.before}">${c.before.toUpperCase()}</td><td class="${c.after}">${c.after.toUpperCase()}${c.claim_ignored?' <span class="small">(claim ignored)</span>':''}</td><td>${(c.did||[]).map(esc).join('<br>')}</td><td>${(c.blocked_by||[]).map(esc).join('<br>')||'-'}</td></tr>`;
+ el.innerHTML=h+'</table>'}
+document.getElementById('livelink').href='/live?t='+T;
+init();
+</script></body></html>

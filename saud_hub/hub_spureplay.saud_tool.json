@@ -1,0 +1,20 @@
+{
+ "schema": "saud_tool/1",
+ "license": "AGPL-3.0-or-later",
+ "name": "hub_spureplay",
+ "area": "Check",
+ "purpose": "Offline SPU checks without the game: S1 lifted SPU module bytes vs local-store captures (word compare, covered / interpreted entry points), S2 replay of each covered capture through the runtime SPU interpreter and through the lifted C with the same start state, compared word for word (registers, 64K LS words, channel hash); negative controls that inject faults and must be caught.",
+ "file": "hub_spureplay.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_spureplay.py",
+ "run": "python hub_spureplay.py check --game BLJM60313 | python hub_preflight.py spu --game BLJM60313 | python hub_preflight.py negcheck --game BLJM60313 --with-spu | python saud_hub.py --preflight negcheck --game BLJM60313",
+ "inputs": "game project\\spu\\mod_*\\ and mod_*_register\\spu_recomp.c (read only), spu_unlifted\\ls_img*_pc*.bin/.txt (read only), ps3recomp\\runtime\\spu\\spu_interp.c (compiled unchanged), toolchain.json (clang-cl)",
+ "outputs": "spureplay\\bld\\<module>_<hash>\\ (rebuildable harness), hub_cache\\spureplay_cache.json, spureplay\\captures_<stamp>\\ (freeze = copy only)",
+ "games": ["BLJM60313"],
+ "starts_game": false,
+ "kind": "py",
+ "tests": "test_hub_spureplay.py",
+ "perm_level": 1,
+ "perm_reason": "reads only; compiles a side harness into its own folder; never edits an exe, a bat, the runtime or the converter",
+ "note": "Without registers in the capture the replay uses stand-in registers: a match proves both paths agree on that input only; code overwritten by the run = invalid input (not evidence).",
+ "generated_by": "Salem (author manifest, 2026-12-08)"
+}

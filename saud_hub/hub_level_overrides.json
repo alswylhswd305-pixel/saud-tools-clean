@@ -1,0 +1,5 @@
+{
+ "fcg_partswitch": {"level": 3, "reason": "Part Switch starts the game on a test copy with one part switched off"},
+ "fcg_waterboundary": {"level": 3, "reason": "Water Boundary Mode runs the game A -> B -> A on a test copy"},
+ "fcg_ab": {"level": 3, "reason": "A/B runner starts the game on test copies"}
+}

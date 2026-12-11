@@ -1,0 +1,26 @@
+{
+ "license": "AGPL-3.0-or-later",
+ "schema": "saud_tool/1",
+ "name": "hub_toolmanifest",
+ "area": "Manager",
+ "purpose": "SAUD Hub Tool Inventory & Manifest Verifier: scans TOOLS_INDEX.md and extra tool directories, joins real test results from tool_audit.json, and writes saud_tool/1 manifests.",
+ "file": "hub_toolmanifest.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_toolmanifest.py",
+ "run": "python hub_toolmanifest.py --scan | --verify [--write] [--report FILE]",
+ "inputs": "SAUD_Universal_Recomp\\TOOLS_INDEX.md, hub_cache\\tool_audit.json, --extra-dir",
+ "outputs": "<tool>.saud_tool.json manifests, hub_cache\\tool_inventory.json",
+ "games": ["*"],
+ "starts_game": false,
+ "kind": "py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python test_hubtools.py (T4Manifest)",
+  "date": "2026-12-09",
+  "detail": "Read-only on tool code; preserves author manifests"
+ },
+ "perm_level": 1,
+ "perm_level_by": "author",
+ "perm_reason": "Level 1 Discovery: inventories and verifies tool manifests without launching games",
+ "generated_by": "author"
+}

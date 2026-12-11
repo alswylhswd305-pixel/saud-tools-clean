@@ -1,0 +1,109 @@
+[Public copy: local paths, game strings and personal details removed. Numbers are unchanged.]
+
+SAUD remaining-yellow PARALLEL verification - Ratchet & Clank BCES00301  (2026-12-11 15:59:16 local time)
+Side folder only; 0 deletions; no game file / live map / original touched. All counts are script output (Python 3.12 stdlib, ProcessPoolExecutor).
+
+RUNTIME: total wall 9.2 s | file scan phase 1.7 s (32 workers) | batch phase 6.7 s (5 workers) | per-batch worker s: {'REGRESSION_Batch1_high64_rerun': 0.5, 'Batch2_Medium': 1.1, 'Batch3A_Low1': 2.2, 'Batch3C_Low3_plus_Unproposed': 2.5, 'Batch3B_Low2': 6.3}
+
+CONSOLIDATED TABLE
+                                        B1 high  B2 medium   B3A low1   B3B low2B3C low3+un    OVERALL
+  total checked                              64        449       1800       1800       1921       6034
+  already lifted native PC C++               64        449       1800       1800       1921       6034
+  verified_strict                             0          0          0          0          0          0
+  needs_review                               25        279         30        100        223        657
+  failed                                     39        170       1770       1700       1698       5377
+  optimization candidates                    46        253        850       1038        833       3020
+
+PS3-STYLE PATTERN COUNTS (functions)
+  with_big_endian_guest_mem_access(v         64        448       1800       1800       1890       6002
+  with_vm_read                               64        448       1800       1798       1889       5999
+  with_vm_write_nonstack                     47        260        963       1361       1253       3884
+  with_register_file_state(ctx->gpr/         64        449       1800       1800       1898       6011
+  with_ctx_gpr                               64        449       1800       1800       1898       6011
+  with_ctx_fpr                               12         79       1134       1003        253       2481
+  with_ctx_cr                                53        366       1549       1482       1621       5071
+  with_ctx_vr                                 1         20        411        423         30        885
+  with_ps3_syscall_spu_rsx                   53        127          1         28         89        298
+  with_lv2_syscall_inline                     6         50          1         22         76        155
+  with_sys_or_syscall_callees                53        120          0          7          9        189
+  with_spu_rsx_callees                        3         22          0          2          9         36
+  with_all_three_pattern_groups              53        127          1         28         82        291
+PS3 pattern raw totals (occurrences) overall: {'big_endian_vm_reads': 379895, 'big_endian_vm_writes_nonstack': 144444, 'stack_spill_vm_writes': 92626, 'ctx_gpr_refs': 2383974, 'ctx_fpr_refs': 206296, 'ctx_cr_refs': 206477, 'ctx_vr_refs': 7667, 'lv2_syscall_calls': 535}
+
+NATIVE-PC RESTRUCTURING FEASIBILITY (functions)
+  standalone_little_endian_native_he          0          0          0          0         15         15
+  internal_cleanup_only_no_nonstack_         17        180        837        435        638       2107
+  must_keep_big_endian_guest_memory_         47        269        963       1365       1268       3912
+
+CLASSIFICATION BY PROPOSAL SIGNAL
+  call_xrefs       {'needs_review': 134, 'failed': 243}
+  none             {'failed': 174, 'needs_review': 2}
+  string_refs      {'needs_review': 439, 'failed': 27}
+  structural_bsim  {'failed': 4933, 'needs_review': 82}
+
+NEW CONTRADICTORY PROPOSALS: 50 (by batch {'Batch2_Medium': 41, 'Batch3A_Low1': 0, 'Batch3B_Low2': 2, 'Batch3C_Low3_plus_Unproposed': 7}) [Batch 1 had 4 earlier]
+  rule: proposed family token NOT supported by any string unique to the function body, while such unique strings exist and point elsewhere.
+  0x00283DC0 prop_xref_sys_process_00283DC0               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x004F02C0 prop_xref_sys_ppu_004F02C0                   [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x004F11F8 prop_xref_cellPadSetActDirect_004F11F8       [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x00510FF0 prop_xref_sys_ppu_00510FF0                   [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x005AFD70 prop_xref_tolua_error_005AFD70               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x005AFE40 prop_xref_tolua_error_005AFE40               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x005E03C4 prop_xref_sys_lwmutex_005E03C4               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x005E04E8 prop_xref_sys_lwmutex_005E04E8               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x005E7290 prop_xref_sys_lwmutex_005E7290               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x005EE2A0 prop_xref_sys_lwmutex_005EE2A0               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x005EF9D0 prop_xref_memset_005EF9D0                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x00687308 prop_xref_memset_00687308                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x00689908 prop_xref_memset_00689908                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x00689D98 prop_xref_memset_00689D98                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x0068D6E8 prop_xref_memset_0068D6E8                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x0068F280 prop_xref_memset_0068F280                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006A3CF8 prop_xref_memset_006A3CF8                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006A7F18 prop_xref_sys_process_006A7F18               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006A9448 prop_xref_memset_006A9448                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006ADAB0 prop_xref_memset_006ADAB0                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006B3FD8 prop_xref_sys_lwcond_006B3FD8                [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006B4088 prop_xref_sys_lwcond_006B4088                [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006B4138 prop_xref_sys_lwcond_006B4138                [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006B4618 prop_xref_sys_lwmutex_006B4618               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006B46C8 prop_xref_sys_lwmutex_006B46C8               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006B4AB0 prop_xref_sys_ppu_006B4AB0                   [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006B4D08 prop_xref_strcpy_006B4D08                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006B5288 prop_xref_cellSysmoduleInitialize_006B5288   [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006C2500 prop_xref_cellSyncLFQueueGetDirection_006C2500 [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006C25A8 prop_xref_cellSpursLFQueuePushBody_006C25A8  [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006C2768 prop_xref_cellSpursCreateTask_006C2768       [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006C3198 prop_xref_sys_ppu_006C3198                   [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006C6A20 prop_xref_cellSpursGetInfo_006C6A20          [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006C7340 prop_xref_memset_006C7340                    [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006C9D68 prop_xref_cellSpursGetInfo_006C9D68          [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006D1288 prop_xref_syscall_006D1288                   [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006D9258 prop_xref_sys_ppu_006D9258                   [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x006F0230 prop_xref_sys_lwmutex_006F0230               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x00705978 prop_xref_sys_lwmutex_00705978               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x00705B60 prop_xref_sys_process_00705B60               [medium/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x005F82C8 prop_str_Mp3I_005F82C8                       [medium/string_refs] evidence: [game strings omitted from this public copy]
+  0x004ACBF8 prop_xref_sys_mmapper_004ACBF8               [low/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x004E6308 prop_xref_1FC_004E6308                       [low/call_xrefs] evidence: [game strings omitted from this public copy]
+  0x0056DE78 prop_str_0_0056DE78                          [low/string_refs] evidence: [game strings omitted from this public copy]
+  0x00577210 prop_str_14g_00577210                        [low/string_refs] evidence: [game strings omitted from this public copy]
+  0x005E26FC prop_str_str_005E26FC                        [low/string_refs] evidence: [game strings omitted from this public copy]
+  0x006877C0 prop_str_s_s_006877C0                        [low/string_refs] evidence: [game strings omitted from this public copy]
+  0x00688028 prop_str_0_1f_s_00688028                     [low/string_refs] evidence: [game strings omitted from this public copy]
+  Cache hits:   %-8lu (%s)
+  Cache misses: %-8lu
+  Cache fills:  
+  0x00688328 prop_str_s_s_00688328                        [low/string_refs] evidence: [game strings omitted from this public copy]
+  0x0068BD48 prop_str_s_s_0068BD48                        [low/string_refs] evidence: [game strings omitted from this public copy]
+
+SELF-CHECK
+  Batch1+Batch2+Batch3A+Batch3B+Batch3C = 64 + 449 + 1800 + 1800 + 1921 = 6034  (== 6034: True); remaining = 6034-64 = 5970 (5970: True)
+  no duplicates and covers all yellow: True | classes sum to 6034: True
+  input SHA256 unchanged (map, proposals, ELF, string index, batch1 reports, funcmap_result.json x2): True | lifted dir (35 files) size+mtime unchanged: True
+  live map still {'green': 20930, 'yellow': 6034, 'not_code': 5012}
+  regression: new pipeline re-run on the 64 high functions reproduces Batch 1 classification/feasibility/flags exactly: True
+  OVERALL PASS: True
+
+METHOD NOTES: Batch 1 rules reused (lifted-body loader, string index, strict classes, PS3 counters, feasibility, optimization). Additions: structural_bsim/no-proposal signals (never identity proofs: needs_review only if a unique string or API-named callee exists, else failed);
+  family-token support now matches every word of multi-word tokens (single-word tokens = Batch 1 test); a unique string that names the family corroborates (needs_review) instead of contradicting. verified_strict = 0 everywhere: nothing met deterministic identity proof. Nothing promoted to green.

@@ -1,0 +1,13 @@
+saud-tools
+Copyright (C) 2026 the copyright holder (name withheld)
+
+The author's own work is dual-licensed: GNU Affero General Public License
+v3.0 or later (see LICENSE) or a separate commercial licence (see
+COMMERCIAL-LICENSE.md and NOTICE.md). Contact: via the
+issue tracker of the repository that hosts this file.
+
+Exception: patches and files that modify or derive from ps3recomp keep
+ps3recomp's own MIT license. That includes patches/ps3recomp_saud.patch
+and SAUD_Universal_Recomp/knowledge/strikeforce/diffs/. These licences
+cover only the original work in this repository. No game data, firmware,
+or lifted game code is included. Game trademarks belong to their owners.

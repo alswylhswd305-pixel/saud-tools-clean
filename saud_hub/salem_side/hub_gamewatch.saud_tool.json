@@ -1,0 +1,18 @@
+{
+ "schema": "saud_tool/1",
+ "name": "hub_gamewatch",
+ "area": "Auto Test",
+ "purpose": "Play & Watch: start the newest converted build like a normal game and watch it live (log errors, crash/exit code, hang, FPS and frame time from the window title, CPU/memory, screenshots) while existing tools run beside it.",
+ "run": "python salem_side\\hub_gamewatch.py plan|run|levels|directive --game BCES00301 [--secs 90] [--shots 15,40,75] [--json]",
+ "inputs": ["gamewatch_profiles\\<TITLE>.json", "newest build\\SAUD_PS3_<TITLE>_*.exe (read)", "the game's play launcher .bat (read)", "GAME_LOCK.txt (must be free)", "hub_cache\\fix_memory.json (read)"],
+ "outputs": ["gamewatch_sessions\\<stamp>_<TITLE>\\summary.json + summary.md", "timeline.jsonl", "window.csv (t, fps, draws, hung, cpu, rss)", "game.log", "shots\\*.png", "contact_sheet.png", "preflight_board.json"],
+ "uses_tools": ["hub_preflight (lock, fix memory, physics)", "inspectors\\physics\\physics_inspector.py known", "sfauto\\shot.ps1", "cl1\\tools\\sample_when_running.py (only with a .map)", "cl1\\tools\\contact_sheet.py"],
+ "games": ["BCES00301"],
+ "starts_game": "normal_play",
+ "perm_level": 2,
+ "perm_level_by": "author",
+ "perm_reason": "normal play of the unchanged newest build with its own launcher switches; only reads. --env (extra switches) = Level 3 and verify = Level 4 are refused until Saud's approval switch in salem_levels.py is set.",
+ "test": "python salem_side\\test_hub_gamewatch.py",
+ "license": "AGPL-3.0-or-later",
+ "origin": "own code (Salem 2026-12-09), no third-party code"
+}

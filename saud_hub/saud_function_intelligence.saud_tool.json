@@ -1,0 +1,27 @@
+{
+ "license": "AGPL-3.0-or-later",
+ "schema": "saud_tool/1",
+ "name": "saud_function_intelligence",
+ "version": "2.0",
+ "area": "Diagnose",
+ "purpose": "SAUD Function Intelligence and Pre-Launch Advisor (read-only): cross-game normalized function hashing, isolated single-function sandbox checks, runtime hit indexing, session log/FPS/audio/RenderDoc/profiler/lock diagnosis, prioritized pre-launch advice, and Attempt Ledger tracking.",
+ "file": "saud_function_intelligence.py",
+ "path": "sfauto\\tools\\saud_hub\\saud_function_intelligence.py",
+ "run": "python saud_function_intelligence.py advise|ledger|log-attempt|run|index|hits|summary|func|ui --game <GAME_KEY>",
+ "inputs": "--game, --session, gamewatch session (summary.json, window.csv, timeline.jsonl, game.log, shots), RenderDoc exports, profiler output, GAME_LOCK.txt (read-only), hub_cache\\fix_memory.json, learned\\known_patterns.json, lifted C files, saud_func_hits*.txt, knowledge\\functions.db",
+ "outputs": "advice.md, advice.json (next to session), knowledge\\functions.db (including attempt_ledger), knowledge\\reports\\*.json",
+ "games": ["*"],
+ "starts_game": false,
+ "kind": "py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python test_saud_function_intelligence.py (2x deterministic) + read-only advise on 20261209_030815_BCES00301",
+  "date": "2026-12-09",
+  "detail": "Level 2 read-only advisor and function intelligence; advises only, enforces Attempt Ledger 3-failure block and approval gate, never launches a game or edits game builds"
+ },
+ "perm_level": 2,
+ "perm_level_by": "author",
+ "perm_reason": "Level 1-2 discovery, diagnosis, and pre-launch advice only; read-only on all game builds; never launches a game",
+ "generated_by": "author"
+}

@@ -1,0 +1,20 @@
+{
+ "schema": "saud_tool/1",
+ "license": "AGPL-3.0-or-later",
+ "name": "hub_modelrouter",
+ "area": "AI",
+ "purpose": "MODEL ROUTER: fixed rules (category keywords, tools/vision/JSON needs, context length, VRAM fit, GAME_LOCK) send each task to the best local Ollama model: code -> coder, play/screen/image -> vision or play model, Arabic/dialect -> dialect model, hard/long -> strongest tool-capable model. Every answer is checked (timeout, error, empty, refusal, JSON, tool call, regex); a failed check hands the task to the next stronger model and logs the hop. Route table: model_router.json (editable).",
+ "file": "hub_modelrouter.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_modelrouter.py",
+ "run": "START_MODELROUTER.bat \"prompt\" [--category code|play|vision|dialect|hard|general] | python saud_hub.py --router plan|route|bench|models|config-check|log",
+ "inputs": "model_router.json, local Ollama (http://localhost:11434), GAME_LOCK.txt (read only)",
+ "outputs": "hub_cache\\model_router_log.jsonl (one line per hop and per task), hub_cache\\model_router_bench\\bench_<stamp>.json/md",
+ "games": [],
+ "starts_game": false,
+ "kind": "py",
+ "tests": "test_hub_modelrouter.py",
+ "perm_level": 1,
+ "perm_reason": "loads local Ollama models (GPU) and unloads the ones it loaded; reads GAME_LOCK.txt and never takes it; when a game test holds the lock only small models run; writes only its own log and bench files; never deletes or edits anything else",
+ "note": "Deterministic: no AI picks the route. Local open-licence models only; nothing is sent off the PC. Answers are not stored as training data.",
+ "generated_by": "Salem (author manifest, 2026-12-08)"
+}

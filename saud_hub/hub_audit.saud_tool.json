@@ -1,0 +1,28 @@
+{
+ "schema": "saud_tool/1",
+ "license": "AGPL-3.0-or-later",
+ "name": "hub_audit",
+ "area": "Diagnose",
+ "purpose": "Runs every safe self-test of the SAUD suite twice in its own scratch folder, judges the output (pass / fail / FALSE PASS / WEAK / NOT HERMETIC / FLAKY / COPY / NOT A TEST / LEAVES FILES), checks which test writes into its source folder, joins it with the tool inventory and writes the audit table.",
+ "file": "hub_audit.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_audit.py",
+ "run": "python hub_audit.py --run [--workers 8] [--repeat 2] [--timeout 300] [--only SUBSTR] [--json]; python hub_audit.py --table; python hub_audit.py --list",
+ "inputs": "test files under the suite folders; hub_cache\\tool_inventory.json (read-only)",
+ "outputs": "hub_cache\\tool_audit.json, tool_audit_<stamp>.json, audit_runs.jsonl, AUDIT_TABLE.md",
+ "games": [],
+ "starts_game": false,
+ "kind": "py",
+ "tests": "test_hub_audit.py",
+ "verified": true,
+ "level": "selftest-ran",
+ "verification": {
+  "how": "python -m unittest test_hub_audit (and inside RUN_HUB_TESTS: 67 tests OK); real-case proof: the old cl1 test_draw_wire.py copy -> LEAVES FILES, the fixed one -> pass",
+  "date": "20261208",
+  "detail": "unittest: 13 tests OK"
+ },
+ "perm_level": 2,
+ "perm_level_by": "author",
+ "perm_reason": "runs the suite's own self-tests in scratch folders (never a game, never a test that could start one, kill a process, delete outside temp or use the network)",
+ "note": "A passing self-test proves the tool on its own known case; it is not Level 4 verification of a game change.",
+ "generated_by": "Claude (author manifest, 2026-12-08)"
+}

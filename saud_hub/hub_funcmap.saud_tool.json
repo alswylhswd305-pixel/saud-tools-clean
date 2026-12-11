@@ -1,0 +1,20 @@
+{
+ "schema": "saud_tool/1",
+ "license": "AGPL-3.0-or-later",
+ "name": "hub_funcmap",
+ "area": "Understand",
+ "purpose": "Function Identity + Match Map: an ID card for every lifted PPU function (range, name, job, rule, evidence) and 5 byte checks against the original ELF (bytes hash consumed vs runtime ELF, instruction count, bl call set, branch labels, linked in the stable exe). Green = identified by a re-checked deterministic rule AND matched. Progress % in 10% steps.",
+ "file": "hub_funcmap.py",
+ "path": "sfauto\\tools\\saud_hub\\hub_funcmap.py",
+ "run": "START_FUNCMAP.bat (window) | python hub_funcmap.py run --game BLJM60313 | python saud_hub.py --funcmap run --game BLJM60313",
+ "inputs": "the game's project\\recompiled\\ppu_recomp_*.cpp and ppu_hle_nids.cpp, out\\EBOOT.functions.json, out\\EBOOT.imports.json, elf\\EBOOT.elf, the stable PLAY_<TITLE>.bat (read only) with its exe + map and the ELF it runs, fcg_engine function map (hints), knowledge\\functions.db (verified roles)",
+ "outputs": "hub_cache\\<game>\\funcmap_scan.json, funcmap_exe_names.json, funcmap_result.json, funcmap_history.jsonl",
+ "games": ["any converted game (tested on BLJM60313)"],
+ "starts_game": false,
+ "kind": "py",
+ "tests": "test_hub_funcmap.py",
+ "perm_level": 2,
+ "perm_reason": "reads only; writes only its own hub_cache files; negative controls change in-memory copies only",
+ "note": "Green % = identified + byte-matched lifted functions. It is NOT the % of the game that is playable.",
+ "generated_by": "Salem (author manifest, 2026-12-08)"
+}

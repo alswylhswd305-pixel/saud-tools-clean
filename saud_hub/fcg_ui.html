@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<!-- SPDX-License-Identifier: AGPL-3.0-or-later
-     See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
+<!-- Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)
+     SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial
      First Connection Game -- the window of the function map (served by fcg_app.pyw, no external files). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SAUD Hub</title>
+<title>SAUD Sword</title>
 <style>
 :root{
   --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --line:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff;
@@ -22,8 +22,8 @@ button.on{background:#1f6feb33;border-color:var(--accent);color:#cfe3ff}
 button:disabled{opacity:.5;cursor:default}
 input[type=text],input[type=search],textarea{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:5px 8px;outline:none;width:100%}
 input:focus,textarea:focus{border-color:var(--accent)}
-#app{display:grid;grid-template-rows:auto auto 1fr;height:100%}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+#app{display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1fr);height:100%;max-width:100vw}
+header{display:flex;flex-wrap:wrap;min-width:0;max-width:100vw;align-items:center;gap:8px 12px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
 #gameSel{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;flex:0 0 auto;max-width:92vw;cursor:pointer}
 #gameSel:hover{border-color:#8b949e}
 #gameSel option{background:#161b22;color:var(--text)}
@@ -31,14 +31,14 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 1
 .brand b{font-size:15px;letter-spacing:.2px}
 .brand small{color:var(--muted)}
 .logo{width:20px;height:20px}
-#searchWrap{position:relative;flex:0 1 380px;min-width:180px}
+#searchWrap{position:relative;flex:1 1 260px;min-width:0;max-width:380px}
 #results{position:absolute;top:34px;left:0;right:0;max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;z-index:30;display:none;box-shadow:0 8px 24px #0008}
 #results .row{padding:6px 10px}
 .seg{display:flex}
 .seg button{border-radius:0;margin-left:-1px}
 .seg button:first-child{border-radius:6px 0 0 6px;margin-left:0}
 .seg button:last-child{border-radius:0 6px 6px 0}
-.score{display:flex;align-items:center;gap:10px;margin-left:auto;white-space:nowrap}
+.score{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 10px;margin-left:auto;white-space:nowrap;min-width:0;max-width:100%}
 .chip{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none;padding:2px 6px;border-radius:6px;border:1px solid transparent}
 .chip.off{opacity:.35}
 .chip:hover{border-color:var(--line)}
@@ -49,10 +49,12 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 1
 #trail{display:flex;gap:4px;align-items:center;padding:4px 12px;border-bottom:1px solid var(--line);background:#0f141a;min-height:30px;overflow-x:auto;white-space:nowrap;color:var(--muted)}
 #trail .crumb{padding:1px 8px;border-radius:10px;border:1px solid var(--line);cursor:pointer;color:var(--text);display:inline-flex;gap:5px;align-items:center}
 #trail .crumb.cur{border-color:var(--accent)}
-main{display:grid;grid-template-columns:1fr 430px;min-height:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,28vw,430px);min-height:0}
 #stage{position:relative;min-width:0;min-height:0;overflow:hidden}
 canvas#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 canvas#map.drag{cursor:grabbing}
+#stage.m3d{user-select:none;-webkit-user-select:none}
+#hud3d{position:absolute;left:10px;top:10px;display:none;max-width:62%;white-space:pre-line;font:12px/1.45 Segoe UI,system-ui,sans-serif;color:#c9d1d9;background:rgba(13,17,23,.82);border:1px solid #30363d;border-radius:8px;padding:6px 10px;pointer-events:none;z-index:4}
 #legend{position:absolute;left:10px;bottom:10px;background:#161b22e6;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.7;pointer-events:none}
 #legend .k{display:flex;align-items:center;gap:7px}
 #tools{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
@@ -90,7 +92,7 @@ pre.code .todo{background:#f8514933;color:#ffb3ae}
 .ai{margin-top:8px;padding:8px;border:1px dashed var(--accent);border-radius:6px;font-size:12px}
 .more{color:var(--accent);cursor:pointer;font-size:12px;padding:3px 4px}
 .muted{color:var(--muted)}
-.quest{display:flex;gap:28px;align-items:flex-start}
+.quest{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px 16px;align-items:flex-start}
 .big{font-size:26px;font-weight:700}
 .warn{background:#e3b3411a;border:1px solid #e3b34155;border-radius:6px;padding:6px 8px;margin:4px 0;font-size:12px}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);max-width:80vw;text-align:center;background:#238636;color:#fff;padding:6px 14px;border-radius:16px;z-index:60;font-size:12px;opacity:0;transition:opacity .2s}
@@ -127,6 +129,19 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 #ps input.sm{width:90px} #ps input.tag{width:150px}
 #ps pre.log{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:6px;max-height:180px;overflow:auto;font-size:11px}
 /* [hub] */
+#ra,#sn,#lg{display:none;position:fixed;inset:0;background:#0d1117f5;z-index:57;overflow:auto}
+#ra .wrap,#sn .wrap,#lg .wrap{max-width:1100px;margin:0 auto;padding:16px 20px}
+#ra table,#lg table,#lv table{border-collapse:collapse;width:100%} #ra td,#ra th,#lg td,#lg th,#lv td,#lv th{border-bottom:1px solid var(--line);padding:3px 8px 3px 0;text-align:left;vertical-align:top}
+#lv{display:none;position:fixed;right:10px;top:52px;width:560px;max-height:62vh;overflow:auto;background:#161b22f2;border:1px solid var(--line);border-radius:8px;padding:8px 10px;z-index:45;font-size:12px}
+.lv-g{color:var(--g)} .lv-y{color:var(--y)} .lv-r{color:var(--r)} .mono{font-family:var(--mono)}
+#btnRA,#btnLG{border-color:#d29922} #sn textarea{width:100%;min-height:70px} #sn pre,#lg pre{white-space:pre-wrap;background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:6px;max-height:300px;overflow:auto}
+#zw{display:none;position:fixed;inset:0;background:#0d1117f5;z-index:56;overflow:auto}
+#zw .wrap{max-width:1100px;margin:0 auto;padding:16px 20px}
+#zw h2{margin:0 0 4px;font-size:20px} #zw h3{margin:16px 0 6px;font-size:14px;color:#cfe3ff}
+#zw table{border-collapse:collapse} #zw td,#zw th{border-bottom:1px solid var(--line);padding:3px 10px 3px 0;text-align:left;vertical-align:top}
+#zw .mono{font-family:var(--mono);font-size:11px} #zw pre.log{background:#0d1117;border:1px solid var(--line);border-radius:6px;padding:6px;max-height:220px;overflow:auto;font-size:11px}
+#zw .ok{color:var(--g)} #zw .bad{color:var(--r)} #zw .warn{color:var(--y)}
+#btnZw.on{border-color:#ff7ad9} .zwtag{display:inline-block;border:1px solid #ff7ad9;color:#ff7ad9;border-radius:4px;padding:0 5px;font-size:11px}
 #hub{display:none;position:fixed;inset:0;background:#0d1117f5;z-index:56;overflow:auto}
 #hub .wrap{max-width:1500px;margin:0 auto;padding:16px 20px}
 #hub h2{margin:0 0 4px;font-size:20px} #hub h3{margin:16px 0 6px;font-size:14px;color:#cfe3ff}
@@ -147,7 +162,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
   <header>
     <div class="brand">
       <svg class="logo" viewBox="0 0 20 20" aria-hidden="true"><line x1="5" y1="6" x2="14" y2="5" stroke="#8b949e" stroke-width="1.5"/><line x1="5" y1="6" x2="10" y2="15" stroke="#8b949e" stroke-width="1.5"/><line x1="14" y1="5" x2="10" y2="15" stroke="#8b949e" stroke-width="1.5"/><circle cx="5" cy="6" r="3" fill="#2fbf71"/><circle cx="14" cy="5" r="3" fill="#e3b341"/><rect x="7.5" y="12.5" width="5" height="5" fill="#f85149" transform="rotate(45 10 15)"/></svg>
-      <b>SAUD Hub</b><small id="subtitle">function map</small>
+      <b>&#9876; SAUD Sword</b><small id="subtitle">function map</small>
     </div>
     <select id="gameSel" title="Pick a game. Games with converter data open their function map; games with only game files show a message."><option>Looking for games…</option></select>
     <div id="searchWrap"><input id="q" type="search" placeholder="Search name, func_ address, string, note…  ( / )" autocomplete="off"><div id="results"></div></div>
@@ -160,9 +175,15 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
       <div class="bar" title="share of functions per colour"><i id="bG" style="background:var(--g)"></i><i id="bY" style="background:var(--y)"></i><i id="bR" style="background:var(--r)"></i><i id="bD" style="background:var(--d)"></i></div>
       <span id="pct" class="muted"></span>
       <span id="fmLive" class="muted" title="Colours come from the funcmap result (identified by a rule + 5 byte checks). Updates by itself."></span>
+<button id="fmRun" style="display:none" title="Runs hub_funcmap on this game in the background (the window stays usable). Writes only hub_cache/&lt;game&gt;/funcmap_result.json.">Run Function Identification</button>
       <button id="btnChanged" title="What changed: timeline of functions that turned green / yellow / red, from the funcmap log">What changed</button>
       <button id="btnHub" title="Games: pick a game, open/drop a file, original vs converted, AutoConverter, screenshot to functions, live (G)">Games</button>
       <button id="btnPS" title="Part Switch: switch off one part of the game at a time and compare the picture (P)">Part Switch</button>
+<button id="btnRA" title="Run All for the selected game: AutoConverter (only if missing), funcmap v2.2, Zword, refresh; optional سند review and Play (R)">Run All</button>
+<button id="btnLG" title="Live Game: pre-launch checks, Play, then watch the play log live (changes go into the NEXT build)">&#9876; Live Game</button>
+<button id="btnLive" title="Live panel: work processes, CPU, RAM, FPS (read-only, every 3 s) (V)">Live</button>
+<button id="btnSanad" title="سند / Hermes: status and questions (read-only status; questions only when Hermes is already running)">سند</button>
+<button id="btnZw" title="Zword: run the Zword analyser on this game's ELF copy and mark the functions it finds on the map (Z)">Zword<span id="zwCount" class="muted"></span></button>
       <button id="btnHelp" title="Help (?)">?</button>
     </div>
   </header>
@@ -171,6 +192,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
     <div id="stage">
       <canvas id="map"></canvas>
       <div id="tools">
+        <button id="btn3d" title="3D orbit view: left-drag = rotate 360°, wheel = zoom, right-drag or Shift+drag = pan, double-click empty space or Fit = reset (key 3)">3D</button>
         <button id="btnFit" title="Fit the whole map (F)">Fit</button>
         <button id="btnLinks" title="Draw every link (L)">All links</button>
         <span class="seg"><button id="lyAddr" class="on" title="Functions in address order: one module = one blob">Address layout</button><button id="lyCalls" title="Pull connected functions together (runs once, then saved)">Calls layout</button></span>
@@ -183,9 +205,11 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
         <div class="k"><span class="dot s3"></span>data, harmless (only .word data untranslated)</div>
         <div class="k"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#39d0d8" stroke-width="2"/></svg>live: hit while playing</div>
         <div class="k"><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="none" stroke="#e6edf3" stroke-width="1.5"/></svg>firmware import stub</div>
+        <div class="k" id="zwLegend" style="display:none"><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="#ff7ad9" stroke-width="2"/></svg>found by Zword (dashed = partial graph)</div>
         <div class="k"><svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="var(--in)" stroke-width="2"/></svg>callers &nbsp;<svg width="26" height="10"><line x1="1" y1="5" x2="25" y2="5" stroke="var(--out)" stroke-width="2"/></svg>callees</div>
       </div>
       <div id="tip"></div>
+      <div id="hud3d"></div>
       <div id="busy"></div>
       <div id="conn"><svg id="connSvg"></svg><div class="cols"><div class="col" id="colIn"></div><div class="col mid" id="colMid"></div><div class="col" id="colOut"></div></div></div>
     </div>
@@ -203,6 +227,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
     <tr><td><span class="dot s2"></span> red</td><td>broken, stub or hang: untranslated instructions (/* TODO */), a branch into undecoded code, a stub/missing HLE handler, a thread spinning in it in a hang report, a [RED]/[BROKEN]/[HANG]/[STUB] tag, or you marked it.</td></tr>
   </table>
   <p><b>Mouse:</b> wheel = zoom, drag = move, click = pick a function, double-click = open its Connections.<br>
+  <b>3D mode</b> (button <kbd>3D</kbd> or key <kbd>3</kbd>): left-drag = orbit (full 360°), wheel = zoom, right-drag or Shift+drag = pan, double-click empty space or <kbd>F</kbd> = reset view, <kbd>B</kbd> = frame-time benchmark. Height = call depth.<br>
   <b>Keys:</b> <kbd>/</kbd> search · <kbd>M</kbd> map · <kbd>C</kbd> connections · <kbd>F</kbd> fit · <kbd>L</kbd> all links · <kbd>Backspace</kbd> step back on your path · <kbd>Esc</kbd> clear</p>
   <p class="muted">Names you save, colours you set and notes you write are stored in sf_explorer's index.db (notes go into its own notes table, so <span class="mono">sf_explorer.py notes</span> shows them too). Tag functions in your journal: <span class="mono">func_004A21D0 [NAME:save_list] [GREEN]</span>.</p>
   <div style="text-align:right"><button onclick="document.getElementById('help').style.display='none'">Close</button></div>
@@ -235,6 +260,44 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
   <h3>Earlier results</h3><div id="psHist" class="muted"></div>
 </div></div>
 <!-- [hub] Games panel -->
+<div id="lv"><div style="display:flex;justify-content:space-between;align-items:center"><b>Live</b><span id="lvHead" class="muted"></span><button id="lvClose">Close</button></div>
+  <table id="lvRows"></table><div id="lvNote" class="muted" style="margin-top:4px"></div></div>
+<div id="ra"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Run All</h2><div class="muted" id="raGame"></div></div><button id="raClose">Close</button></div>
+  <div id="raOpts" style="margin-top:8px"></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button id="raStart" class="on">Start Run All</button><button id="raStop">Stop after this step</button><span id="raState" class="muted"></span></div>
+  <h3>Steps</h3><table id="raSteps"></table>
+  <div class="muted" style="margin-top:8px">The AutoConverter and the game are separate programs: Run All only opens the AutoConverter window when the game has no converter output, and Play is off by default. Counts are measured, not "% playable".</div>
+</div></div>
+<div id="sn"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>سند / Hermes</h2><div class="muted">Read-only status. SAUD Sword never starts, stops or edits Hermes.</div></div><button id="snClose">Close</button></div>
+  <div id="snStat" style="margin-top:8px">loading…</div>
+  <h3>Ask سند</h3><textarea id="snQ" placeholder="your question"></textarea>
+  <label><input type="checkbox" id="snCtx" checked> add the current Run All summary as context</label>
+  <div style="margin-top:6px"><button id="snAsk" class="on">Ask</button> <span id="snNote" class="muted"></span></div>
+  <pre id="snA"></pre>
+</div></div>
+<div id="lg"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>&#9876; Live Game</h2><div class="muted">1 pre-launch check · 2 Play · 3 live log watch. A running recompiled exe cannot change: missing functions are queued for the NEXT build.</div></div><button id="lgClose">Close</button></div>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="lgCheck">1 · Check only</button><button id="lgGo" class="on">Check + Play + watch</button><button id="lgStop">Stop watching</button>
+  <input id="lgLog" placeholder="or watch an existing .log (read-only)" style="min-width:380px"><button id="lgTail">Watch log</button></div>
+  <h3>Stage 1 · checks</h3><table id="lgChecks"></table>
+  <h3>Stage 2/3</h3><div id="lgState" class="muted">idle</div>
+  <table id="lgLive"></table><h3>Errors / missing (latest)</h3><pre id="lgErr"></pre>
+</div></div>
+<div id="zw"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Zword</h2>
+  <div class="muted">Zword v0.2.0 (Apache-2.0, separate program) analyses a COPY of this game's ELF. Its findings are evidence only: they never change a colour.</div></div>
+  <button id="zwClose">Close</button></div>
+  <div id="zwInfo" class="muted" style="margin-top:10px">loading…</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+    <button id="zwRun" class="on" title="copy the ELF, run Zword (about 1 minute on a PS3 game), import functions and call links into the Hub">Run Zword on this game's ELF copy</button>
+    <button id="zwStop">Stop</button>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="zwShow" checked> mark Zword functions on the map</label>
+    <span id="zwNote" class="muted"></span></div>
+  <h3>Job</h3><div id="zwJob" class="muted">idle</div><pre class="log" id="zwLog"></pre>
+  <h3>Measured result (SQL on the Hub's index.db)</h3><div id="zwRes" class="muted">no Zword result imported yet</div>
+</div></div>
 <div id="hub"><div class="wrap">
   <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Games</h2>
   <div class="muted">pick a game, open or drop a file, see original vs converted functions with measured counts</div></div>
@@ -242,9 +305,9 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
   <h3>Game</h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="hubGame"></select>
     <button id="hubShow" class="on" title="open this game's function map in the main window">Show map</button>
-    <button id="hubAdd" title="add a converter output folder (has out\EBOOT.functions.json)">Add game folder…</button>
+    <button id="hubAdd" title="add any PS3 game: a PS3 game folder, a converter output folder, or (cancel the folder dialog) an ISO / PKG / PARAM.SFO. Nothing is decrypted or converted.">Add PS3 game…</button>
     <button id="hubAC" title="open SAUD PS3 AutoConverter (it does not change anything by itself)">Open AutoConverter</button></div>
-  <div id="hubACNote" class="muted" style="margin-top:4px"></div>
+  <div id="hubACNote" class="muted" style="margin-top:4px"></div><div id="hubACRep" class="muted mono" style="margin-top:2px"></div>
   <h3>Open a file or folder (or drop it anywhere on this window)</h3>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="hubOpenF">Open file…</button><button id="hubOpenD">Open folder…</button>
     <span class="muted">EBOOT.BIN, EBOOT.elf, PARAM.SFO, functions.json, ppu_recomp_*.cpp, PS3_GAME folder or converter output folder</span></div>
@@ -275,6 +338,8 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 <div id="psBig"><img id="psBigImg" alt=""></div>
 <div class="toast" id="toast"></div>
 <script>
+window.addEventListener('error', e => { document.title = 'SAUD Sword ERR ' + e.message + ' @' + e.lineno; });
+window.addEventListener('unhandledrejection', e => { document.title = 'SAUD Sword REJ ' + (e.reason && e.reason.message || e.reason); });
 /*@@BOOT@@*/
 "use strict";
 const STATIC = window.FCG_STATIC || null;
@@ -396,6 +461,7 @@ async function loadMap() {
   S.order = Uint32Array.from({length: n}, (_, i) => i).sort((a, b) => (S.inS[b + 1] - S.inS[b]) - (S.inS[a + 1] - S.inS[a]));
   updateCounts(m.counts);
   S.fmMtime = 0; await fmPoll();
+  S.zwMtime = 0; await zwPoll();
   fit(); draw();
   if (pref === "calls" && !haveSaved && n > 1 && (!STATIC || n <= 30000)) setTimeout(() => runForce(true), 300);
   if (m.warnings && m.warnings.length) toast(m.warnings[0], true, 6000);
@@ -407,7 +473,8 @@ S.fm = null; S.fmMtime = 0;
 async function fmPoll() {
   if (STATIC || !S.addr) return;
   let o; try { o = await api("/api/funcmap/overlay?since=" + (S.fmMtime || 0)); } catch (e) { return; }
-  if (!o.available) { $("fmLive").textContent = "funcmap: no result yet"; return; }
+  if (!o.available) { $("fmLive").textContent = o.note || "No funcmap yet \u2014 click Run Function Identification"; $("fmRun").style.display = ""; fmRunPoll(); return; }
+  $("fmRun").style.display = "none";
   if (!o.changed) return;
   S.fmMtime = o.mtime; S.fm = new Map(); let hit = 0;
   for (let k = 0; k < o.addr.length; k++) {
@@ -417,12 +484,30 @@ async function fmPoll() {
   }
   const s = o.summary;
   updateCounts({green: s.green, yellow: s.yellow, red: s.red, data: o.not_code, total: s.total + o.not_code});
-  $("pct").textContent = s.green_pct.toFixed(2) + "% green (" + s.green.toLocaleString("en-US") + " / " + s.total.toLocaleString("en-US") + ")";
-  $("fmLive").textContent = "live · funcmap " + (s.version || "") + " · " + o.ts + " · " + hit.toLocaleString("en-US") + " map nodes coloured";
+  $("pct").textContent = s.green_pct.toFixed(2) + "% green / understood (" + s.green.toLocaleString("en-US") + " / " + s.total.toLocaleString("en-US") + ")" + (s.matched_pct != null ? " | " + Number(s.matched_pct).toFixed(0) + "% converted to C++" : "");
+  $("fmLive").textContent = "live · funcmap " + (s.version || "") + " · " + o.ts + " · " + hit.toLocaleString("en-US") + " map nodes coloured" + (o.resolved === "title_id" ? " · map via Title ID " + (o.title_id || "") + " (" + (o.map_key || "") + ")" : "");
   if (S.sel >= 0 && S.detail) renderPanel(fmMerge(S.detail));
+  else if (S.sel < 0 && typeof showQuests === "function") showQuests();   // [live side 2026-12-11] SCORE panel + lists follow the live funcmap
   draw();
 }
-setInterval(fmPoll, 5000);
+setInterval(fmPoll, 2000);   // [live side 2026-12-11] was 5000
+// [unified 2026-12-11] Run Function Identification for a game with no funcmap yet (background process, UI stays free)
+S.fmRunState = "";
+async function fmRunPoll() {
+  let r; try { r = await api("/api/funcmap/run_status"); } catch (e) { return; }
+  S.fmRunState = r.state;
+  const b = $("fmRun"); if (!b) return;
+  if (r.state === "running") { b.disabled = true; b.textContent = "Function identification running... " + Math.round(r.seconds) + " s"; }
+  else if (r.state === "failed") { b.disabled = false; b.textContent = "Run Function Identification (last run failed, see funcmap_run.log)"; }
+  else { b.disabled = false; b.textContent = "Run Function Identification"; }
+}
+$("fmRun").addEventListener("click", async () => {
+  const b = $("fmRun"); b.disabled = true; b.textContent = "Starting function identification...";
+  try { const r = await api("/api/funcmap/run", {}); if (r && r.note && r.state === "has_map") b.textContent = r.note; }
+  catch (e) { b.disabled = false; b.textContent = "Run Function Identification (error: " + e.message + ")"; return; }
+  fmRunPoll();
+});
+setInterval(() => zwPoll().catch(() => {}), 6000);
 function fmMerge(d) {
   const f = S.fm && S.fm.get(d.a != null ? d.a : parseInt(d.addr, 16));
   if (!f) return d;
@@ -467,7 +552,7 @@ function useLayout(kind, xy) {
 function updateCounts(c) {
   if (!c) { c = {green: 0, yellow: 0, red: 0, data: 0, total: S.N}; for (let i = 0; i < S.N; i++) c[SNAME[S.st[i]]]++; }
   c.data = c.data || 0;
-  $("cG").textContent = c.green.toLocaleString(); $("cY").textContent = c.yellow.toLocaleString(); $("cR").textContent = c.red.toLocaleString(); $("cD").textContent = c.data.toLocaleString();
+  $("cG").textContent = c.green.toLocaleString("en-US"); $("cY").textContent = c.yellow.toLocaleString("en-US"); $("cR").textContent = c.red.toLocaleString("en-US"); $("cD").textContent = c.data.toLocaleString("en-US");
   const t = Math.max(1, c.green + c.yellow + c.red + c.data);
   $("bG").style.width = (100 * c.green / t) + "%"; $("bY").style.width = (100 * c.yellow / t) + "%"; $("bR").style.width = (100 * c.red / t) + "%"; $("bD").style.width = (100 * c.data / t) + "%";
   $("pct").textContent = (100 * c.green / t).toFixed(1) + "% understood";
@@ -477,6 +562,11 @@ function updateCounts(c) {
 // ---------------------------------------------------------------- canvas
 const cv = $("map"), ctx = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1;
+// [3d] state of the orbit view (see the [3d] block below); V3.on === false means the 2D map works exactly as before
+const V3 = {on: false, yaw: 0.55, pitch: 0.38, zoom: 1, px: 0, py: 0, base: 1, ext: 1, cx: 0, cy: 0, D: 1, R: 1, zspan: 1, srcX: null, srcL: null,
+  Z: null, dep: null, maxD: 0, roots: 0, extra: 0, PX: null, PY: null, PD: null, PK: null, KEY: null, ORD: null, stale: true, raf: 0, anim: null,
+  lastInput: 0, fin: 0, drag: null, ts: [], dr: [], lastTs: 0, hudT: 0, idleMs: 0, links: 0, bench: null, benchText: "", benchRes: null};
+const V3C = {PITCH: 1.45, DCAP: 16, B: 28, YAW0: 0.55, PITCH0: 0.38};
 function resize() {
   const r = $("stage").getBoundingClientRect(); DPR = window.devicePixelRatio || 1;
   W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
@@ -493,6 +583,7 @@ function bounds(onlyIdx) {
 }
 function fit(onlyIdx) {
   if (!S.N) return;
+  if (V3.on) { reset3d(); return; }
   const [x0, y0, x1, y1] = bounds(onlyIdx);
   const w = Math.max(x1 - x0, 40), h = Math.max(y1 - y0, 40);
   const s = Math.min((W - 60) / w, (H - 60) / h, onlyIdx ? 6 : 50);
@@ -509,6 +600,7 @@ function buildGrid() {
   S.grid = g; S.gcell = cell;
 }
 function pick(mx, my) {
+  if (V3.on) return v3pick(mx, my);
   if (!S.grid) return -1;
   const wx = (mx - S.cam.tx) / S.cam.s, wy = (my - S.cam.ty) / S.cam.s;
   const lim = Math.max(7 / S.cam.s, 5), c = S.gcell, gx = Math.floor(wx / c), gy = Math.floor(wy / c), rr = Math.ceil(lim / c);
@@ -529,6 +621,7 @@ function computeAreaLabels() {
 }
 
 function draw() {
+  if (V3.on) { v3sched(); return; }
   if (!S.N || !W) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H); return; }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
   const {s, tx, ty} = S.cam;
@@ -578,6 +671,11 @@ function draw() {
   // hang suspects: thin red ring
   ctx.strokeStyle = "#f85149"; ctx.lineWidth = 1;
   for (let i = 0; i < S.N; i++) if ((S.flags[i] & 1) && inView(i)) { const x = S.X[i] * s + tx, y = S.Y[i] * s + ty; ctx.beginPath(); ctx.arc(x, y, rs(i) + 3, 0, 6.2832); ctx.stroke(); }
+  // [zword] functions Zword found: pink ring (solid = complete graph, dashed = partial graph); evidence only, not a colour
+  if (S.zw && S.zw.size && S.zwShow) { ctx.strokeStyle = "#ff7ad9"; ctx.lineWidth = 1.6;
+    for (let i = 0; i < S.N; i++) { const g = S.zw.get(S.addr[i]); if (g === undefined || !inView(i)) continue;
+      const x = S.X[i] * s + tx, y = S.Y[i] * s + ty; ctx.setLineDash(g ? [2, 2] : []); ctx.beginPath(); ctx.arc(x, y, rs(i) + 4.5, 0, 6.2832); ctx.stroke(); }
+    ctx.setLineDash([]); }
   // [hub] live: functions hit while playing (hits file)
   if (S.live.size) { ctx.strokeStyle = "#39d0d8"; ctx.lineWidth = 2;
     for (const i of S.live) if (inView(i)) { const x = S.X[i] * s + tx, y = S.Y[i] * s + ty; ctx.beginPath(); ctx.arc(x, y, rs(i) + 2.5, 0, 6.2832); ctx.stroke(); } }
@@ -635,12 +733,14 @@ function curve(a, b, arrow, dashed) {
 
 // pan / zoom / pick
 let drag = null;
-cv.addEventListener("mousedown", e => { drag = {x: e.offsetX, y: e.offsetY, tx: S.cam.tx, ty: S.cam.ty, moved: false}; });
+cv.addEventListener("mousedown", e => { if (V3.on) return v3down(e); drag = {x: e.offsetX, y: e.offsetY, tx: S.cam.tx, ty: S.cam.ty, moved: false}; });
 window.addEventListener("mouseup", e => {
+  if (V3.on) { v3up(e); return; }
   if (drag && !drag.moved && e.target === cv) { const i = pick(e.offsetX, e.offsetY); if (i >= 0) select(i); else { S.sel = -1; draw(); showQuests(); } }
   drag = null; cv.classList.remove("drag");
 });
 cv.addEventListener("mousemove", e => {
+  if (V3.on) { v3hover(e); return; }
   if (drag) { const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; cv.classList.add("drag"); }
     if (drag.moved) { S.cam.tx = drag.tx + dx; S.cam.ty = drag.ty + dy; draw(); } return; }
   const i = pick(e.offsetX, e.offsetY);
@@ -651,16 +751,245 @@ cv.addEventListener("mousemove", e => {
   else tip.style.display = "none";
 });
 cv.addEventListener("mouseleave", () => { $("tip").style.display = "none"; if (S.hover >= 0) { S.hover = -1; draw(); } });
-cv.addEventListener("dblclick", e => { const i = pick(e.offsetX, e.offsetY); if (i >= 0) { select(i); setView("conn"); } });
+cv.addEventListener("dblclick", e => { if (V3.on) return v3dbl(e); const i = pick(e.offsetX, e.offsetY); if (i >= 0) { select(i); setView("conn"); } });
 cv.addEventListener("wheel", e => {
   e.preventDefault();
+  if (V3.on) return v3wheel(e);
   const f = Math.pow(1.0015, -e.deltaY), s0 = S.cam.s, s1 = Math.min(80, Math.max(0.02, s0 * f));
   S.cam.tx = e.offsetX - (e.offsetX - S.cam.tx) * (s1 / s0); S.cam.ty = e.offsetY - (e.offsetY - S.cam.ty) * (s1 / s0); S.cam.s = s1; draw();
 }, {passive: false});
 
+// ---------------------------------------------------------------- [3d] orbit view (plain canvas 2D math, no library)
+// z of every function = its CALL DEPTH from the entry points (shortest call path from a function nobody calls, 0..29, capped at
+// 16 for the layout): entry points are nearest the camera, deep helper/leaf functions sit at the back. x/y stay the 2D layout.
+// Draw: perspective projection, depth sorted in 28 depth bands (counting sort, O(N)), near = bigger and brighter, far = smaller and dimmer.
+// Links: only a capped sample is drawn (always the full links of the selected / hovered function), so 734k links never block a frame.
+function v3sched() { if (V3.raf) return; V3.raf = requestAnimationFrame(ts => { V3.raf = 0; draw3d(ts); }); }
+function sched3d() { v3sched(); }
+function v3depth() {
+  const n = S.N, os = S.outS, ol = S.outL, is = S.inS, il = S.inL, dep = new Int16Array(n).fill(-1), q = new Uint32Array(n);
+  let qh = 0, qt = 0, roots = 0, extra = 0;
+  for (let i = 0; i < n; i++) { let called = false; for (let k = is[i]; k < is[i + 1]; k++) if (il[k] !== i) { called = true; break; } if (!called) { dep[i] = 0; q[qt++] = i; roots++; } }
+  const run = () => { while (qh < qt) { const a = q[qh++]; for (let k = os[a]; k < os[a + 1]; k++) { const b = ol[k]; if (dep[b] < 0) { dep[b] = dep[a] + 1; q[qt++] = b; } } } };
+  run();
+  if (qt < n) {                                             // only reachable through call cycles: start from the busiest unreached caller
+    const ord = Array.from({length: n}, (_, i) => i).sort((a, b) => (os[b + 1] - os[b]) - (os[a + 1] - os[a]));
+    for (const i of ord) if (dep[i] < 0) { dep[i] = 0; q[qt++] = i; extra++; run(); }
+  }
+  let mx = 0; for (let i = 0; i < n; i++) if (dep[i] > mx) mx = dep[i];
+  V3.dep = dep; V3.maxD = mx; V3.roots = roots; V3.extra = extra; V3.srcL = S.outL;
+}
+function v3bounds() {
+  const n = S.N, [x0, y0, x1, y1] = bounds(), w = Math.max(x1 - x0, 40), h = Math.max(y1 - y0, 40), ext = Math.max(w, h);
+  V3.cx = (x0 + x1) / 2; V3.cy = (y0 + y1) / 2; V3.ext = ext; V3.D = ext * 2.2; V3.R = ext * 0.95; V3.zspan = ext * 0.8;
+  V3.base = Math.min((W - 60) / w, (H - 60) / h) * 0.85;
+  if (!V3.Z || V3.Z.length !== n) { V3.Z = new Float32Array(n); V3.PX = new Float32Array(n); V3.PY = new Float32Array(n); V3.PD = new Float32Array(n); V3.PK = new Float32Array(n);
+    V3.KEY = new Int16Array(n); V3.ORD = new Uint32Array(n); }
+  for (let i = 0; i < n; i++) V3.Z[i] = (Math.min(V3.dep[i], V3C.DCAP) / V3C.DCAP - 0.5) * V3.zspan;
+  V3.srcX = S.X; V3.stale = true;
+}
+function v3project() {
+  const n = S.N, X = S.X, Y = S.Y, Z = V3.Z, PX = V3.PX, PY = V3.PY, PD = V3.PD, PK = V3.PK;
+  const cw = Math.cos(V3.yaw), sw = Math.sin(V3.yaw), cp = Math.cos(V3.pitch), sp = Math.sin(V3.pitch);
+  const s = V3.base * V3.zoom, D = V3.D, ox = W / 2 + V3.px, oy = H / 2 + V3.py, cx = V3.cx, cy = V3.cy;
+  for (let i = 0; i < n; i++) {
+    const x = X[i] - cx, y = Y[i] - cy, z = Z[i];
+    const x1 = x * cw + z * sw, z1 = -x * sw + z * cw, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    const k = D / (D + z2);
+    PX[i] = ox + x1 * s * k; PY[i] = oy + y2 * s * k; PD[i] = z2; PK[i] = k;
+  }
+  V3.stale = false;
+}
+const v3rad = i => Math.min(16, Math.max(rad(i) * V3.base * V3.zoom * V3.PK[i], 2 * V3.PK[i]));
+function v3pick(mx, my) {
+  if (!S.N || !V3.Z) return -1;
+  if (V3.stale) v3project();
+  const PX = V3.PX, PY = V3.PY, PK = V3.PK, n = S.N;
+  let best = -1, bs = 1e9;
+  for (let i = 0; i < n; i++) {
+    const dx = PX[i] - mx; if (dx > 14 || dx < -14) continue; const dy = PY[i] - my; if (dy > 14 || dy < -14) continue;
+    const d = Math.sqrt(dx * dx + dy * dy), lim = Math.max(6, v3rad(i) + 3);
+    if (d > lim) continue;
+    const sc = d - 3 * PK[i];                               // nearer (bigger k) wins ties
+    if (sc < bs) { bs = sc; best = i; }
+  }
+  return best;
+}
+function v3stats(a) { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y); let t = 0; for (const v of a) t += v;
+  return {avg: t / a.length, p95: b[Math.min(b.length - 1, Math.floor(b.length * 0.95))], max: b[b.length - 1], n: a.length}; }
+function draw3d(ts) {
+  const t0 = performance.now();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (!S.N || !W) return;
+  if (V3.srcL !== S.outL) v3depth();
+  if (V3.srcX !== S.X) v3bounds();
+  const now = t0;
+  if (V3.anim) {
+    const a = V3.anim, e = Math.min(1, (now - a.t0) / a.dur), k = e * e * (3 - 2 * e);
+    for (const f of ["yaw", "pitch", "zoom", "px", "py"]) V3[f] = a.from[f] + (a.to[f] - a.from[f]) * k;
+    V3.lastInput = now; V3.stale = true; if (e >= 1) V3.anim = null;
+  }
+  if (V3.bench) {
+    const b = V3.bench; V3.yaw = b.y0 + 6.283185307 * b.n / b.total; V3.pitch = b.p0 + 0.25 * Math.sin(6.283185307 * b.n / b.total); b.n++; V3.lastInput = now; V3.stale = true;
+  }
+  if (V3.stale) v3project();
+  const fast = now - V3.lastInput < 220;
+  const n = S.N, PX = V3.PX, PY = V3.PY, PD = V3.PD, PK = V3.PK, KEY = V3.KEY, ORD = V3.ORD, B = V3C.B, KEYS = (B + 1) * 4, R = V3.R, W2 = W + 24, H2 = H + 24;
+  // ---- depth sort: counting sort on (depth band, colour); hidden (filtered / not matching) nodes go to the dim group drawn first
+  const start = V3.start || (V3.start = new Int32Array(KEYS + 1)); start.fill(0);
+  for (let i = 0; i < n; i++) {
+    const x = PX[i], y = PY[i];
+    if (x < -24 || x > W2 || y < -24 || y > H2) { KEY[i] = -1; continue; }
+    const c = S.st[i]; let key;
+    if (!visible(i)) key = B * 4 + c; else { let b = ((PD[i] + R) / (2 * R) * B) | 0; if (b < 0) b = 0; else if (b >= B) b = B - 1; key = b * 4 + c; }
+    KEY[i] = key; start[key + 1]++;
+  }
+  for (let k = 0; k < KEYS; k++) start[k + 1] += start[k];
+  const fillp = V3.fillp || (V3.fillp = new Int32Array(KEYS)); for (let k = 0; k < KEYS; k++) fillp[k] = start[k];
+  for (let i = 0; i < n; i++) { const k = KEY[i]; if (k >= 0) ORD[fillp[k]++] = i; }
+  const sel = S.sel, hov = S.hover;
+  // ---- links: a capped sample of all links (faint) + every link of the selected and the hovered function
+  let drawnLinks = 0;
+  { const cap = S.showAll ? (fast ? 15000 : 60000) : (fast ? 3500 : 14000), E = S.map.edges, M = S.M, stride = Math.max(1, Math.floor(M / cap));
+    ctx.beginPath(); ctx.strokeStyle = S.showAll ? "rgba(150,165,190,0.11)" : "rgba(150,165,190,0.07)"; ctx.lineWidth = 1;
+    for (let k = 0; k < M; k += stride) { const a = E[2 * k], b = E[2 * k + 1]; ctx.moveTo(PX[a], PY[a]); ctx.lineTo(PX[b], PY[b]); drawnLinks++; }
+    ctx.stroke(); }
+  const curve3 = (a, b, arrow) => {
+    const x1 = PX[a], y1 = PY[a], x2 = PX[b], y2 = PY[b], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+    const cx = (x1 + x2) / 2 - dy * 0.15, cy = (y1 + y2) / 2 + dx * 0.15;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo(cx, cy, x2, y2); ctx.stroke();
+    if (arrow && L > 14) { const r = v3rad(b) + 3, ang = Math.atan2(y2 - cy, x2 - cx), ex = x2 - Math.cos(ang) * r, ey = y2 - Math.sin(ang) * r;
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - Math.cos(ang - 0.45) * 7, ey - Math.sin(ang - 0.45) * 7); ctx.lineTo(ex - Math.cos(ang + 0.45) * 7, ey - Math.sin(ang + 0.45) * 7); ctx.closePath(); ctx.fill(); }
+  };
+  const linksOf = (i, lw, aIn, aOut, cap, arrows) => {
+    ctx.lineWidth = lw; ctx.strokeStyle = `rgba(88,166,255,${aIn})`; ctx.fillStyle = `rgba(88,166,255,${Math.min(1, aIn + 0.1)})`;
+    for (let k = S.inS[i], e = Math.min(S.inS[i + 1], S.inS[i] + cap); k < e; k++) { curve3(S.inL[k], i, arrows); drawnLinks++; }
+    ctx.strokeStyle = `rgba(210,168,255,${aOut})`; ctx.fillStyle = `rgba(210,168,255,${Math.min(1, aOut + 0.1)})`;
+    for (let k = S.outS[i], e = Math.min(S.outS[i + 1], S.outS[i] + cap); k < e; k++) { curve3(i, S.outL[k], arrows); drawnLinks++; }
+  };
+  if (hov >= 0 && hov !== sel) linksOf(hov, 1, 0.55, 0.55, 300, false);
+  if (sel >= 0) linksOf(sel, 1.4, 0.85, 0.85, 800, (S.inS[sel + 1] - S.inS[sel]) + (S.outS[sel + 1] - S.outS[sel]) < 120 && !fast);
+  // ---- nodes far -> near, one path per (band, colour)
+  for (let key = KEYS - 1; key >= 0; key--) {
+    const a = start[key], b = start[key + 1]; if (a === b) continue;
+    const dim = key >= B * 4, c = key & 3, band = key >> 2;
+    ctx.globalAlpha = dim ? 1 : 0.32 + 0.68 * (1 - band / (B - 1));
+    ctx.fillStyle = dim ? DIM[c] : COL[c]; ctx.beginPath();
+    for (let j = a; j < b; j++) {
+      const i = ORD[j], x = PX[i], y = PY[i], r = v3rad(i);
+      if (fast) ctx.rect(x - r, y - r, 2 * r, 2 * r);
+      else if (c === 2) { const q = r * 1.25; ctx.moveTo(x, y - q); ctx.lineTo(x + q, y); ctx.lineTo(x, y + q); ctx.lineTo(x - q, y); ctx.closePath(); }
+      else { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832); }
+    }
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  // ---- rings: firmware import stubs, hang suspects, live hits, neighbours of the selection, hover, selection
+  const ring = (i, col, extra, lw) => { const x = PX[i], y = PY[i]; if (x < -30 || x > W + 30 || y < -30 || y > H + 30) return; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(x, y, v3rad(i) + extra, 0, 6.2832); ctx.stroke(); };
+  if (!fast) for (let i = 0; i < n; i++) if (KEY[i] >= 0 && (S.kind[i] === 2 || S.kind[i] === 3)) ring(i, S.kind[i] === 2 ? "#e6edf3" : COL[S.st[i]], S.kind[i] === 2 ? 1.6 : 0, 1.2);
+  for (let i = 0; i < n; i++) if (KEY[i] >= 0 && (S.flags[i] & 1)) ring(i, "#f85149", 3, 1);
+  if (S.zw && S.zw.size && S.zwShow && !fast) for (let i = 0; i < n; i++) { if (KEY[i] < 0) continue; const zg = S.zw.get(S.addr[i]); if (zg === undefined) continue; ctx.setLineDash(zg ? [2, 2] : []); ring(i, "#ff7ad9", 4.5, 1.4); }
+  ctx.setLineDash([]);
+  if (S.live.size) for (const i of S.live) if (i < n) ring(i, "#39d0d8", 2.5, 2);
+  if (sel >= 0) {
+    for (let k = S.inS[sel], e = Math.min(S.inS[sel + 1], S.inS[sel] + 800); k < e; k++) ring(S.inL[k], "#58a6ff", 2.5, 1.5);
+    for (let k = S.outS[sel], e = Math.min(S.outS[sel + 1], S.outS[sel] + 800); k < e; k++) ring(S.outL[k], "#d2a8ff", 2.5, 1.5);
+    ring(sel, "#ffffff", 4, 2.5);
+  }
+  if (hov >= 0 && hov !== sel) ring(hov, "#ffffffaa", 3, 1.5);
+  // ---- names (not while rotating): selection + neighbours + hover; plus the busiest functions when zoomed in
+  if (!fast) {
+    ctx.textAlign = "center"; ctx.lineJoin = "round"; ctx.font = "11px Segoe UI, system-ui, sans-serif";
+    const occ = new Set(), CW = 40, CH = 13;
+    const lab = (i, strong) => {
+      const x0 = PX[i]; if (x0 < 0 || x0 > W || PY[i] < 0 || PY[i] > H) return false;
+      const t = S.name[i].length > 24 ? S.name[i].slice(0, 23) + "…" : S.name[i], y = PY[i] + v3rad(i) + 11, w = t.length * 6.1 + 6;
+      const r0 = Math.floor((y - 9) / CH), r1 = Math.floor((y + 3) / CH), c0 = Math.floor((x0 - w / 2) / CW), c1 = Math.floor((x0 + w / 2) / CW);
+      if (!strong) for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (occ.has(r * 100000 + c)) return false;
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) occ.add(r * 100000 + c);
+      ctx.lineWidth = 3; ctx.strokeStyle = "#0d1117"; ctx.strokeText(t, x0, y); ctx.fillStyle = strong ? "#ffffff" : (visible(i) ? "#c9d1d9" : "#c9d1d955"); ctx.fillText(t, x0, y); return true;
+    };
+    if (sel >= 0) { lab(sel, true); for (let k = S.inS[sel], e = Math.min(S.inS[sel + 1], S.inS[sel] + 60); k < e; k++) lab(S.inL[k]); for (let k = S.outS[sel], e = Math.min(S.outS[sel + 1], S.outS[sel] + 60); k < e; k++) lab(S.outL[k]); }
+    if (hov >= 0) lab(hov, true);
+    if (V3.base * V3.zoom * (S.spacing || 10) >= 9) { let placed = 0; for (let k = 0; k < n && placed < 150; k++) { const i = S.order[k]; if (i !== sel && KEY[i] >= 0 && PK[i] >= 0.95 && lab(i)) placed++; } }
+  }
+  // ---- timing + HUD
+  const t1 = performance.now(), dt = t1 - t0;
+  if (fast) { V3.dr.push(dt); if (V3.dr.length > 240) V3.dr.shift();
+    if (V3.lastTs && ts - V3.lastTs < 120) { V3.ts.push(ts - V3.lastTs); if (V3.ts.length > 240) V3.ts.shift(); }
+    V3.lastTs = ts; } else { V3.idleMs = dt; V3.lastTs = 0; }
+  V3.links = drawnLinks;
+  if (V3.bench) { const b = V3.bench; if (b.n >= b.total) { V3.yaw = b.y0; V3.pitch = b.p0; V3.stale = true; V3.bench = null;
+      const d = v3stats(V3.dr.slice(-b.total)), f = v3stats(V3.ts.slice(-b.total));
+      V3.benchText = `BENCH ${b.total} frames, full 360° turn${sel >= 0 ? " with a selected function" : ""}: draw ${d.avg.toFixed(1)} ms avg / ${d.p95.toFixed(1)} p95 / ${d.max.toFixed(1)} max · frame ${f ? f.avg.toFixed(1) + " ms avg / " + f.p95.toFixed(1) + " p95 / " + f.max.toFixed(1) + " max (" + (1000 / f.avg).toFixed(0) + " fps)" : "n/a"} · ${V3.links.toLocaleString("en-US")} links/frame`;
+      V3.benchRes = {draw: d, frame: f, links: V3.links, sel: sel >= 0}; } }
+  if (t1 - V3.hudT > 150 || !V3.bench) { V3.hudT = t1; v3hud(); }
+  if (V3.anim || V3.bench) v3sched();
+  else if (fast) { clearTimeout(V3.fin); V3.fin = setTimeout(v3sched, 240); }
+}
+function v3hud() {
+  const d = v3stats(V3.dr), f = v3stats(V3.ts), deg = r => Math.round(((r * 180 / Math.PI) % 360 + 360) % 360);
+  let t = `3D · yaw ${deg(V3.yaw)}° pitch ${Math.round(V3.pitch * 180 / Math.PI)}° zoom ${V3.zoom.toFixed(2)}x · z = call depth (0-${V3.maxD}, ${V3.roots.toLocaleString("en-US")} entry points)`;
+  t += `\nlinks drawn ${(V3.links || 0).toLocaleString("en-US")} of ${S.M.toLocaleString("en-US")} (sample + selected/hovered)`;
+  t += d ? ` · while rotating: draw ${d.avg.toFixed(1)} ms avg (p95 ${d.p95.toFixed(1)}), frame ${f ? f.avg.toFixed(1) : "-"} ms avg` : "";
+  t += V3.idleMs ? ` · full redraw ${V3.idleMs.toFixed(0)} ms` : "";
+  if (V3.benchText) t += "\n" + V3.benchText;
+  t += "\ndrag = orbit · wheel = zoom · right-drag / Shift+drag = pan · double-click empty space or Fit = reset · B = benchmark · 3 = back to 2D";
+  $("hud3d").textContent = t;
+}
+function v3anim(to, dur) { V3.yaw = ((V3.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  V3.anim = {t0: performance.now(), dur, from: {yaw: V3.yaw, pitch: V3.pitch, zoom: V3.zoom, px: V3.px, py: V3.py}, to}; v3sched(); }
+function reset3d() { v3anim({yaw: V3C.YAW0, pitch: V3C.PITCH0, zoom: 1, px: 0, py: 0}, 450); }
+function toggle3d(force) {
+  const on = force === undefined ? !V3.on : !!force; if (on === V3.on) return;
+  V3.on = on; $("stage").classList.toggle("m3d", on); $("btn3d").classList.toggle("on", on); $("hud3d").style.display = on ? "block" : "none";
+  S.hover = -1; $("tip").style.display = "none"; V3.drag = null; V3.anim = null; cv.classList.remove("drag");
+  if (on) { if (V3.srcL !== S.outL) v3depth(); v3bounds(); V3.yaw = 0; V3.pitch = 0; V3.zoom = 1; V3.px = 0; V3.py = 0; V3.dr = []; V3.ts = []; V3.benchText = "";
+    v3anim({yaw: V3C.YAW0, pitch: V3C.PITCH0, zoom: 1, px: 0, py: 0}, 600); }
+  else { clearTimeout(V3.fin); draw(); }
+}
+function v3bench(total) { if (!V3.on) toggle3d(true); V3.anim = null; V3.dr = []; V3.ts = []; V3.lastTs = 0; V3.bench = {n: 0, total: total || 240, y0: V3C.YAW0, p0: V3C.PITCH0}; V3.yaw = V3C.YAW0; V3.pitch = V3C.PITCH0; V3.zoom = 1; V3.px = 0; V3.py = 0; v3sched(); }
+function v3touch() { V3.lastInput = performance.now(); V3.stale = true; v3sched(); }
+function v3down(e) {
+  e.preventDefault(); V3.anim = null;
+  V3.drag = {x: e.clientX, y: e.clientY, pan: e.button === 2 || e.button === 1 || e.shiftKey, btn: e.button, yaw: V3.yaw, pitch: V3.pitch, px: V3.px, py: V3.py, moved: false};
+}
+window.addEventListener("mousemove", e => {
+  const d = V3.drag; if (!V3.on || !d) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  if (!d.moved && Math.abs(dx) + Math.abs(dy) > 4) { d.moved = true; cv.classList.add("drag"); $("tip").style.display = "none"; S.hover = -1; }
+  if (!d.moved) return;
+  if (d.pan) { V3.px = d.px + dx; V3.py = d.py + dy; }
+  else { V3.yaw = d.yaw - dx * 0.008; V3.pitch = Math.max(-V3C.PITCH, Math.min(V3C.PITCH, d.pitch + dy * 0.008)); }   // yaw: no limit (360° and more), pitch: clamped
+  v3touch();
+});
+function v3up(e) {
+  const d = V3.drag; V3.drag = null; cv.classList.remove("drag");
+  if (d && !d.moved && d.btn === 0 && e.target === cv) { const i = v3pick(e.offsetX, e.offsetY); if (i >= 0) select(i); else { S.sel = -1; draw(); showQuests(); } }
+  else if (d && d.moved) v3touch();
+}
+function v3hover(e) {
+  if (V3.drag) return;
+  const i = v3pick(e.offsetX, e.offsetY);
+  if (i !== S.hover) { S.hover = i; v3sched(); }
+  const tip = $("tip");
+  if (i >= 0) { tip.style.display = "block"; tip.style.left = Math.min(e.offsetX + 14, W - 300) + "px"; tip.style.top = (e.offsetY + 14) + "px";
+    tip.innerHTML = `<span class="dot s${S.st[i]}"></span> <b>${esc(S.name[i])}</b><div class="mono muted">${fname(S.addr[i])} · ${S.inS[i + 1] - S.inS[i]} callers · ${S.outS[i + 1] - S.outS[i]} callees · call depth ${V3.dep[i]}</div>`; }
+  else tip.style.display = "none";
+}
+function v3dbl(e) { const i = v3pick(e.offsetX, e.offsetY); if (i >= 0) { select(i); setView("conn"); } else reset3d(); }
+function v3wheel(e) {
+  V3.anim = null;
+  const f = Math.pow(1.0015, -e.deltaY), z0 = V3.zoom, z1 = Math.min(60, Math.max(0.15, z0 * f)), r = z1 / z0;
+  const cx = W / 2 + V3.px, cy = H / 2 + V3.py;                       // zoom towards the mouse pointer
+  V3.px = e.offsetX - (e.offsetX - cx) * r - W / 2; V3.py = e.offsetY - (e.offsetY - cy) * r - H / 2; V3.zoom = z1; v3touch();
+}
+cv.addEventListener("contextmenu", e => { if (V3.on) e.preventDefault(); });
+$("btn3d").onclick = () => toggle3d();
 // Frame a function together with its callers and callees. Leaves the camera alone when they are all on screen
 // and close enough for names; never zooms in further than "names readable".
 function centerOn(i) {
+  if (V3.on) return;
   const pts = [i];
   for (let k = S.inS[i]; k < Math.min(S.inS[i + 1], S.inS[i] + 300); k++) pts.push(S.inL[k]);
   for (let k = S.outS[i]; k < Math.min(S.outS[i + 1], S.outS[i] + 300); k++) pts.push(S.outL[k]);
@@ -732,6 +1061,7 @@ function renderPanel(d) {
   <div class="sec"><h3>Callers <span>${d.callers.length}</span></h3>${d.callers.length ? rowsHtml(d.callers, 12) : '<div class="muted">No direct caller: reached through a function pointer (vtable, callback, thread entry) or never called.</div>'}</div>
   <div class="sec"><h3>Callees <span>${d.callees.length}</span></h3>${d.callees.length ? rowsHtml(d.callees, 12) : '<div class="muted">Calls nothing (leaf).</div>'}
     ${d.red_callees && d.red_callees.length ? `<div class="warn">Calls ${d.red_callees.length} red function(s): a fault may come from there.</div>` : ""}</div>
+  ${STATIC ? "" : '<div class="sec" id="zwSec"><h3>Zword</h3><div class="muted">loading…</div></div>'}
   <div class="sec"><h3>Facts</h3><div class="facts">
     ${fact("where", d.file ? `<span class="mono">${esc(d.file)}:${d.line}</span> (${d.nlines} lines)` : "")}
     ${fact("area", d.area ? `${esc(d.area)} <span class="muted">(${esc(d.area_src)})</span>` : "")}
@@ -766,7 +1096,7 @@ function renderPanel(d) {
     <div id="hJson"></div></div>`}`;
   const P = $("panel"); P.innerHTML = html; P.scrollTop = 0;
   wireRows(P);
-  if (!STATIC) hubHistory(d);
+  if (!STATIC) { hubHistory(d); zwSection(d); }
   P.querySelectorAll(".more").forEach(el => el.onclick = () => { const sec = el.parentElement; const isCallers = sec.querySelector("h3").textContent.startsWith("Callers");
     const list = isCallers ? d.callers : d.callees; const h = sec.querySelector("h3").outerHTML; sec.innerHTML = h + rowsHtml(list, 1e9); wireRows(sec); });
   $("cpy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(d.func); toast("copied " + d.func); };
@@ -830,11 +1160,11 @@ function showQuests() {
   const m = S.map || {};
   $("panel").innerHTML = `
   <div class="sec"><h3>Score</h3>
-    <div class="quest"><div><div class="big" style="color:var(--g)">${c.green.toLocaleString()}</div><div class="muted">understood</div></div>
-    <div><div class="big" style="color:var(--y)">${c.yellow.toLocaleString()}</div><div class="muted">to explore</div></div>
-    <div><div class="big" style="color:var(--r)">${c.red.toLocaleString()}</div><div class="muted">to fix (red-real)</div></div>
-    <div><div class="big" style="color:var(--d)">${(c.data || 0).toLocaleString()}</div><div class="muted">data, harmless</div></div></div>
-    <div class="sub" style="margin-top:6px">${S.N.toLocaleString()} functions · ${S.M.toLocaleString()} links${m.built ? " · built " + esc(m.built) : ""}${m.build_secs ? " in " + m.build_secs + " s" : ""}</div>
+    <div class="quest"><div><div class="big" style="color:var(--g)">${c.green.toLocaleString("en-US")}</div><div class="muted">understood</div></div>
+    <div><div class="big" style="color:var(--y)">${c.yellow.toLocaleString("en-US")}</div><div class="muted">to explore</div></div>
+    <div><div class="big" style="color:var(--r)">${c.red.toLocaleString("en-US")}</div><div class="muted">to fix (red-real)</div></div>
+    <div><div class="big" style="color:var(--d)">${(c.data || 0).toLocaleString("en-US")}</div><div class="muted">data, harmless</div></div></div>
+    <div class="sub" style="margin-top:6px">${S.N.toLocaleString("en-US")} functions · ${S.M.toLocaleString("en-US")} links${m.built ? " · built " + esc(m.built) : ""}${m.build_secs ? " in " + m.build_secs + " s" : ""}</div>
     ${(m.warnings || []).map(w => `<div class="warn">${esc(w)}</div>`).join("")}
   </div>
   <div class="sec"><h3>Fix first: red, most called <span>${reds.length}</span></h3>${reds.slice(0, 25).map(row).join("") || '<div class="muted">No red functions. 🎉</div>'}</div>
@@ -934,18 +1264,27 @@ $("btnRebuild").onclick = async () => {
     if (st.ready) break; busy(`${st.phase} ${st.total ? st.done + "/" + st.total : ""}`); }
   busy(""); const keep = S.sel >= 0 ? S.addr[S.sel] : null; await loadMap(); if (keep != null && S.idx.has(keep)) select(S.idx.get(keep), false); toast("map rebuilt");
 };
+window.addEventListener("keydown", e => {
+  if (STATIC) return;
+  if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && (e.key === "r" || e.key === "R"))) { e.preventDefault(); e.stopPropagation(); recountAll(e.key === "F5" ? "F5" : "Ctrl+R"); }
+}, true);
 document.addEventListener("keydown", e => {
   if (e.target.matches("input,textarea")) { if (e.key === "Escape") e.target.blur(); return; }
   if (e.key === "/") { e.preventDefault(); $("q").focus(); $("q").select(); }
   else if (e.key === "m" || e.key === "M") setView("map");
   else if (e.key === "c" || e.key === "C") setView("conn");
   else if (e.key === "f" || e.key === "F") fit();
+  else if (e.key === "3") toggle3d();
+  else if ((e.key === "b" || e.key === "B") && V3.on) v3bench();
   else if (e.key === "l" || e.key === "L") $("btnLinks").click();
   else if (e.key === "?") $("help").style.display = "flex";
   else if ((e.key === "p" || e.key === "P") && !STATIC) psOpen();
   else if ((e.key === "g" || e.key === "G") && !STATIC) hubOpen();
+  else if ((e.key === "z" || e.key === "Z") && !STATIC) zwOpen();
+  else if ((e.key === "v" || e.key === "V") && !STATIC) lvToggle();
+  else if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !STATIC) raOpen();
   else if (e.key === "Backspace") { e.preventDefault(); back(); }
-  else if (e.key === "Escape") { $("help").style.display = "none"; $("ps").style.display = "none"; $("hub").style.display = "none"; $("psBig").style.display = "none"; S.sel = -1; S.match = null; $("q").value = ""; draw(); showQuests(); }
+  else if (e.key === "Escape") { $("help").style.display = "none"; $("ps").style.display = "none"; $("hub").style.display = "none"; $("zw").style.display = "none"; ["ra", "sn", "lg"].forEach(x => $(x).style.display = "none"); $("psBig").style.display = "none"; S.sel = -1; S.match = null; $("q").value = ""; draw(); showQuests(); }
 });
 function busy(t) { const b = $("busy"); b.textContent = t; b.style.display = t ? "block" : "none"; }
 let toastT = null;
@@ -1025,6 +1364,188 @@ $("btnPS").onclick = psOpen;
 // ---------------------------------------------------------------- [hub] Games panel, drop, history, live
 const HUB = {info: null, filt: "all", off: 0, shot: "", run: "", liveT: null};
 const stCls = s => "st-" + s;
+// ---------------------------------------------------------------- [zword] run Zword, mark found functions, per-function info
+S.zw = new Map(); S.zwShow = true; S.zwMtime = 0;
+const ZW = {timer: null, lastState: ""};
+async function zwPoll() {
+  if (STATIC || !S.addr) return;
+  let o; try { o = await api("/api/zword/overlay?since=" + (S.zwMtime || 0)); } catch (e) { return; }
+  if (!o.available) { S.zw = new Map(); $("zwCount").textContent = ""; $("zwLegend").style.display = "none"; return; }
+  if (!o.changed) return;
+  S.zwMtime = o.mtime; S.zw = new Map();
+  for (let k = 0; k < o.addr.length; k++) S.zw.set(o.addr[k], o.gs[k]);
+  $("zwCount").textContent = " " + o.addr.length.toLocaleString("en-US");
+  $("zwLegend").style.display = S.zwShow ? "" : "none";
+  draw(); if (S.sel >= 0 && S.detail) zwSection(S.detail);
+}
+async function zwSection(d) {
+  const box = $("zwSec"); if (!box) return;
+  let r; try { r = await api("/api/zword/func?a=" + d.addr); } catch (e) { box.innerHTML = `<h3>Zword</h3><div class="muted">${esc(e.message)}</div>`; return; }
+  if (S.detail !== d && S.detail && S.detail.addr !== d.addr) return;
+  if (!r.available) { box.innerHTML = `<h3>Zword</h3><div class="muted">No Zword result yet. Press the Zword button (Z) and run it.</div>`; return; }
+  const link = x => { const i = S.idx.get(x.a); return `<div class="row" data-a="${x.a}"><span class="dot s${i != null ? S.st[i] : 3}"></span><span class="nm">${esc(i != null ? S.name[i] : "func_" + x.a.toString(16).toUpperCase().padStart(8, "0"))}</span><span class="tg" title="Zword reference kind">${esc(x.kind)}</span><span class="ad">${x.a.toString(16)}</span></div>`; };
+  const list = (a, none) => a.length ? a.slice(0, 12).map(link).join("") + (a.length > 12 ? `<div class="muted">+${a.length - 12} more</div>` : "") : `<div class="muted">${none}</div>`;
+  const head = r.found ? `<span class="zwtag">FOUND</span> status <b>${esc(r.status)}</b> · graph <b>${esc(r.graph_status)}</b> · decompile <b>${esc(r.decompile_status)}</b> · ${esc(r.confidence)}${r.evidence.length ? " · evidence " + esc(r.evidence.join(", ")) : ""}`
+    : `<span class="muted">not found by Zword</span>`;
+  box.innerHTML = `<h3>Zword <span>${r.callers.length} in · ${r.callees.length} out</span></h3><div>${head}</div>
+    <div class="muted" style="margin:6px 0 2px">Callers (Zword)</div>${list(r.callers, "none listed")}
+    <div class="muted" style="margin:6px 0 2px">Callees (Zword)</div>${list(r.callees, "none listed")}
+    <div class="muted" style="margin-top:6px;font-size:11px">${esc(r.note)}</div>`;
+  wireRows(box);
+}
+async function zwOpen() {
+  $("zw").style.display = "block"; await zwRefresh(); clearInterval(ZW.timer); ZW.timer = setInterval(zwRefresh, 1500);
+}
+function zwClose() { $("zw").style.display = "none"; clearInterval(ZW.timer); }
+async function zwRefresh() {
+  if ($("zw").style.display === "none") return;
+  let I; try { I = await api("/api/zword/info"); } catch (e) { $("zwInfo").innerHTML = `<span class="bad">${esc(e.message)}</span>`; return; }
+  const j = I.job || {};
+  $("zwInfo").innerHTML = I.installed ? `Zword: <b>${esc(I.version)}</b> · ELF copy: <span class="mono">${esc(I.sample)}</span> · store: <span class="mono">${esc(I.store)}</span> · game ELF ${I.elf ? '<span class="ok">found</span>' : '<span class="bad">missing</span>'}`
+    : `<span class="bad">Zword is not set up.</span> Set zword_exe and zword_root in hub_config.json (see hub_config.example.json).`;
+  $("zwRun").disabled = !I.installed || !I.elf || j.state === "running";
+  $("zwStop").disabled = j.state !== "running";
+  if (ZW.lastState === "running" && j.state === "done") { S.zwMtime = 0; zwPoll(); recountAll("Zword finished"); }
+  ZW.lastState = j.state;
+  $("zwJob").innerHTML = j.state === "running" ? `running: <b>${esc(j.step)}</b> · ${j.elapsed}s${j.progress ? " · " + esc(j.progress) : ""}` : j.state === "error" ? `<span class="bad">${esc(j.error)}</span>` : j.state === "done" ? '<span class="ok">done</span>' : "idle";
+  $("zwLog").textContent = (j.log || []).join("\n");
+  const m = I.measure, lr = I.last_run;
+  if (m) {
+    const gs = Object.entries(m.graph_status || {}).map(([k, v]) => `${esc(k)} ${v.toLocaleString("en-US")}`).join(", ");
+    $("zwRes").innerHTML = `<table><tr><th>Zword functions</th><td><b>${m.zword_functions.toLocaleString("en-US")}</b> (graph: ${gs})</td></tr>
+      <tr><th>Hub functions</th><td>${m.hub_functions.toLocaleString("en-US")}</td></tr>
+      <tr><th>Start addresses that match</th><td><b>${m.start_address_matches.toLocaleString("en-US")}</b> (${m.match_pct_of_zword}% of Zword's, ${m.hub_covered_pct}% of the Hub's)</td></tr>
+      <tr><th>Zword only / Hub only</th><td>${m.zword_only.toLocaleString("en-US")} / ${m.hub_only.toLocaleString("en-US")}</td></tr>
+      <tr><th>Call links (callers → callees)</th><td>${m.edges.toLocaleString("en-US")} (${m.functions_with_callers.toLocaleString("en-US")} functions have a caller)</td></tr>
+      <tr><th>Last run</th><td>${lr ? esc(lr.ts) + " · " + lr.seconds + " s" + (lr.partial_edges ? " · links partial" : "") : ""}</td></tr></table>
+      <div class="muted" style="margin-top:6px">${esc(m.note)} Zword marks PS3 PPU results as partial: it only reaches functions that direct calls lead to.</div>`;
+  } else $("zwRes").textContent = "no Zword result imported yet";
+}
+$("btnZw").onclick = zwOpen; $("zwClose").onclick = zwClose;
+$("zwRun").onclick = async () => { try { await api("/api/zword/run", {confirm: true}); toast("Zword started"); swWatchZword(); } catch (e) { toast(e.message, true); } zwRefresh(); };
+$("zwStop").onclick = async () => { try { await api("/api/zword/stop", {}); toast("will stop after the current step"); } catch (e) { toast(e.message, true); } };
+$("zwShow").onchange = e => { S.zwShow = e.target.checked; $("zwLegend").style.display = S.zwShow && S.zw.size ? "" : "none"; $("btnZw").classList.toggle("on", S.zwShow && S.zw.size > 0); draw(); };
+if (STATIC) $("btnZw").style.display = "none";
+
+
+// ---------------------------------------------------------------- [sword] recount, Run All, Live, سند, Live Game
+const SW = {lvT: null, raT: null, lgT: null, zwT: null, recounting: false, lastRecount: null};
+const N0 = x => (x == null ? "-" : Number(x).toLocaleString("en-US"));
+const fmtS = s => s == null ? "" : (s < 60 ? s.toFixed(1) + " s" : Math.floor(s / 60) + " min " + Math.round(s % 60) + " s");
+async function recountAll(why) {
+  if (STATIC || SW.recounting) return; SW.recounting = true;
+  const before = $("cG").textContent + "/" + $("cY").textContent + "/" + $("cR").textContent + "/" + $("cD").textContent;
+  try {
+    const r = await api("/api/recount", {});
+    if (r.counts) updateCounts({green: r.counts.green || 0, yellow: r.counts.yellow || 0, red: r.counts.red || 0, data: r.counts.data || 0, total: r.counts.total});
+    S.fmMtime = 0; await fmPoll(); S.zwMtime = 0; await zwPoll();
+    if ($("hub").style.display === "block") await hubCov(false);
+    const after = $("cG").textContent + "/" + $("cY").textContent + "/" + $("cR").textContent + "/" + $("cD").textContent;
+    SW.lastRecount = {why, ts: r.ts, before, after, source: r.counts && r.counts.source};
+    document.body.dataset.recount = JSON.stringify(SW.lastRecount);
+    toast(`recounted (${why}) ${r.ts.slice(11)}: green/yellow/red/data ${after}`); draw();
+  } catch (e) { toast("recount: " + e.message, true); }
+  SW.recounting = false;
+}
+function swWatchZword() {
+  clearInterval(SW.zwT); let was = "running";
+  SW.zwT = setInterval(async () => { let j; try { j = await api("/api/zword/status"); } catch (e) { return; }
+    if (was === "running" && j.state !== "running") { clearInterval(SW.zwT); if (j.state === "done") { S.zwMtime = 0; await zwPoll(); recountAll("Zword finished"); } }
+    was = j.state; }, 1500);
+}
+async function acReport(g) {
+  const el = $("hubACRep"); if (!el) return;
+  try { const r = await api("/api/hub/acreport?game=" + encodeURIComponent(g));
+    el.textContent = r.exists ? `latest AutoConverter report: ${r.mtime} · ${r.title || ""} · ${r.path}` : r.note; } catch (e) { el.textContent = ""; }
+}
+// ---- Live panel (read-only process list)
+async function lvTick() {
+  if ($("lv").style.display !== "block") return;
+  let r; try { r = await api("/api/live/procs"); } catch (e) { $("lvNote").textContent = e.message; return; }
+  const h = r.header || {};
+  $("lvHead").textContent = `${r.time ? r.time.slice(11) : ""} · CPU ${h.cpu != null ? h.cpu.toFixed(0) : "-"}% · RAM ${h.ram_used_gb}/${h.ram_total_gb} GB`;
+  $("lvRows").innerHTML = "<tr><th>group</th><th>name</th><th>PID</th><th>CPU%</th><th>RAM MB</th><th>FPS</th><th>status</th></tr>" + (r.rows || []).map(x =>
+    `<tr title="${esc(x.title || "")}"><td>${esc(x.group)}${x.role ? " · " + esc(x.role) : ""}</td><td class="mono">${esc(x.name)}</td><td>${x.pid}</td><td>${x.cpu.toFixed(1)}</td><td>${N0(x.ram_mb)}</td><td>${x.fps == null ? "" : x.fps.toFixed(0)}</td><td class="${x.status === "responding" ? "lv-g" : "lv-r"}">${esc(x.status)}</td></tr>`).join("");
+  $("lvNote").textContent = r.error || r.note || "";
+}
+function lvToggle(force) { const on = force != null ? force : $("lv").style.display !== "block"; $("lv").style.display = on ? "block" : "none"; clearInterval(SW.lvT); if (on) { lvTick(); SW.lvT = setInterval(lvTick, 3000); } }
+// ---- Run All
+async function raOpen() {
+  $("ra").style.display = "block";
+  let st; try { st = await api("/api/runall/status"); } catch (e) { $("raState").textContent = e.message; return; }
+  $("raGame").textContent = "game: " + ((HUB.info && HUB.info.game && HUB.info.game.key) || $("subtitle").textContent);
+  if (!$("raOpts").dataset.done) { $("raOpts").innerHTML = st.defs.map(d => `<label style="display:block"><input type="checkbox" data-s="${d.id}" ${d.default ? "checked" : ""}> ${esc(d.label)}</label>`).join(""); $("raOpts").dataset.done = 1; }
+  raRender(st); clearInterval(SW.raT); SW.raT = setInterval(raPoll, 1500);
+}
+let RA_LAST = "idle";
+async function raPoll() {
+  let st; try { st = await api("/api/runall/status"); } catch (e) { return; }
+  raRender(st);
+  for (const s of st.steps || []) if (s.state === "done" && !(SW["raDone_" + s.id + st.summary.started])) { SW["raDone_" + s.id + st.summary.started] = 1;
+    if (s.id === "funcmap") { S.fmMtime = 0; fmPoll(); }
+    if (s.id === "zword") { S.zwMtime = 0; zwPoll(); }
+    if (s.id === "refresh") recountAll("Run All refresh");
+    if (s.id === "live") lvToggle(true); }
+  if (RA_LAST === "running" && st.state !== "running") { recountAll("Run All finished"); if ($("ra").style.display !== "block") clearInterval(SW.raT); }
+  RA_LAST = st.state;
+}
+function raRender(st) {
+  $("raState").textContent = st.state + (st.elapsed != null ? " · " + fmtS(st.elapsed) : "");
+  $("raStart").disabled = st.state === "running"; $("raStop").disabled = st.state !== "running";
+  const cls = s => s === "done" ? "lv-g" : s === "error" ? "lv-r" : s === "running" ? "lv-y" : "muted";
+  $("raSteps").innerHTML = "<tr><th>#</th><th>step</th><th>status</th><th>time</th><th>result</th></tr>" + (st.steps || []).map((s, k) =>
+    `<tr><td>${k + 1}</td><td>${esc(s.label)}</td><td class="${cls(s.state)}">${esc(s.state)}</td><td>${s.secs == null ? "" : fmtS(s.secs)}</td><td>${esc(s.result || "")}</td></tr>`).join("");
+  document.body.dataset.runall = JSON.stringify({state: st.state, steps: (st.steps || []).map(s => [s.id, s.state, s.secs, s.result])});
+}
+$("btnRA").onclick = raOpen; $("raClose").onclick = () => { $("ra").style.display = "none"; };
+$("raStart").onclick = async () => {
+  const steps = {}; $("raOpts").querySelectorAll("input[data-s]").forEach(i => steps[i.dataset.s] = i.checked);
+  const list = Object.entries(steps).filter(([k, v]) => v).map(([k]) => k).join(", ");
+  if (!(window.SWORD_AUTOCONFIRM || confirm("Run All for this game?\n\nSteps: " + list + "\n\nOnly this tool's own cache is written. The game is launched only if Play is ticked."))) return;
+  try { const st = await api("/api/runall/start", {confirm: true, steps}); RA_LAST = "running"; raRender(st); clearInterval(SW.raT); SW.raT = setInterval(raPoll, 1500); } catch (e) { toast(e.message, true); }
+};
+$("raStop").onclick = async () => { try { raRender(await api("/api/runall/stop", {})); toast("Run All stops after the current step"); } catch (e) { toast(e.message, true); } };
+// ---- سند / Hermes
+async function snOpen() {
+  $("sn").style.display = "block";
+  let r; try { r = await api("/api/hermes/status"); } catch (e) { $("snStat").textContent = e.message; return; }
+  $("snStat").innerHTML = `<b class="${r.running ? "lv-g" : "lv-r"}">${r.running ? "running" : "not running"}</b>${r.running ? (r.idle ? " · idle" : " · busy") + " · up " + fmtS(r.up_s) + " · RAM " + N0(r.ram_mb) + " MB · gateway " + (r.gateway ? "yes" : "no") : ""}
+    <div>model <b>${esc(r.model || "?")}</b> · provider ${esc(r.provider || "?")} · endpoint <span class="mono">${esc(r.base_url || "?")}</span> · backend ${esc(r.backend || "?")}</div>
+    <table>${(r.processes || []).map(p => `<tr><td>${esc(p.name)}</td><td>${p.pid}</td><td>${esc(p.role || "")}</td><td>${N0(p.ram_mb)} MB</td><td>${p.cpu}%</td><td>${esc(p.start)}</td></tr>`).join("")}</table>
+    <div class="muted">${esc(r.note)}</div>`;
+  $("snAsk").disabled = !r.running; $("snNote").textContent = r.running ? "replies in simple Modern Standard Arabic (asked per question)" : "Hermes is not running: start it the usual way first (SAUD Sword does not start it).";
+}
+$("btnSanad").onclick = snOpen; $("snClose").onclick = () => { $("sn").style.display = "none"; };
+$("snAsk").onclick = async () => { const q = $("snQ").value.trim(); if (!q) return; $("snA").textContent = "asking…";
+  try { const r = await api("/api/hermes/ask", {question: q, with_runall: $("snCtx").checked}); $("snA").textContent = r.reply + "\n\n(" + r.seconds + " s)"; } catch (e) { $("snA").textContent = e.message; } };
+// ---- Live Game (sword)
+function lgRender(st) {
+  const L = {green: "lv-g", yellow: "lv-y", red: "lv-r"};
+  const pre = st.prelaunch;
+  $("lgChecks").innerHTML = pre ? pre.checks.map(c => `<tr><td class="${L[c.level]}">&#9679; ${c.level}</td><td>${esc(c.id)}</td><td>${esc(c.text)}</td></tr>`).join("") : "";
+  $("lgState").innerHTML = `<b>${esc(st.stage)}</b> · ${esc(st.message || "")}<div class="muted">${esc(st.note)}</div>`;
+  const t = st.tail;
+  $("lgLive").innerHTML = t ? `<tr><th>log</th><td class="mono">${esc(t.path)}</td></tr><tr><th>lines read</th><td>${N0(t.lines)}</td></tr>
+    <tr><th>FPS (from log)</th><td>${t.fps == null ? "-" : t.fps} (avg ${t.fps_avg == null ? "-" : t.fps_avg}, min ${t.fps_min == null ? "-" : t.fps_min})</td></tr>
+    <tr><th>functions seen (func_…)</th><td>${t.hits.length}</td></tr><tr><th>missing / unlinked queued</th><td>${t.missing.length} ${st.queue_file ? '<span class="mono muted">' + esc(st.queue_file) + "</span>" : ""}</td></tr>` : "";
+  $("lgErr").textContent = t ? (t.missing.map(m => "missing 0x" + m[0].toString(16).toUpperCase().padStart(8, "0") + "  " + m[1]).concat(t.errors)).slice(-40).join("\n") : "";
+  if (t && t.hits.length) { S.live = new Set(); for (const [a] of t.hits) { const i = S.idx.get(a); if (i != null) S.live.add(i); } draw(); }
+  document.body.dataset.livegame = JSON.stringify({stage: st.stage, checks: pre ? pre.checks.map(c => [c.id, c.level, c.text]) : [], tail: t ? {lines: t.lines, fps: t.fps, hits: t.hits.length, missing: t.missing.length, errors: t.n_errors} : null});
+}
+async function lgPoll() { try { lgRender(await api("/api/livegame/status")); } catch (e) {} }
+async function lgOpen() { $("lg").style.display = "block"; await lgPoll(); clearInterval(SW.lgT); SW.lgT = setInterval(lgPoll, 2000); }
+async function lgStart(launch, logPath) {
+  if (launch && !(window.SWORD_AUTOCONFIRM || confirm("Live Game: check, then PLAY the newest build of this game?\n(GAME_LOCK is taken; the game opens in its own window)"))) return;
+  try { lgRender(await api("/api/livegame/start", {confirm: true, launch, log_path: logPath || undefined})); } catch (e) { toast(e.message, true); }
+  lvToggle(true);
+}
+$("btnLG").onclick = lgOpen; $("lgClose").onclick = () => { $("lg").style.display = "none"; clearInterval(SW.lgT); };
+$("lgCheck").onclick = () => lgStart(false); $("lgGo").onclick = () => lgStart(true);
+$("lgTail").onclick = () => { const p = $("lgLog").value.trim(); if (p) lgStart(false, p); };
+$("lgStop").onclick = async () => { try { lgRender(await api("/api/livegame/stop", {})); } catch (e) { toast(e.message, true); } };
+$("btnLive").onclick = () => lvToggle(); $("lvClose").onclick = () => lvToggle(false);
+if (STATIC) ["btnRA", "btnLG", "btnLive", "btnSanad"].forEach(x => $(x).style.display = "none");
+
 async function hubOpen() {
   $("hub").style.display = "block";
   let I; try { I = HUB.info = await api("/api/hub/info"); } catch (e) { $("hubCov").textContent = e.message; return; }
@@ -1037,26 +1558,27 @@ async function hubCov(refresh) {
   const g = $("hubGame").value; if (!g) return;
   $("hubCov").innerHTML = '<span class="muted">counting (the first time reads every lifted file; later it is cached)…</span>';
   let c; try { c = await api(`/api/hub/coverage?game=${encodeURIComponent(g)}${refresh ? "&refresh=1" : ""}`); } catch (e) { $("hubCov").innerHTML = `<span class="st-red-real">${esc(e.message)}</span>`; return; }
-  const k = (v, l, cls) => `<div class="k"><b class="${cls || ""}">${v == null ? "-" : (+v).toLocaleString()}</b>${l}</div>`;
+  const k = (v, l, cls) => `<div class="k"><b class="${cls || ""}">${v == null ? "-" : (+v).toLocaleString("en-US")}</b>${l}</div>`;
   const C = c.counts;
   $("hubCov").innerHTML = `<div class="cards">
     ${k(c.original.count, "functions in the original executable")}${k(c.converted.bodies, "converted bodies (" + c.converted.files + " files)")}
     ${k(C.green, "green: clean", "st-green")}${k(C.data, "data, harmless", "st-data")}${k(C.yellow, "yellow: merged into another", "st-yellow")}
     ${k(C["red-real"], "red-real: broken spots", "st-red-real")}${k(C.missing, "missing: not converted", "st-missing")}
     ${k(c.ran.count, "ran (seen in " + c.ran.profile_files + " sampler profiles)")}</div>
-    <div style="margin-top:6px">Function coverage: <b>${c.coverage_pct == null ? "-" : c.coverage_pct + "%"}</b> = (${(c.original.count - C.missing).toLocaleString()} converted of ${c.original.count.toLocaleString()} original) ·
-      clean (green + data): <b>${c.clean_pct == null ? "-" : c.clean_pct + "%"}</b> · lifter found ${c.converted.extra_not_in_original_list.toLocaleString()} more bodies that are not in the original list ·
-      all converted bodies: ${c.converted.all_bodies_split.red_real.toLocaleString()} red-real, ${c.converted.all_bodies_split.red_data.toLocaleString()} data-only</div>
+    <div style="margin-top:6px">Function coverage: <b>${c.coverage_pct == null ? "-" : c.coverage_pct + "%"}</b> = (${(c.original.count - C.missing).toLocaleString("en-US")} converted of ${c.original.count.toLocaleString("en-US")} original) ·
+      clean (green + data): <b>${c.clean_pct == null ? "-" : c.clean_pct + "%"}</b> · lifter found ${c.converted.extra_not_in_original_list.toLocaleString("en-US")} more bodies that are not in the original list ·
+      all converted bodies: ${c.converted.all_bodies_split.red_real.toLocaleString("en-US")} red-real, ${c.converted.all_bodies_split.red_data.toLocaleString("en-US")} data-only</div>
     <div class="muted mono">original: ${esc(c.original.source)} · converted: ${esc(c.converted.source)}</div>
     <div class="muted">${esc(c.ran.note)}</div>${(c.notes || []).map(n => `<div class="muted">${esc(n)}</div>`).join("")}
     <div><a href="#" id="hubRecount" class="more">recount</a></div>`;
-  $("hubRecount").onclick = e => { e.preventDefault(); hubCov(true); };
+  $("hubRecount").onclick = async e => { e.preventDefault(); await recountAll("recount link"); };
+  acReport(g);
   HUB.off = 0; hubRows();
 }
 async function hubRows() {
   const g = $("hubGame").value;
   let r; try { r = await api(`/api/hub/funcs?game=${encodeURIComponent(g)}&status=${HUB.filt}&q=${encodeURIComponent($("hubQ").value)}&offset=${HUB.off}&limit=200`); } catch (e) { return; }
-  $("hubPage").textContent = r.total ? `${r.offset + 1}-${Math.min(r.total, r.offset + 200)} of ${r.total.toLocaleString()}` : "none";
+  $("hubPage").textContent = r.total ? `${r.offset + 1}-${Math.min(r.total, r.offset + 200)} of ${r.total.toLocaleString("en-US")}` : "none";
   $("hubRows").innerHTML = `<tr><th>address</th><th>size</th><th>status</th><th>why</th><th>converted in</th><th>ran</th></tr>` +
     r.rows.map(x => `<tr><td class="mono"><a href="#" data-a="${x.addr}">func_${x.addr.slice(2)}</a></td><td>${x.size}</td><td class="${stCls(x.status)}">${x.status}</td><td>${esc(x.why)}</td><td class="mono">${x.file ? esc(x.file) + ":" + x.line : ""}</td><td class="muted">${esc(x.ran)}</td></tr>`).join("");
   $("hubRows").querySelectorAll("a[data-a]").forEach(a => a.onclick = e => { e.preventDefault();
@@ -1066,8 +1588,8 @@ async function hubRows() {
 function hubOpenResult(r) {
   const known = r.game ? `<button id="hubGo" class="on">Show ${esc(r.game)}</button>` : "";
   let extra = "";
-  if (r.coverage) extra = `<div>${(r.coverage.original.count).toLocaleString()} original functions, ${(r.coverage.converted.bodies).toLocaleString()} converted, coverage ${r.coverage.coverage_pct}% <span class="muted">(${esc(r.coverage.warning)})</span></div>`;
-  if (r.original_count != null && !r.coverage) extra += `<div>${r.original_count.toLocaleString()} functions in the original list</div>`;
+  if (r.coverage) extra = `<div>${(r.coverage.original.count).toLocaleString("en-US")} original functions, ${(r.coverage.converted.bodies).toLocaleString("en-US")} converted, coverage ${r.coverage.coverage_pct}% <span class="muted">(${esc(r.coverage.warning)})</span></div>`;
+  if (r.original_count != null && !r.coverage) extra += `<div>${r.original_count.toLocaleString("en-US")} functions in the original list</div>`;
   if (r.converted_bodies != null) extra += `<div>${r.converted_bodies} converted: ${r.red_real} red-real, ${r.red_data} data-only</div>`;
   $("hubOpenOut").innerHTML = `<div><b>${esc(r.kind)}</b> · <span class="mono">${esc(r.dropped_name || r.path)}</span></div><div>${esc(r.summary)}</div>${extra}
     ${r.candidate ? `<button id="hubKeep">Add this folder as a game</button>` : ""} ${known}`;
@@ -1096,7 +1618,7 @@ $("btnHub").onclick = hubOpen;
 $("hubClose").onclick = () => { $("hub").style.display = "none"; };
 $("hubGame").onchange = () => hubCov();
 $("hubShow").onclick = () => hubSelect($("hubGame").value);
-$("hubAdd").onclick = async () => { const p = await hubPick("game"); if (p) hubAddPath(p); };
+$("hubAdd").onclick = async () => { const p = await hubPick("ps3"); if (!p) return; try { const r = await api("/api/hub/add_ps3_game", {path: p}); toast(r.message, false, 9000); hubOpen(); } catch (e) { toast(e.message, true); } };   // [generic] Add PS3 game
 $("hubAC").onclick = async () => { if (!confirm("Open SAUD PS3 AutoConverter? (it opens its own window; nothing is converted until you start it there)")) return;
   try { const r = await api("/api/hub/autoconverter", {game: $("hubGame").value, confirm: true}); $("hubACNote").textContent = "opened. " + (r.tip || ""); } catch (e) { toast(e.message, true); } };
 $("hubOpenF").onclick = async () => { const p = await hubPick("file"); if (p) try { hubOpenResult(await api("/api/hub/open", {path: p})); } catch (e) { toast(e.message, true); } };
@@ -1269,5 +1791,46 @@ function runForce(auto) {
 
 boot();
 </script>
+
+<!-- [live side 2026-12-11] SAUD PS3 Forge live progress panel -->
+<div id="forgeLive" style="position:fixed;left:14px;bottom:14px;z-index:9999;width:470px;max-height:46vh;overflow:auto;background:rgba(10,14,22,.94);border:1px solid #2e7d5b;border-radius:10px;padding:10px 12px;font:12px/1.45 Segoe UI,Arial,sans-serif;color:#dfe7ef;box-shadow:0 4px 18px rgba(0,0,0,.5)">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#5fe0a0">SAUD PS3 Forge - live run</b><span id="flState" class="muted">waiting</span></div>
+  <div id="flBody" style="margin-top:6px">Waiting for the forge driver...</div>
+</div>
+<script>
+(function () {
+  const esc2 = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const n = x => (x == null ? "-" : Number(x).toLocaleString("en-US"));
+  const col = st => st === "done" ? "#5fe0a0" : st === "running" ? "#ffd24a" : st === "failed" ? "#ff6b6b" : "#8a94a3";
+  function detail(st) {
+    const r = st.result || {};
+    if (st.id === "scan" && r.funcmap_rows != null) { const c = r.funcmap_states || {};
+      return `rows ${n(r.funcmap_rows)} (green ${n(c.green)}, yellow ${n(c.yellow)}, not code ${n(c.not_code)}) | TOC 0x${esc2(r.toc_base)} | imports/NIDs ${n(r.imports)} | strings ${n(r.strings)} | 8-byte stubs ${n(r.yellow_8byte_stubs)} | ${esc2(r.elapsed_seconds)} s`; }
+    if (st.id === "verify" && r.accepted != null)
+      return `tables ${n(r.ghidra_tables)}: accepted ${n(r.accepted)}, rejected ${n(r.rejected)} | matches jt2: ${r.match_jt2 ? esc2(r.match_jt2.same_content) : "-"} | ${esc2(r.elapsed_seconds)} s`;
+    if (st.id === "export" && r.rows != null) { const d = r.decompile || {}, e = r.enrich || {}, b = e.before || {}, a = e.after || {};
+      return `sample ${n(r.rows)} | Ghidra C ${n(d.ok)}/${n(d.targets)} ok, 8-byte stubs ${n(d.skipped_8byte)} | _opd_FUN_ ${n(b._opd_FUN_)} -> ${n(a._opd_FUN_)} | DAT_ ${n(b.DAT_)} -> ${n(a.DAT_)} | FUN_ ${n(b.FUN_)} -> ${n(a.FUN_)} | strings linked ${n(e.strings_injected)} | ${esc2(r.elapsed_seconds)} s`; }
+    return "";
+  }
+  async function tick() {
+    let j; try { const r = await fetch("http://127.0.0.1:64770/status", {cache: "no-store"}); j = await r.json(); } catch (e) { return; }
+    if (!j || !j.stages) return;
+    document.getElementById("flState").textContent = (j.state || "") + " | updated " + (j.updated || "");
+    let h = "";
+    for (const st of j.stages) {
+      h += `<div style="margin:4px 0"><span style="color:${col(st.state)}">&#9679;</span> <b>${esc2(st.name)}</b> <span style="color:${col(st.state)}">${esc2(st.state)}</span>${st.seconds != null ? " (" + esc2(st.seconds) + " s)" : ""}${st.end ? " at " + esc2(st.end) : ""}`;
+      const d = detail(st); if (d) h += `<div style="margin-left:16px;color:#b9c4d0">${d}</div>`;
+      h += "</div>";
+    }
+    try { h += `<div style="margin-top:6px">Live funcmap on screen: <b style="color:#5fe0a0">${esc2(document.getElementById("cG").textContent)} green</b> / <b style="color:#ffd24a">${esc2(document.getElementById("cY").textContent)} yellow</b> / ${esc2(document.getElementById("cR").textContent)} red-real / ${esc2(document.getElementById("cD").textContent)} data</div>`; } catch (e) {}   // [live side 2026-12-11] was the frozen driver snapshot counts (18,471)
+    try { h += `<div>Top bar now: <b style="color:#5fe0a0">${esc2(document.getElementById("cG").textContent)} green</b> / <b style="color:#ffd24a">${esc2(document.getElementById("cY").textContent)} yellow</b> / ${esc2(document.getElementById("cR").textContent)} red-real / ${esc2(document.getElementById("cD").textContent)} data</div>`; } catch (e) {}
+    if (j.originals) h += `<div style="margin-top:4px">Originals SHA-256: <b style="color:${j.originals.changed && j.originals.changed.length ? "#ff6b6b" : "#5fe0a0"}">${n(j.originals.unchanged)}/${n(j.originals.checked)} unchanged</b> | ELF ${esc2((j.originals.elf_sha256 || "").slice(0, 16))}...</div>`;
+    h += `<div class="muted" style="margin-top:4px">Forge enriches names/C only; it never turns a function green by itself. Map + SCORE refresh every 2 s from the side funcmap.</div>`;
+    document.getElementById("flBody").innerHTML = h;
+  }
+  setInterval(tick, 1000); tick();
+})();
+</script>
+
 </body>
 </html>

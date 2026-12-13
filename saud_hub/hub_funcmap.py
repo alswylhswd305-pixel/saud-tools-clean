@@ -1,5 +1,5 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
+# Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial
 """hub_funcmap.py -- SAUD Function Identity + Match Map (part of SAUD Hub). Generic for any converted PS3 game.
 
 Like a decompilation project's progress board: every lifted PPU function gets an ID card (address, end, size, name, one-line
@@ -45,11 +45,11 @@ import hub_funcmap_sem as SEM  # noqa: E402
 
 DISPLAY_NAME = "SAUD Function Identity Map"
 VERSION = "2.2"
-SCAN_VER = "funcmap-scan-2"
+SCAN_VER = "funcmap-scan-3-fixall"
 NOT_PLAYABLE = "Green % = lifted functions identified + byte-matched. It is NOT the % of the game that is playable."
 ALL_RULES = ("notcode", "nidx", "exact", "libsem", "leafsem", "xgame", "callgreen", "strings")
-XGAME_REF = "BLUS30471"                                      # Dynasty Warriors: Strikeforce (same publisher, Koei)
-XGAME_PAIRS = {"BLJM60313": "BLUS30471", "BLUS30471": "BLJM60313"}   # reference game per game (reverse direction too)
+XGAME_REF = "BLUS30471"         # fallback only: the reference game now comes from the registry (game "xgame_ref",
+XGAME_PAIRS = {"BLJM60313": "BLUS30471", "BLUS30471": "BLJM60313"}   # set by hub_core.discover from registry "xgame")
 NOT_TRANSFERRED = ("crossgame", "callgreen")                 # names that are themselves derived from context are never re-exported
 XGAME_MIN_WORDS = 3         # v2 rules (v1 rules are always on)
 NOP = 0x60000000
@@ -65,11 +65,12 @@ STEPS = [("v1 baseline (import/entry/simple/accessor/syscall/wrapper/role)", ())
 UI = os.path.join(HERE, "funcmap_ui.html")
 
 RX_FN = re.compile(rb"^void func_([0-9A-Fa-f]{8})\(ppu_context\* ctx\)")
-RX_BL = re.compile(rb"ctx->lr = 0x([0-9A-Fa-f]{8}); func_([0-9A-Fa-f]{8})\(ctx\)")
+RX_BL = re.compile(rb"ctx->lr = 0x([0-9A-Fa-f]{8}); (?:SAUD_GUEST_(?:SETJMP|LONGJMP)\(ctx, )?func_([0-9A-Fa-f]{8})\(ctx\)")  # [FIXALL A]
 RX_LABEL = re.compile(rb"^loc_([0-9A-Fa-f]{8}):")
 RX_ANY = re.compile(rb"\b(?:func|loc)_([0-9A-Fa-f]{8})\b")
 RX_TODO = re.compile(rb"/\* TODO: ([^*]*?)\s*\*/")
 RX_UND = re.compile(rb"/\* branch into undecoded region \*/")
+RX_TRAMP = re.compile(rb"^\{ g_trampoline_fn = \(void\(\*\)\(void\*\)\)func_[0-9A-Fa-f]{8}; return; \}$")
 RX_HLE = re.compile(rb"ps3_hle_call\(0x([0-9A-Fa-f]+)u?,")
 RX_NIDREG = re.compile(r'ps3_hle_register\(0x([0-9A-Fa-f]+)u?,\s*"([^"]+)"')
 RX_EXE_FN = re.compile(rb"func_([0-9A-F]{8})\x00")
@@ -88,15 +89,19 @@ def nid_of(name):
 
 # ------------------------------------------------------------------------------------------------ lifted C scan (cached)
 def scan_cpp(path):
-    """One lifted file -> {addr: [line, n_instr_lines, real, data, undecoded, bl_flat, labels, refs, last_refs, hle_nid]}"""
+    """One lifted file -> {addr: [line, n_instr_lines, real, data, undecoded, bl_flat, labels, refs, last_refs, hle_nid, dead_tramp]}
+    dead_tramp = True when the last-added fall-through trampoline line is unreachable: it directly follows an unconditional
+    `return;` line and carries no label (so no goto can reach it)."""
     out, cur, d = {}, None, None
+    prev_ret = lab = False
     with open(path, "rb") as f:
         for line_no, ln in enumerate(f, 1):
             if ln.startswith(b"void func_"):
                 m = RX_FN.match(ln)
                 if m:
                     cur = int(m.group(1), 16)
-                    d = out[cur] = [line_no, 0, 0, 0, 0, [], [], set(), [], None]
+                    d = out[cur] = [line_no, 0, 0, 0, 0, [], [], set(), [], None, False, [], [], []]  # [FIXALL B] +term/label/bl line idx
+                    prev_ret = lab = False
                     continue
             if cur is None:
                 continue
@@ -108,12 +113,19 @@ def scan_cpp(path):
                 continue
             m = RX_LABEL.match(s)
             if m:
-                d[6].append(int(m.group(1), 16)); s = s[m.end():].strip()
+                d[6].append(int(m.group(1), 16)); s = s[m.end():].strip(); lab = True
+                if len(d[12]) < 4096:
+                    d[12].append([d[1], d[6][-1]])
                 if not s:
                     continue
             if s.startswith(b"uint64_t _cs_") or s.startswith(b"double _cs"):
                 continue
             d[1] += 1
+            if len(d[11]) < 4096 and ((s.endswith(b"return;") and not s.startswith((b"if", b"{"))) or s.startswith(b"goto ")):
+                d[11].append(d[1] - 1)
+            d[10] = bool(RX_TRAMP.match(s) and prev_ret and not lab)
+            prev_ret = s.endswith(b"return;") and not s.startswith((b"if", b"{"))
+            lab = False
             if b"/*" in s:
                 for t in RX_TODO.finditer(s):
                     nd, nr, _ = HC.classify_todos([t.group(1).decode("latin1")])
@@ -127,6 +139,8 @@ def scan_cpp(path):
             if b"ctx->lr = 0x" in s:
                 for m in RX_BL.finditer(s):
                     d[5] += [int(m.group(1), 16), int(m.group(2), 16)]
+                    if len(d[13]) < 4096:
+                        d[13].append(d[1] - 1)
             refs = [int(m.group(1), 16) for m in RX_ANY.finditer(s)] if (b"func_" in s or b"loc_" in s) else []
             d[7].update(refs); d[8] = refs
     for v in out.values():
@@ -178,11 +192,6 @@ class Elf:
         self._imp = None
         self.secs = []
         if len(self.b) >= 0x40 and self.b[:4] == b"\x7fELF":
-            if self.b[4] != 2 or self.b[5] != 2:                        # EI_CLASS 2 = 64-bit, EI_DATA 2 = big-endian (PS3 PPU)
-                raise ValueError("%s: not a 64-bit big-endian ELF (class %d, data %d)" % (path or "ELF", self.b[4], self.b[5]))
-            phoff = struct.unpack(">Q", self.b[0x20:0x28])[0]; phn = struct.unpack(">H", self.b[0x38:0x3A])[0]
-            if phoff + 56 * phn > len(self.b):
-                raise ValueError("%s: program header table runs past the end of the file (truncated ELF)" % (path or "ELF"))
             self.entry = struct.unpack(">Q", self.b[0x18:0x20])[0]
             phoff = struct.unpack(">Q", self.b[0x20:0x28])[0]; phn = struct.unpack(">H", self.b[0x38:0x3A])[0]
             for i in range(phn):
@@ -355,6 +364,17 @@ def stable_bat(g):
     return p if os.path.isfile(p) else ""
 
 
+def auto_bat(g):
+    """[generic] no PLAY_<TITLE_ID>.bat and no funcmap_inputs.json: the newest PLAY_*.bat whose exe exists, found with the
+    same PLAY_*.bat + TITLE_ID matching as Play (hub_unified.play_bats). Read only; '' when none."""
+    try:
+        import hub_unified as HU
+        best = next((r for r in HU.play_bats(g) if r["exe_exists"]), None)
+        return best["bat"] if best else ""
+    except Exception:
+        return ""
+
+
 def exe_names(exe, cache_file):
     if not exe or not os.path.isfile(exe):
         return None, ""
@@ -396,7 +416,7 @@ def nid_extras(c=None, ps3recomp_dir=None, cand_file=None):
     """Extra NID -> name, only names whose NID hash we compute ourselves: identifiers found in the ps3recomp source tree (MIT
     licence checked first) and the SAUD candidate list (nid_candidates.txt, our own list of SDK export names). -> (map, source)"""
     out, src = {}, {}
-    pr = ps3recomp_dir or os.path.join(HC.R, "ps3recomp")
+    pr = ps3recomp_dir or (c or {}).get("ps3recomp_dir") or os.path.join(HC.R, "ps3recomp")   # [sword] side copies set ps3recomp_dir
     lic = os.path.join(pr, "LICENSE")
     try:
         mit = os.path.isfile(lic) and "MIT License" in open(lic, encoding="utf-8", errors="replace").read(400)
@@ -494,6 +514,10 @@ def load_inputs(g, c=None, log=None):
     ov = HC.rj(os.path.join(cdir, "funcmap_inputs.json"), {}) or {}      # optional, for games without a PLAY bat
     if not bat and ov:
         pb = {"bat": "funcmap_inputs.json: " + ov.get("note", ""), "exe": ov.get("exe", ""), "elf": ov.get("runtime_elf", "")}
+    elif not bat:                                                       # [generic] auto-detect (exact bat > inputs file > auto)
+        ab = auto_bat(g)
+        if ab:
+            pb = parse_bat(ab); pb["bat"] = "auto-detected: " + ab
     linked, mapf = exe_names(pb["exe"], os.path.join(cdir, "funcmap_exe_names.json"))
     nids, nidf = nid_table(g["sources"])
     tocs, mtoc = {}, None
@@ -517,8 +541,8 @@ def load_inputs(g, c=None, log=None):
 
 
 def _xref(g, c, log):
-    ref = XGAME_PAIRS.get(g.get("title_id"), XGAME_REF)
-    return xgame_index(ref, c=c, log=log) if ref != g.get("title_id") else None
+    ref = g["xgame_ref"] if "xgame_ref" in g else XGAME_PAIRS.get(g.get("title_id"), XGAME_REF)   # [generic] registry
+    return xgame_index(ref, c=c, log=log) if ref and ref != g.get("title_id") else None
 
 
 # ------------------------------------------------------------------------------------------------ identification rules
@@ -1064,7 +1088,13 @@ def _count_ok(lf, ws, e):
     n = len(ws)
     if lf[2] == n:
         return True
-    return bool(n) and lf[2] == n + 1 and not is_terminator(ws[-1]) and e in (lf[9] or [])
+    if not n or lf[2] != n + 1 or e not in (lf[9] or []):
+        return False
+    if not is_terminator(ws[-1]):
+        return True                                                      # fall-through trampoline into the next body
+    # the lifter also appends that trampoline after a blr/bctr; it sits behind an unconditional `return;` with no label, so it
+    # can never run (scan flag lf[11]); it is not a lost or doubled instruction
+    return ws[-1] in (BLR, BCTR) and len(lf) > 11 and bool(lf[11])
 
 
 def bounds(lifted, orig, elf):
@@ -1075,6 +1105,7 @@ def bounds(lifted, orig, elf):
     for s_ in elf.segs:
         cand.add(s_[1])
     cset = cand
+    LIFTED_STARTS[:] = sorted(lifted)
     cand = sorted(cand)
     out = {}
     for a, lf in lifted.items():
@@ -1090,17 +1121,107 @@ def bounds(lifted, orig, elf):
         k = bisect.bisect_left(cand, lo)
         first = cand[k] if k < len(cand) and cand[k] <= seg[1] else min(lo, seg[1])
         got = None
-        for e in (a + 4 * lf[2], a + 4 * (lf[2] - 1)):                  # only these two ends can fit the line count
+        for e in (a + 4 * (lf[2] - 1), a + 4 * lf[2]):                  # only these two ends can fit the line count; the one
+            # backed by an explicit trampoline to that very end (n words + 1 trampoline line) wins over the bare equal count,
+            # otherwise a one-word function that follows (e.g. `b <start of this body>`) is swallowed into this body
             if e >= lo and e <= seg[1] and e in cset:
                 ws = elf.words(a, (e - a) // 4)
                 if ws is not None and _count_ok(lf, ws, e):
                     got = e; break
+        fb = fixb_end(a, lf, elf, seg) if (got is None or got > a + 4 * 2) else None    # [FIXALL B] real end wins over a far fit
+        if fb and (got is None or got > fb[0]):
+            got = None
+        else:
+            fb = None
         if got is not None:
             out[a] = (got, "first boundary after the body's last internal address" if got == first else
                       "known boundary where the lifted line count fits (the body runs past other known starts)")
         else:
-            out[a] = (first, "no known boundary fits the lifted line count")
+            if fb:
+                FIXB[a] = fb
+                out[a] = (fb[0], f"[FIXALL B] real end = CFG reach end from the entry ({fb[1]} words, ends at a b/blr/bctr); the C body is a "
+                          f"linear sweep (all {fb[3]} label/bl anchors at start+4*line) whose line {fb[1] - 1} is an unconditional exit; "
+                          f"{lf[2] - fb[1]} unreachable C line(s) after it are not counted; lifted starts inside [start, start+4*lines) "
+                          f"are secondary entries ({fb[2]} of them)")
+            else:
+                out[a] = (first, "no known boundary fits the lifted line count")
     return out
+
+
+FIXB = {}   # [FIXALL B] addr -> (end, words, secondary_starts, anchors)
+
+
+def _reach_end(a, elf, nmax):
+    ws = elf.words(a, nmax)
+    while ws is None and nmax > 1:
+        nmax //= 2; ws = elf.words(a, nmax)
+    if not ws:
+        return None
+    seen, todo = set(), [0]
+    while todo:
+        j = todo.pop()
+        while 0 <= j < len(ws) and j not in seen:
+            seen.add(j); w = ws[j]
+            if w in (BLR, BCTR):
+                break
+            t = _bt(w, a + 4 * j)
+            if t and not t[1]:
+                if a <= t[0] < a + 4 * len(ws):
+                    todo.append((t[0] - a) // 4)
+                elif not t[2]:
+                    break
+                if not t[2]:
+                    break
+            j += 1
+        else:
+            if j >= len(ws):
+                return None                                               # runs off the window: no proof
+    return a + 4 * (max(seen) + 1)
+
+
+def fixb_end(a, lf, elf, seg):
+    """[FIXALL B] -> (end, words, secondary, anchors) or None. Accept only when ALL hold: the CFG reach end R from the entry is
+    inside the segment and its last word is b/blr/bctr; the C has more lines than R needs; every label/bl anchor before R sits
+    at start+4*line; C line (R-start)/4-1 is an unconditional exit; no recorded list was truncated before R."""
+    if len(lf) < 15 or not lf[2]:
+        return None
+    R = _reach_end(a, elf, min(lf[2] + 2, (seg[1] - a) // 4))
+    if R is None or R > seg[1]:
+        return None
+    n = (R - a) // 4
+    ws = elf.words(a, n)
+    if not ws or not is_terminator(ws[-1]) or lf[2] <= n:
+        return None
+    # a bctr fed by `add` (mtctr after add/extsw/lwzx = jump table) is NOT an exit: the cases follow in the body
+    for j, w in enumerate(ws):
+        if w == BCTR and j >= 2 and (ws[j - 1] & 0xFC1FFFFF) == 0x7C0903A6 and (ws[j - 2] >> 26) == 31 and ((ws[j - 2] >> 1) & 0x1FF) == 266:
+            return None
+    terms, labs, bls = lf[12], lf[13], lf[14]
+    if (n - 1) not in terms:
+        return None
+    if any(len(L) >= 4096 and (L[-1][0] if L and isinstance(L[-1], list) else (L[-1] if L else 0)) < n for L in (terms, labs, bls)):
+        return None
+    anc = 0
+    for idx, x in labs:
+        if idx < n:
+            if x != a + 4 * idx:
+                return None
+            anc += 1
+    flat = lf[6]
+    for k, idx in enumerate(bls):
+        if idx < n:
+            if 2 * k + 1 >= len(flat) or flat[2 * k] != a + 4 * idx + 4:
+                return None
+            anc += 1
+    # every C exit before line n-1 must be an exit word in the bytes too (C and bytes stop at the same places)
+    for i in terms:
+        if i < n and not is_terminator(ws[i]):
+            return None
+    sec = sum(1 for x in LIFTED_STARTS if a < x < a + 4 * lf[2]) if LIFTED_STARTS else 0
+    return (R, n, sec, anc)
+
+
+LIFTED_STARTS = []
 
 
 def match_one(a, e, lf, inp, ws, how=""):
@@ -1121,6 +1242,10 @@ def match_one(a, e, lf, inp, ws, how=""):
         ok = h1 == h2
         chk.append(("M1 bytes", ok, f"sha1 consumed {h1} {'==' if ok else '!='} runtime {h2} ({4 * n} bytes)")); red |= not ok
     nl = lf[2]
+    fb = FIXB.get(a)
+    if fb and fb[0] == e:                                                 # [FIXALL B]
+        lf = list(lf); dead = nl - fb[1]; lf[2] = nl = fb[1]
+        lf[6] = [x for i in range(0, len(lf[6]), 2) for x in lf[6][i:i + 2] if a < lf[6][i] <= e]
     slot = stub_slot(ws)
     if slot is not None and lf[10] is not None:
         nid = inp["consumed"].imports().get(slot, (None, ""))[0]
@@ -1207,11 +1332,11 @@ def xgame_index(ref_key=XGAME_REF, c=None, log=None):
         cfg = F.load_config(HC.fcg_config(g, c))
         con = sqlite3.connect(cfg["index_db"])
         for a, n in con.execute("select addr, name from fcg_user where name is not null and name != ''"):
-            proven.setdefault(int(a), (n, "name saved by hand in the Strikeforce function map (fcg_user)"))
+            proven.setdefault(int(a), (n, "name saved by hand in the %s function map (fcg_user)" % g.get("title", g["title_id"])))
         for a, t in con.execute("select addr, text from notes where verified=1"):
             m = re.match(r"\s*([A-Za-z_][A-Za-z0-9_:]{2,80})", t or "")
             if m:
-                proven.setdefault(int(a), (m.group(1), "VERIFIED note in the Strikeforce function map: " + (t or "")[:120]))
+                proven.setdefault(int(a), (m.group(1), "VERIFIED note in the %s function map: " % g.get("title", g["title_id"]) + (t or "")[:120]))
     except Exception:
         pass
     fm = HC.rj(paths(g, c)["result"], None) or {}
@@ -1483,10 +1608,72 @@ def next_rules(ylw, lifted, ident, W):
 
 
 # ------------------------------------------------------------------------------------------------ run / cache
-def paths(g, c=None):
+NO_MAP_NOTE = "No funcmap yet \u2014 click Run Function Identification"
+_RES_CACHE = {}                                                      # [unified 2026-12-11] {path: (mtime, green, title_id)}
+
+
+def title_of(g):
+    """[unified 2026-12-11] the PS3 TITLE_ID of a game dict (title_id from PARAM.SFO / registry, else the key prefix)."""
+    t = str(g.get("title_id") or "").strip().upper()
+    if not t:
+        t = re.split(r"[_@]", str(g.get("key") or ""))[0].upper()
+    return t
+
+
+def _map_meta(p):
+    """(green, title_id) from a funcmap_result.json summary; cached by mtime (the files are 20-45 MB)."""
+    mt = os.path.getmtime(p)
+    hit = _RES_CACHE.get(p)
+    if not hit or hit[0] != mt:
+        sm = (HC.rj(p, {}) or {}).get("summary") or {}
+        hit = (mt, int(sm.get("green") or 0), str(sm.get("title_id") or "").upper())
+        _RES_CACHE[p] = hit
+    return hit
+
+
+def resolve_result(g, c=None):
+    """[unified 2026-12-11] which funcmap_result.json belongs to this game:
+    1) hub_cache/<exact key>/funcmap_result.json
+    2) else the verified map with the MOST greens among hub_cache/<TITLE_ID>/ and hub_cache/<TITLE_ID>_*/ (same TITLE_ID
+       inside the summary too), so a new workspace hash (e.g. BCES00301_312a78 vs BCES00301_c7ac8b) never falls back to 0%.
+    Returns {"path", "how": exact|title_id|missing, "key": folder used, "title_id"}."""
+    c = c or HC.cfg_paths()
+    exact = os.path.join(c["cache"], g["key"], "funcmap_result.json")
+    tid = title_of(g)
+    if os.path.isfile(exact):
+        return {"path": exact, "how": "exact", "key": g["key"], "title_id": tid}
+    best = None
+    try:
+        names = sorted(os.listdir(c["cache"]))
+    except OSError:
+        names = []
+    for n in names:
+        u = n.upper()
+        if not tid or not (u == tid or u.startswith(tid + "_")):
+            continue
+        p = os.path.join(c["cache"], n, "funcmap_result.json")
+        if not os.path.isfile(p):
+            continue
+        try:
+            mt, green, stid = _map_meta(p)
+        except (OSError, ValueError):
+            continue
+        if stid and stid != tid:
+            continue                                                 # never borrow another game's map
+        cand = (green, mt, n, p)
+        if best is None or cand > best:
+            best = cand
+    if best:
+        return {"path": best[3], "how": "title_id", "key": best[2], "title_id": tid}
+    return {"path": exact, "how": "missing", "key": g["key"], "title_id": tid}
+
+
+def paths(g, c=None, write=False):
+    """result = the map to READ (exact key, else the best same-TITLE_ID map); write=True -> always the exact key folder."""
     c = c or HC.cfg_paths()
     d = os.path.join(c["cache"], g["key"])
-    return {"result": os.path.join(d, "funcmap_result.json"), "history": os.path.join(d, "funcmap_history.jsonl"),
+    res = os.path.join(d, "funcmap_result.json") if write else resolve_result(g, c)["path"]
+    return {"result": res, "history": os.path.join(d, "funcmap_history.jsonl"),
             "changes": os.path.join(d, "funcmap_changes.jsonl")}
 
 
@@ -1532,12 +1719,12 @@ _OV = {}
 def overlay(g, c=None, since=0.0):
     """compact colours for the hub Map: {available, mtime, ts, summary, addr[], st[], name[], rule[]}; changed=False when
     the result file is not newer than `since`."""
-    p = paths(g, c)["result"]
+    rs = resolve_result(g, c); p = rs["path"]
     if not os.path.isfile(p):
-        return {"available": False, "game": g["key"], "note": "no funcmap result yet: run `saud_hub.py --funcmap run`"}
+        return {"available": False, "game": g["key"], "title_id": rs["title_id"], "note": NO_MAP_NOTE, "can_run": True}
     mt = os.path.getmtime(p)
     if since and mt <= since:
-        return {"available": True, "changed": False, "mtime": mt}
+        return {"available": True, "changed": False, "mtime": mt, "resolved": rs["how"], "map_key": rs["key"]}
     hit = _OV.get(p)
     if not hit or hit["mtime"] != mt:
         r = HC.rj(p, {}) or {}
@@ -1548,7 +1735,7 @@ def overlay(g, c=None, since=0.0):
                "addr": [int(x["addr"], 16) for x in rows], "st": [ST_CODE.get(x["state"], 1) for x in rows],
                "name": [x.get("name", "") for x in rows], "rule": [x.get("rule", "") for x in rows]}
         _OV.clear(); _OV[p] = hit
-    return hit
+    return dict(hit, game=g["key"], title_id=rs["title_id"], resolved=rs["how"], map_key=rs["key"], map_path=p)
 
 
 def func_row(g, a, c=None):
@@ -1584,8 +1771,8 @@ def _hist(p, summ, step=""):
 def run(g, c=None, log=None):
     inp = load_inputs(g, c, log)
     summ, rows = build_map(g, inp, log)
-    p = paths(g, c)
-    old = (HC.rj(p["result"], {}) or {}).get("rows")
+    p = paths(g, c, write=True)                                     # [unified] a run always writes its own key folder
+    old = (HC.rj(paths(g, c)["result"], {}) or {}).get("rows")
     HC.wj(p["result"], {"summary": summ, "rows": rows})
     log_change(p, "run", old, rows, summ)
     _hist(p, summ)
@@ -1595,7 +1782,7 @@ def run(g, c=None, log=None):
 def steps(g, c=None, log=None):
     """Re-run the map once per rule step (cumulative) and log each green % in funcmap_history.jsonl. Keeps the last result."""
     inp = load_inputs(g, c, log)
-    p = paths(g, c)
+    p = paths(g, c, write=True)                                     # [unified] writes only its own key folder
     table, prev, prev_g = [], None, None
     for label, rs in STEPS:
         i2 = dict(inp); i2["rules"] = tuple(rs)
@@ -1820,7 +2007,7 @@ def serve(gkey="", port=0, window=True):
     gm = {}
 
     def game(k):
-        k = k or gkey or "BLJM60313"
+        k = k or gkey or HC.default_game_key(c)          # [generic] was "BLJM60313"
         if k not in gm:
             gm[k] = resolve_game(k, c)
         return gm[k]
@@ -1913,7 +2100,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", nargs="?", default="run", choices=["run", "steps", "summary", "func", "negatives", "ui"])
     ap.add_argument("arg", nargs="?")
-    ap.add_argument("--game", default="BLJM60313")
+    ap.add_argument("--game", default="", help="game key or title id (default: last used, else the first found)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--no-window", action="store_true")
     a = ap.parse_args(argv)
@@ -1921,7 +2108,7 @@ def main(argv=None):
     try:
         if a.cmd == "ui":
             return serve(a.game, window=not a.no_window)
-        c = HC.cfg_paths(); g = resolve_game(a.game, c)
+        c = HC.cfg_paths(); g = resolve_game(a.game or HC.default_game_key(c), c)
         if a.cmd == "run":
             s, _, _ = run(g, c, log); s["steps"] = steps10(s["green_pct"]); _print(s, a.json); return 0
         if a.cmd == "steps":

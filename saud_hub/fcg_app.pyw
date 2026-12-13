@@ -1,5 +1,5 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
+# Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)
+# SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial
 """fcg_app.pyw (SAUD Hub copy) -- SAUD Hub: one window for every game: function map (First Connection Game),
 original vs converted coverage, file open / drag-and-drop, Part Switch, AutoConverter launch, history.
 Start: START_HUB.bat (or: pythonw fcg_app.pyw [--game KEY]). Command line for AI agents: saud_hub.py.
@@ -28,6 +28,8 @@ import fcg_engine as F  # noqa: E402
 import fcg_partswitch as PS  # noqa: E402  [partswitch] switch off one part at a time
 import hub_core as HC  # noqa: E402  [hub] games, coverage, detection, history, tools index
 import game_scanner as GS  # noqa: E402  [picker] finds every PS3 game on this PC (PARAM.SFO), names them
+import hub_unified as HU  # noqa: E402  [sword] Run All, Live panel, Play, سند/Hermes status, Live Game
+import hub_zword as HZ  # noqa: E402  [zword] run Zword on the game's ELF copy, import results, per-function info
 
 UI = os.path.join(HERE, "fcg_ui.html")
 LOG = os.path.join(HERE, "hub_app.log")
@@ -50,13 +52,69 @@ def log(*a):
         pass
 
 
+class FuncmapRunner:
+    """[unified 2026-12-11] runs `hub_funcmap.py run --game KEY` as a separate background process (never blocks the UI).
+    Writes only hub_cache/<key>/funcmap_result.json (+ funcmap_run.log). One run per game at a time."""
+    def __init__(self):
+        self.jobs = {}; self.lock = threading.Lock()
+
+    def _py(self):
+        exe = sys.executable or "python"
+        d, b = os.path.split(exe)
+        if b.lower() == "pythonw.exe" and os.path.isfile(os.path.join(d, "python.exe")):
+            exe = os.path.join(d, "python.exe")
+        return exe
+
+    def start(self, g, hc, force=False):
+        import hub_funcmap as FM
+        with self.lock:
+            j = self.jobs.get(g["key"])
+            if j and j["proc"].poll() is None:
+                return dict(self.status(g["key"]), note="already running")
+            rs = FM.resolve_result(g, hc)
+            if rs["how"] != "missing" and not force:
+                return {"ok": False, "state": "has_map", "resolved": rs["how"], "map_key": rs["key"],
+                        "note": "this game already has a verified funcmap (%s); send force=true to rebuild it" % rs["key"]}
+            d = os.path.join(hc["cache"], g["key"]); os.makedirs(d, exist_ok=True)
+            lp = os.path.join(d, "funcmap_run.log")
+            lf = open(lp, "a", encoding="utf-8")
+            lf.write("\n=== %s run --game %s ===\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), g["key"])); lf.flush()
+            flags = 0x08000000 if os.name == "nt" else 0                 # CREATE_NO_WINDOW
+            env = dict(os.environ, PYTHONIOENCODING="utf-8")
+            pr = subprocess.Popen([self._py(), os.path.join(HERE, "hub_funcmap.py"), "run", "--game", g["key"], "--json"],
+                                  cwd=HERE, stdout=lf, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=flags, env=env)
+            self.jobs[g["key"]] = {"proc": pr, "start": time.time(), "log": lp, "file": lf}
+            log("[funcmap run] started pid", pr.pid, "for", g["key"])
+            return dict(self.status(g["key"]), ok=True)
+
+    def status(self, key):
+        j = self.jobs.get(key)
+        if not j:
+            return {"state": "idle", "game": key}
+        rc = j["proc"].poll()
+        if rc is not None and not j["file"].closed:
+            j["file"].close()
+        tail = ""
+        try:
+            with open(j["log"], encoding="utf-8", errors="replace") as f:
+                tail = f.read()[-600:]
+        except OSError:
+            pass
+        return {"state": "running" if rc is None else ("done" if rc == 0 else "failed"), "game": key, "pid": j["proc"].pid,
+                "rc": rc, "seconds": round(time.time() - j["start"], 1), "log": j["log"], "tail": tail}
+
+
+FMRUN = FuncmapRunner()
+
+
 class App:
     def __init__(self, config=None, game=None):
         self.hc = HC.cfg_paths()
         self.games = HC.discover(self.hc)
+        HU.set_extra_exe_names(self.games)               # [lock] per-game exe_names from the registry
         self.game = None
-        if not config:                                   # [hub] pick the game: --game, last used, Strikeforce, first found
-            key = game or (HC.rj(os.path.join(self.hc["cache"], "hub_state.json"), {}) or {}).get("game") or "BLUS30471"
+        if not config:                                   # [hub] pick the game: --game, last used, first found [generic]
+            key = game or HC.default_game_key(self.hc, self.games)
             try:
                 self.game = HC.get_game(key, self.games)
             except KeyError:
@@ -68,7 +126,7 @@ class App:
         self.live = {"file": "", "since": 0}
         self._cov = {}
         self._pick_lock = threading.Lock()
-        self.token = secrets.token_urlsafe(18)
+        self.token = os.environ.get("SAUD_HUB_FIXED_TOKEN") or secrets.token_urlsafe(18)  # [live side 2026-12-11] keep open side windows valid across a server restart
         self.error = ""
         self.building = False
         self.last_ping = time.time()
@@ -86,8 +144,14 @@ class App:
 
     def _ps(self):
         if self.ps is None:
-            raise RuntimeError("No Part Switch profile for this game yet. Part Switch only lists kill switches that really "
-                               "exist in the code; add partswitch_profiles/<TITLE_ID>.json (copy BCES00301.json) to enable it.")
+            st = {}
+            try:
+                st = HC.profile_status(self.game, self.hc).get("partswitch", {}) if self.game else {}
+            except Exception:
+                pass
+            raise RuntimeError("Part Switch: not configured for this game. It only lists kill switches that really exist in the code; "
+                               + ("a template is ready at %s - " % st["template"] if st.get("template") else "")
+                               + "fill it in and save it as partswitch_profiles/<TITLE_ID>.json to enable it.")
         return self.ps
 
     def switch(self, key):
@@ -95,6 +159,7 @@ class App:
             raise RuntimeError("the map is still building; try again in a moment")
         g = HC.get_game(key, HC.discover(self.hc))
         self.games = HC.discover(self.hc)
+        HU.set_extra_exe_names(self.games)
         self.game = g
         self.cfg_path = HC.fcg_config(g, self.hc)
         self.fm = F.FunctionMap(F.load_config(self.cfg_path), log=log)
@@ -105,10 +170,55 @@ class App:
         self.build_async()
         return {"ok": True, "game": g}
 
+    # ---- [zword] ----------------------------------------------------------------------------------------------------
+    def zw_db(self):
+        """The Hub's OWN index.db copy (hub_cache\\<game>\\index.db). Zword tables are never written to any file outside this folder."""
+        db = self.fm.cfg["index_db"]
+        if not HZ._inside(db, self.hc["cache"]):
+            raise RuntimeError("refused: this index.db is outside the Hub's cache folder (%s); Zword tables are only written to the Hub's own copy" % os.path.basename(db))
+        return db
+
+    def zw_need_game(self):
+        if not self.game:
+            raise RuntimeError("no game selected")
+        return self.game
+
+    def zw_info(self):
+        g = self.zw_need_game()
+        return HZ.info(g, self.hc, self.zw_db(), self.hc["cache"])
+
+    def zw_run(self, body):
+        g = self.zw_need_game()
+        if self.building:
+            raise RuntimeError("the map is still building; try again in a moment")
+        return HZ.start(g, self.hc, self.zw_db(), self.hc["cache"], budget=body.get("budget"))
+
+    # ---- [sword] ---------------------------------------------------------------------------------------------------
+    def recount(self, key=None):
+        """Recompute the colour counts without a page reload: funcmap summary + coverage (fresh) + map counts."""
+        import hub_funcmap as FM
+        g = HC.get_game(key or (self.game or {}).get("key"), self.games)
+        self._cov.pop(g["key"], None)
+        cov = self.coverage(g["key"], refresh=True)
+        fo = FM.overlay(g, self.hc, 0) if self.game and g["key"] == self.game["key"] else {"available": False}
+        counts = None
+        if fo.get("available"):
+            sm = fo.get("summary") or {}
+            counts = {"green": sm.get("green"), "yellow": sm.get("yellow"), "red": sm.get("red"), "data": fo.get("not_code"), "total": sm.get("total"),
+                      "source": "funcmap " + str(sm.get("version") or "") + " " + str(fo.get("ts") or "")}
+        elif self.fm.built:
+            counts = dict(self.fm.counts()); counts["source"] = "map engine"
+        return {"ok": True, "game": g["key"], "counts": counts, "ts": HU.now(),
+                "coverage": {k: v for k, v in cov.items() if k not in ("rows", "extra")}}
+
     def game_info(self):
         g = self.game
+        try:
+            prof = HC.profile_status(g, self.hc) if g else {}  # [generic] configured / not configured (+ template in hub_cache)
+        except Exception as e:
+            prof = {"error": str(e)}
         return {"game": g, "games": [{"key": x["key"], "label": x["label"], "title_id": x["title_id"], "kind": x["kind"]} for x in self.games],
-                "partswitch": bool(self.ps), "autoconverter": HC.autoconverter_entry(self.hc)}
+                "partswitch": bool(self.ps), "autoconverter": HC.autoconverter_entry(self.hc), "profiles": prof}
 
     def coverage(self, key, refresh=False):
         g = HC.get_game(key or (self.game or {}).get("key"), self.games)
@@ -151,6 +261,11 @@ class App:
                     p = filedialog.askopenfilename(parent=root, title="Open an original or converted game file (EBOOT.BIN, EBOOT.elf, PARAM.SFO, functions.json, ppu_recomp_*.cpp)")
                 elif kind == "image":
                     p = filedialog.askopenfilename(parent=root, title="Bug screenshot", filetypes=[("Pictures", "*.png;*.jpg;*.jpeg;*.bmp"), ("All", "*.*")])
+                elif kind == "ps3":                      # [generic] Add PS3 game: a folder first; cancel it to pick an ISO/PKG/PARAM.SFO
+                    p = filedialog.askdirectory(parent=root, mustexist=True, title="Add PS3 game: choose a PS3 game folder or a converter output folder (Cancel = pick an ISO / PKG / PARAM.SFO file)")
+                    if not p:
+                        p = filedialog.askopenfilename(parent=root, title="Add PS3 game: choose an .iso, .pkg or PARAM.SFO",
+                                                       filetypes=[("PS3 game", "*.iso;*.pkg;PARAM.SFO"), ("All", "*.*")])
                 elif kind == "hits":
                     p = filedialog.askopenfilename(parent=root, title="Per-function hits file (saud_func_hits.txt)")
                 else:
@@ -165,6 +280,16 @@ class App:
         """Every PS3 game found on this PC (name + TITLE_ID from PARAM.SFO), merged with the games that have converter data."""
         roots = [tuple(x) for x in self.hc["scan_roots"]] if self.hc.get("scan_roots") is not None else None
         r = GS.list_games(HC.discover(self.hc), self.hc["cache"], roots=roots, refresh=refresh)
+        try:                                             # [generic] originals added with "Add PS3 game" are listed too
+            have = {x["title_id"] for x in r["games"]}
+            for o in HC.load_registry(self.hc)["originals"]:
+                if o.get("title_id") and o["title_id"] not in have:
+                    have.add(o["title_id"])
+                    r["games"].append({"title_id": o["title_id"], "title": o.get("title") or o["title_id"], "has_map": False, "key": "",
+                                       "category": o.get("category", ""), "where": [o.get("source_path", "")], "files": True,
+                                       "registered": True, "label": "%s (%s)" % (o.get("title") or o["title_id"], o["title_id"])})
+        except Exception:
+            pass
         r["current"] = (self.game or {}).get("title_id", "")
         return r
 
@@ -380,7 +505,7 @@ def make_handler(app):
                 if u.path == "/api/search":
                     return self._send(200, app.search(q.get("q", [""])[0]))
                 # [funcmap] live colours from hub_funcmap's result + "what changed" timeline ---------------------
-                if u.path in ("/api/funcmap/overlay", "/api/funcmap/changes", "/api/funcmap/func"):
+                if u.path in ("/api/funcmap/overlay", "/api/funcmap/changes", "/api/funcmap/func", "/api/funcmap/run_status", "/api/funcmap/resolve"):
                     import hub_funcmap as FM
                     if not app.game:
                         return self._send(200, {"available": False, "note": "no game selected"})
@@ -388,7 +513,42 @@ def make_handler(app):
                         return self._send(200, FM.overlay(app.game, app.hc, float(q.get("since", ["0"])[0] or 0)))
                     if u.path == "/api/funcmap/changes":
                         return self._send(200, FM.changes(app.game, app.hc))
+                    if u.path == "/api/funcmap/run_status":                 # [unified 2026-12-11]
+                        return self._send(200, FMRUN.status(app.game["key"]))
+                    if u.path == "/api/funcmap/resolve":                    # [unified 2026-12-11] which map every game uses
+                        return self._send(200, {"current": app.game["key"], "games": [dict(FM.resolve_result(x, app.hc), game=x["key"]) for x in app.games]})
                     return self._send(200, {"row": FM.func_row(app.game, int(q["a"][0], 0), app.hc)})
+                # [zword] ---------------------------------------------------------------------------------------
+                # [sword] ---------------------------------------------------------------------------------------
+                if u.path == "/api/live/procs":
+                    return self._send(200, HU.procs())
+                if u.path == "/api/hermes/status":
+                    return self._send(200, HU.hermes_status(app.hc))
+                if u.path == "/api/runall/status":
+                    return self._send(200, HU.RUNALL.status())
+                if u.path == "/api/play/check":
+                    g = HC.get_game(q["game"][0], app.games) if q.get("game") else app.game
+                    zl = None
+                    try:
+                        zl = HZ.last_run(app.zw_db()) if g and app.game and g["key"] == app.game["key"] else None
+                    except Exception:
+                        zl = None
+                    return self._send(200, HU.prelaunch(g, app.hc, zl))
+                if u.path == "/api/livegame/status":
+                    return self._send(200, HU.LIVEGAME.status())
+                if u.path == "/api/hub/acreport":
+                    g = HC.get_game(q["game"][0], app.games) if q.get("game") else app.game
+                    return self._send(200, HU.ac_report(g))
+                if u.path == "/api/zword/info":
+                    return self._send(200, app.zw_info())
+                if u.path == "/api/zword/status":
+                    return self._send(200, HZ.job_for(app.zw_need_game()["key"]).status())
+                if u.path == "/api/zword/overlay":
+                    app.zw_need_game()
+                    return self._send(200, HZ.overlay(app.zw_db(), float(q.get("since", ["0"])[0] or 0)))
+                if u.path == "/api/zword/func":
+                    app.zw_need_game()
+                    return self._send(200, HZ.func_info(app.zw_db(), int(q["a"][0], 0)))
                 # [hub] ----------------------------------------------------------------------------------------
                 if u.path == "/api/hub/info":
                     return self._send(200, app.game_info())
@@ -442,6 +602,10 @@ def make_handler(app):
                     r = HC.open_path(p, app.hc); r["dropped_name"] = name
                     return self._send(200, r)
                 body = json.loads(self.rfile.read(n) or b"{}") if n else {}
+                if u.path == "/api/funcmap/run":                 # [unified 2026-12-11] Run Function Identification (background)
+                    if not app.game:
+                        return self._send(400, {"error": "no game selected"})
+                    return self._send(200, FMRUN.start(app.game, app.hc, force=bool(body.get("force"))))
                 if u.path == "/api/func":
                     return self._send(200, app.save(body))
                 if u.path == "/api/layout":
@@ -456,6 +620,44 @@ def make_handler(app):
                 if u.path == "/api/ai":
                     return self._send(200, app.ask_ai(body.get("a")))
                 # [hub] ------------------------------------------------------------------------------------------
+                # [sword] ---------------------------------------------------------------------------------------
+                if u.path == "/api/recount":
+                    return self._send(200, app.recount(body.get("game")))
+                if u.path == "/api/runall/start":
+                    if not body.get("confirm"):
+                        return self._send(400, {"error": "needs confirm=true"})
+                    return self._send(200, HU.RUNALL.start(app, body.get("steps") or {}))
+                if u.path == "/api/runall/stop":
+                    HU.RUNALL.stop.set()
+                    return self._send(200, HU.RUNALL.status())
+                if u.path == "/api/hermes/ask":
+                    ctx = body.get("context") or ""
+                    if body.get("with_runall"):
+                        ctx = (ctx + "\n" + json.dumps(HU.RUNALL.status().get("summary") or {}, ensure_ascii=False)).strip()
+                    return self._send(200, HU.HERMES.ask(app.hc, body.get("question", "")[:4000], ctx))
+                if u.path == "/api/play/launch":
+                    if not body.get("confirm"):
+                        return self._send(400, {"error": "needs confirm=true"})
+                    g = HC.get_game(body["game"], app.games) if body.get("game") else app.game
+                    return self._send(200, HU.play(g, app.hc))
+                if u.path == "/api/play/release_lock":
+                    return self._send(200, HU.release_lock(app.hc, HC.get_game(body["game"], app.games) if body.get("game") else app.game))
+                if u.path == "/api/livegame/start":
+                    if not body.get("confirm"):
+                        return self._send(400, {"error": "needs confirm=true"})
+                    g = HC.get_game(body["game"], app.games) if body.get("game") else app.game
+                    lp = body.get("log_path") or None
+                    if lp and not (os.path.isfile(lp) and lp.lower().endswith(".log")):
+                        return self._send(400, {"error": "log_path must be an existing .log file"})
+                    return self._send(200, HU.LIVEGAME.run(app, g, launch=bool(body.get("launch", True)), log_path=lp))
+                if u.path == "/api/livegame/stop":
+                    return self._send(200, HU.LIVEGAME.stop_tail())
+                if u.path == "/api/zword/run":                  # [zword] runs the Zword CLI on a COPY of the ELF; never writes the game folder
+                    if not body.get("confirm"):
+                        return self._send(400, {"error": "needs confirm=true"})
+                    return self._send(200, app.zw_run(body))
+                if u.path == "/api/zword/stop":
+                    return self._send(200, HZ.stop(app.zw_need_game()))
                 if u.path == "/api/hub/select":
                     return self._send(200, app.switch(body.get("game", "")))
                 if u.path == "/api/hub/select_title":           # [picker] by TITLE_ID; no converter data -> 400 with a clear message
@@ -469,12 +671,22 @@ def make_handler(app):
                 if u.path == "/api/hub/drop_folder":
                     return self._send(200, HC.open_dropped_folder(body.get("name", ""), body.get("files", []), body.get("sfo", ""), app.hc))
                 if u.path == "/api/hub/add_game":
-                    g = HC.add_game(body["path"], app.hc); app.games = HC.discover(app.hc)
+                    g = HC.add_game(body["path"], app.hc); app.games = HC.discover(app.hc); HU.set_extra_exe_names(app.games)
                     return self._send(200, {"ok": True, "game": g})
+                if u.path == "/api/hub/add_ps3_game":        # [generic] folder / PARAM.SFO / ISO / PKG / converter output; no decrypt or convert
+                    try:
+                        r = HC.add_ps3_game(body["path"], app.hc)
+                    except ValueError as e:
+                        return self._send(400, {"error": str(e)})
+                    app.games = HC.discover(app.hc); HU.set_extra_exe_names(app.games)
+                    return self._send(200, r)
                 if u.path == "/api/hub/autoconverter":
                     if not body.get("confirm"):
                         return self._send(400, {"error": "needs confirm=true"})
                     g = HC.get_game(body["game"], app.games) if body.get("game") else app.game
+                    if body.get("title_id") and not body.get("game"):   # [generic] an original added with "Add PS3 game"
+                        t = str(body["title_id"]).upper()
+                        g = next((x for x in app.games if x["title_id"].upper() == t), None) or {"key": t, "title_id": t, "source_path": ""}
                     return self._send(200, HC.launch_autoconverter(g, app.hc))
                 if u.path == "/api/hub/activity":
                     return self._send(200, HC.activity_for_shot(body["run_dir"], body.get("shot") or None, float(body.get("window", 30))))
@@ -542,7 +754,7 @@ def work_area_dips():
         return None
 
 
-def maximize_hub_window(title="SAUD Hub", wait=20.0):
+def maximize_hub_window(title="SAUD Sword", wait=20.0):
     """Maximize the Edge app window of this hub once it exists (found by its exact title)."""
     try:
         import ctypes
@@ -577,13 +789,13 @@ def maximize_hub_window(title="SAUD Hub", wait=20.0):
 def open_window(url):
     exe = find_browser()
     if exe:
-        prof = os.path.join(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir(), "SAUD", "SaudHub", "window-profile")
+        prof = os.path.join(os.environ.get("LOCALAPPDATA") or tempfile.gettempdir(), "SAUD", "SaudHubUnified", "window-profile")
         os.makedirs(prof, exist_ok=True)
         log("window:", exe)
         w, h = work_area_dips() or (1680, 1000)
         w, h = min(w, 1920), min(h, 1200)                                  # never wider than the screen
         proc = subprocess.Popen([exe, f"--app={url}", f"--user-data-dir={prof}", f"--window-size={w},{h}", "--window-position=0,0",
-                                 "--start-maximized", "--no-first-run", "--no-default-browser-check", "--disable-features=Translate"])
+                                 "--start-maximized", "--no-first-run", "--disable-sync", "--no-default-browser-check", "--disable-features=Translate", "--mute-audio"])
         if os.name == "nt":
             threading.Thread(target=maximize_hub_window, daemon=True).start()
         return proc
@@ -629,7 +841,7 @@ def main(argv=None):
     srv.daemon_threads = True
     url = f"http://127.0.0.1:{srv.server_address[1]}/?t={app.token}"
     app.build_async()
-    log("SAUD Hub on", url.split("?")[0], "(config:", app.fm.cfg.get("_config_path") or "defaults", ")")
+    log("SAUD Sword on", url.split("?")[0], "(config:", app.fm.cfg.get("_config_path") or "defaults", ")")
     if a.no_window:
         print(url, flush=True)
         proc = None

@@ -1,0 +1,30 @@
+# SAUD PS3 Forge example configuration. Paths only. No keys, no private data.
+# Copy to config.toml and edit, or set the environment variables below.
+# ${NAME} entries are expanded from the environment: SAUD_FORGE_DATA, CELLSCOPE_SRC, GHIDRA_HOME, JAVA_HOME.
+# forge_root defaults to this folder (override with SAUD_FORGE_ROOT).
+[paths]
+elf = '${SAUD_FORGE_DATA}/EBOOT_copy.elf'
+funcmap = '${SAUD_FORGE_DATA}/funcmap_result_JT.json'
+labels_scan = '${SAUD_FORGE_DATA}/funcmap_scan.json'
+ghidra_tables = '${SAUD_FORGE_DATA}/ghidra_tables.jsonl'
+jt_targets = '${SAUD_FORGE_DATA}/targets.txt'
+jt_verified_v1 = '${SAUD_FORGE_DATA}/verified_tables.json'
+jt_verified_v2 = '${SAUD_FORGE_DATA}/verified_tables_v2.json'
+cellscope_src = '${CELLSCOPE_SRC}'
+ghidra_home = '${GHIDRA_HOME}'
+java_home = '${JAVA_HOME}'
+ghidra_project_src = '${SAUD_FORGE_DATA}/ghidra_proj_copy'
+ghidra_project_dir = 'runs/ghidra_proj'
+ghidra_project_name = 'ratchet_jt'
+ghidra_program      = 'EBOOT_copy.elf'
+
+[game]
+title_id = 'BCES00301'
+
+[ghidra]
+decompile_timeout_s = 60
+batch_size = 2000
+
+[mcp]
+ghidra_proxy_enabled = false
+ghidra_proxy_url = 'http://127.0.0.1:8089'

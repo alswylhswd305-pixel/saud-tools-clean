@@ -32,7 +32,9 @@ from ctypes import wintypes
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 VER = "aiplayer/1"
-CODEX = os.path.abspath(os.path.join(HERE, "..", "..", ".."))            # ...\ps3recomp-v020-test
+sys.path.insert(0, HERE)
+from hub_core import _saud_workspace  # noqa: E402
+CODEX = _saud_workspace(os.path.dirname(HERE))                           # ...\ps3recomp-v020-test, $SAUD_WORKSPACE or repo root
 UNI = os.path.join(CODEX, "SAUD_Universal_Recomp")
 LOCK = os.path.join(UNI, "GAME_LOCK.txt")
 SESS_DIR = os.path.join(HERE, "aiplayer_sessions")

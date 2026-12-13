@@ -10,7 +10,21 @@ import base64, collections, glob, hashlib, json, os, re, struct, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)                                   # sfauto\tools
-R = os.path.dirname(os.path.dirname(TOOLS))                     # ps3recomp-v020-test
+
+
+def _saud_workspace(tools):
+    """Workspace root: $SAUD_WORKSPACE if set; else the original PC layout (<ws>/sfauto/tools/saud_hub) when present;
+    else the repository root (the folder that holds saud_hub), so a clean clone never reaches outside itself."""
+    env = os.environ.get("SAUD_WORKSPACE")
+    if env:
+        return os.path.abspath(os.path.expanduser(os.path.expandvars(env)))
+    tools = os.path.abspath(tools)
+    if os.path.basename(tools).lower() == "tools" and os.path.basename(os.path.dirname(tools)).lower() == "sfauto":
+        return os.path.dirname(os.path.dirname(tools))
+    return tools
+
+
+R = _saud_workspace(TOOLS)                                      # ps3recomp-v020-test (or $SAUD_WORKSPACE / repo root)
 CODEX = os.path.dirname(R)                                      # Documents\Codex
 UR = os.path.join(R, "SAUD_Universal_Recomp")
 NOT_PLAYABLE = "Function coverage % is NOT the % of the game that is playable."
@@ -122,13 +136,18 @@ def _first(paths):
 
 
 def parse_sfo(b):
-    if b[:4] != b"\x00PSF":
+    if len(b) < 20 or b[:4] != b"\x00PSF":
         raise ValueError("not a PARAM.SFO")
     kt, dt, n = struct.unpack_from("<III", b, 8)
+    if kt > len(b) or dt > len(b) or 20 + 16 * n > len(b):
+        raise ValueError("PARAM.SFO is truncated or corrupt (table offsets past the end of the file)")
     out = {}
     for i in range(n):
         ko, fmt, ln, mx, do = struct.unpack_from("<HHIII", b, 20 + 16 * i)
-        k = b[kt + ko:b.index(b"\0", kt + ko)].decode("utf-8", "replace")
+        end = b.find(b"\0", kt + ko)
+        if kt + ko >= len(b) or end < 0 or dt + do + ln > len(b) or (fmt == 0x0404 and ln < 4):
+            raise ValueError("PARAM.SFO entry %d is out of bounds" % i)
+        k = b[kt + ko:end].decode("utf-8", "replace")
         v = b[dt + do:dt + do + ln]
         out[k] = struct.unpack("<I", v[:4])[0] if fmt == 0x0404 else v.rstrip(b"\0").decode("utf-8", "replace")
     return out

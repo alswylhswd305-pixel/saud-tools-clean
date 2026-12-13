@@ -374,7 +374,11 @@ class FunctionMap:
 
     # ---- database -------------------------------------------------------------------------------------------------
     def db(self):
-        os.makedirs(os.path.dirname(self.cfg["index_db"]) or ".", exist_ok=True)
+        try:
+            os.makedirs(os.path.dirname(self.cfg["index_db"]) or ".", exist_ok=True)
+        except OSError as e:
+            raise SystemExit("fcg_engine: cannot create the index folder for %s (%s). Set SAUD_WORKSPACE or index_db in "
+                             "fcg_config.json to a writable folder." % (self.cfg["index_db"], e.strerror or e))
         c = sqlite3.connect(self.cfg["index_db"], check_same_thread=False, timeout=30)
         # sf_explorer's own schema (unchanged) + the fcg_* tables of this app
         c.executescript("""create table if not exists funcs(addr int primary key, file text, line int, nlines int);

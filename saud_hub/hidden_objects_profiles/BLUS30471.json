@@ -1,0 +1,9 @@
+{
+ "_copyright": "Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)",
+ "title": "BLUS30471",
+ "game": "Dynasty Warriors: Strikeforce",
+ "engine": "Koei Tecmo in-house (Omega Force)",
+ "status": "profile stub: the stage cull job (binary EA, entry layout) is not identified yet; fill cull_job to enable",
+ "cull_job": null,
+ "how_to_add": "find the cull job descriptors with a guest dump (cull_locator_sampler.py --selftest-dump style), then fill bin_ea, size_bin, crt_mem, entry_size, fields like BLJM60313.json"
+}

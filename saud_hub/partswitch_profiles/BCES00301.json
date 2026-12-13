@@ -1,0 +1,154 @@
+{
+ "title_id": "BCES00301",
+ "game": "Ratchet & Clank: Quest for Booty (EU)",
+ "note": "Switches below were found in the sources on 2026-12-07 (file:line). Only env vars read by the code are listed. Side exe cl1j = freeze fix + module 19 + PhysColl pieces (Claude/Fable).",
+ "harness": {
+  "script": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\cl1\\run_cl.py",
+  "python": "python",
+  "secs": 105,
+  "exe": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\BCES00301\\build\\SAUD_PS3_BCES00301_cl1j.exe",
+  "env": {
+   "EXE_TAG": "cl1j",
+   "CL_MAP": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\cl1\\bld_cl1j\\SAUD_PS3_BCES00301_cl1j.map"
+  },
+  "result_pattern": "result_{tag}.json",
+  "shots_pattern": "{tag}_shots"
+ },
+ "results_root": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\ab_E_inf3",
+ "results_dir": "",
+ "lock_file": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\GAME_LOCK.txt",
+ "chat_file": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md",
+ "process_prefix": "SAUD_PS3_",
+ "shot_at_s": 104,
+ "masks": [
+  [
+   0.0,
+   0.0,
+   0.14,
+   0.07
+  ],
+  [
+   0.8,
+   0.93,
+   1.0,
+   1.0
+  ]
+ ],
+ "bad_area": null,
+ "reference_image": "",
+ "reference_dir": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\rpcs3_ref\\ratchet_rpcs3_20261207\\frames",
+ "parts": [
+  {
+   "id": "SPU_RECOMP",
+   "name": "All lifted WWS SPU job modules (streamed code) -> interpreter",
+   "name_ar": "كل مهام SPU المترجمة",
+   "env": {
+    "SAUD_SPU_RECOMP_OFF": "1"
+   },
+   "default": true,
+   "source": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\cl1\\src\\saud_spu_channels_bces00301.c:2568 (spu_overlay_register_verified_region)",
+   "risk": "much slower (all job code interpreted); same exe"
+  },
+  {
+   "id": "PIECES",
+   "name": "20 PhysColl relocatable code pieces (images 221..240) -> interpreter",
+   "name_ar": "قطع الفيزياء العشرين",
+   "env": {
+    "SAUD_PIECES_OFF": "1"
+   },
+   "default": true,
+   "source": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\cl1\\physcoll_pieces\\physpc_register.c:3683",
+   "risk": "none known; same exe"
+  },
+  {
+   "id": "JOBMOD19",
+   "name": "Extra job module 0x990A00 (image 220, module idx 19) -> interpreter",
+   "name_ar": "الوحدة 19",
+   "env": {
+    "SAUD_JOBMOD_EXTRA_OFF": "1"
+   },
+   "default": true,
+   "source": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\cl1\\jobmod_extra\\jobmod_extra_register_220.c:1996",
+   "risk": "slower (14 hand-off sites come back)"
+  },
+  {
+   "id": "SPU_RELOC",
+   "name": "Relocatable lifted SPU regions (spu_overlay_register_region_reloc)",
+   "name_ar": "مناطق SPU المتنقلة",
+   "env": {
+    "SPU_RELOC_OFF": "1"
+   },
+   "default": false,
+   "source": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\cl1\\src\\saud_spu_channels_bces00301.c:2547",
+   "risk": "effect on BCES00301 not measured (the PhysColl pieces use their own table)"
+  },
+  {
+   "id": "COND_HANDOFF",
+   "name": "sys_cond_signal mutex hand-off (level-load freeze fix)",
+   "name_ar": "إصلاح التجميد",
+   "env": {
+    "SAUD_COND_HANDOFF_OFF": "1"
+   },
+   "default": false,
+   "source": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\cl1\\src\\sys_cond_bces00301.c:46",
+   "risk": "the level-load freeze can come back (froze in 1 of 2 runs with it off)"
+  },
+  {
+   "id": "JOB_BSS",
+   "name": "SPURS job LS footprint uses JOBCRT memory size (bss)",
+   "name_ar": "مساحة bss للمهام",
+   "env": {
+    "SAUD_JOB_BSS_OFF": "1"
+   },
+   "default": false,
+   "source": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\ps3recomp\\runtime\\spu\\spurs_job.c:196 (shared runtime, read-only here)",
+   "risk": "generic switch; never measured on BCES00301"
+  },
+  {
+   "id": "SJLJ",
+   "name": "Guest setjmp/longjmp support",
+   "name_ar": "دعم setjmp",
+   "env": {
+    "SAUD_SJLJ_OFF": "1"
+   },
+   "default": false,
+   "source": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\ps3recomp\\runtime\\ppu\\saud_guest_sjlj.h:44 (shared runtime, read-only here)",
+   "risk": "generic switch; never measured on BCES00301; may crash"
+  }
+ ],
+ "proposed_parts": [
+  {
+   "id": "SPU_IMAGE_n",
+   "name": "One lifted SPU image at a time (e.g. 200, 216, 219)",
+   "why": "no per-image switch exists: SAUD_SPU_RECOMP_OFF is all-or-nothing. Needs ~5 lines (env SAUD_SPU_RECOMP_OFF_IMG=200,216) in the BCES00301-only copy cl1\\src\\saud_spu_channels_bces00301.c inside spu_overlay_register_verified_region (image_id is known there). Not done: that file is Claude's generated copy (make_spu_channels_copy.py) and Claude holds the lock."
+  },
+  {
+   "id": "RSX_PASSES",
+   "name": "RSX/graphics passes (shadows, post effects, draw types)",
+   "why": "no env switch found in the BCES00301 side sources for these."
+  }
+ ],
+ "known_runs": {
+  "baseline": {
+   "tag": "cl1j1",
+   "note": "cl1j exe, all parts on, 105 s"
+  },
+  "baseline_repeat": {
+   "tag": "cl1j2",
+   "note": "cl1j exe, all parts on, second run (noise)"
+  },
+  "SPU_RECOMP": {
+   "tag": "cl1j_spuoff1",
+   "note": "same exe, SAUD_SPU_RECOMP_OFF=1, 240 s (slow: reaches the level later)"
+  },
+  "SPU_RECOMP+PIECES": {
+   "tag": "cl1j_spuoff2",
+   "note": "same exe, SAUD_SPU_RECOMP_OFF=1 + SAUD_PIECES_OFF=1, 240 s"
+  },
+  "PIECES": {
+   "tag": "cl1i0",
+   "note": "OTHER exe (cl1i), SAUD_PIECES_OFF=1"
+  }
+ },
+ "repeat_baseline": true
+}

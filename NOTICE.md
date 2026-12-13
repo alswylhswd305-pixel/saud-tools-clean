@@ -1,12 +1,12 @@
 # Notice
 
-Copyright (c) 2026 the copyright holder (name withheld)
+Copyright (c) 2026 Saud Hamad Alsuwailih (Kuwait)
 
 Please credit the original author when you use, share, modify, or write about this work.
 
 ## What this covers
 
-This notice applies to the original tools, scripts, documentation and VS Code extensions written by the copyright holder and collected in this repository (`saud-tools`), including SAUD Universal Recomp, the Strikeforce automation and recovery tools, the Warriors Orochi 3 Ultimate unlimited FPS fix, SAUD S10, Aldad and the related VS Code extensions, VoiceLab scripts, and the other original work listed in the root README.
+This notice applies to the original tools, scripts and documentation written by the copyright holder and collected in this repository (`saud-tools-clean`): the SAUD Hub (`saud_hub/`), the Physics Inspector, the Radar and mesh checker (`radar/`), the Audio Tool (`audio_tool/`), the Strategic Engine (`strategic_engine/`), the Hermes memory scripts (`hermes_memory/`), `sf_explorer.py`, `sf_devmem.py`, and the reports in `reports/`, as listed in the root README.
 
 That work is offered under the GNU Affero General Public License, version 3 or later (see LICENSE), or under a separate commercial licence from the copyright holder (see COMMERCIAL-LICENSE.md).
 
@@ -18,10 +18,7 @@ These files license only that work. They do not license third-party code or any 
 
 ps3recomp is MIT-licensed by its own authors (Ned Heller / sp00nznet). Its MIT copyright and permission notice must be kept in all copies or substantial portions of that software. Its code is not relicensed under AGPL, and it is not licensed under any commercial licence from the copyright holder.
 
-The following paths in this repository are diffs or patches against ps3recomp and therefore remain under that MIT licence:
-
-- `patches/ps3recomp_saud.patch`
-- `SAUD_Universal_Recomp/knowledge/strikeforce/diffs/`
+`saud_hub/spureplay/spu_replay_main.c` is original code. It `#include`s ps3recomp's `spu_interp.c` when it is built; that file is not included in this repository and stays under ps3recomp's MIT licence.
 
 The syscall number-to-name table in `saud_hub/fcg_engine.py` (165 entries, "LV2 syscall numbers -> names") was generated from ps3recomp's `runtime/syscalls/lv2_syscall_table.h`. It is used under the MIT licence, Copyright (c) 2026 Ned Heller / sp00nznet, whose notice is reproduced below.
 

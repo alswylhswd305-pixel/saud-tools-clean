@@ -30,7 +30,7 @@ sys.path.insert(0, FCG_DIR)
 import fcg_engine as E  # noqa: E402
 
 VERSION = "fcg-redfix 1.0"
-DEFAULT_SOURCE = (os.environ.get("SAUD_RECOMP_SOURCE") or os.path.join(os.path.expanduser("~"), "Documents", "Codex", "ps3recomp-v020-test", "SAUD_Universal_Recomp", "BCES00301", "BCES00301", "project", "recompiled"))
+DEFAULT_SOURCE = (os.environ.get("SAUD_RECOMP_SOURCE") or os.path.join(os.environ.get("SAUD_WORKSPACE") or os.path.join(os.path.expanduser("~"), "Documents", "Codex", "ps3recomp-v020-test"), "SAUD_Universal_Recomp", "BCES00301", "BCES00301", "project", "recompiled"))
 
 RX_WORD = re.compile(r"^(\s*)/\* TODO: (\.word 0x[0-9A-Fa-f]{8}) \*/;\s*$")
 RX_ANY_TODO = E.RX_TODO

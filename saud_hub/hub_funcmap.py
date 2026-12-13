@@ -178,6 +178,11 @@ class Elf:
         self._imp = None
         self.secs = []
         if len(self.b) >= 0x40 and self.b[:4] == b"\x7fELF":
+            if self.b[4] != 2 or self.b[5] != 2:                        # EI_CLASS 2 = 64-bit, EI_DATA 2 = big-endian (PS3 PPU)
+                raise ValueError("%s: not a 64-bit big-endian ELF (class %d, data %d)" % (path or "ELF", self.b[4], self.b[5]))
+            phoff = struct.unpack(">Q", self.b[0x20:0x28])[0]; phn = struct.unpack(">H", self.b[0x38:0x3A])[0]
+            if phoff + 56 * phn > len(self.b):
+                raise ValueError("%s: program header table runs past the end of the file (truncated ELF)" % (path or "ELF"))
             self.entry = struct.unpack(">Q", self.b[0x18:0x20])[0]
             phoff = struct.unpack(">Q", self.b[0x20:0x28])[0]; phn = struct.unpack(">H", self.b[0x38:0x3A])[0]
             for i in range(phn):

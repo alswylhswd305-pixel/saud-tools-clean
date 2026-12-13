@@ -11,7 +11,9 @@ The original `first_connection_game` and `first_connection_game_partswitch` fold
 * Double-click `START_HUB.bat`, or run `python saud_hub.py` (GUI, the same window style as FCG: Edge `--app` window on 127.0.0.1).
 * `python saud_hub.py --game BLUS30471` opens the GUI directly on one game.
 * Tests: `RUN_HUB_TESTS.bat` (or `python -m unittest test_hub test_fcg test_partswitch`).
-* Only the Python standard library is used (plus tkinter for the Open file/folder dialogs). Nothing to install.
+* Python 3.10+. Most of the Hub uses the standard library (plus tkinter for the Open file/folder dialogs), but some tools import
+  external packages: Pillow, numpy, requests, psutil, and pywin32 (`win32gui`, Windows only). Install them with
+  `python -m pip install -r ../requirements.txt`.
 
 ## Features
 

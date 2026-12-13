@@ -27,7 +27,9 @@ import argparse, concurrent.futures, datetime, json, os, re, subprocess, sys, th
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "hub_cache")
-SUITE = os.path.normpath(os.path.join(HERE, "..", "..", ".."))                 # ps3recomp-v020-test
+sys.path.insert(0, HERE)
+from hub_core import _saud_workspace  # noqa: E402
+SUITE = os.path.normpath(_saud_workspace(os.path.dirname(HERE)))              # ps3recomp-v020-test, $SAUD_WORKSPACE or repo root
 CODEX = os.path.dirname(SUITE)
 ROOTS = [os.path.join(SUITE, "sfauto", "tools"), os.path.join(SUITE, "SAUD_Universal_Recomp"), os.path.join(SUITE, "TOOLS"),
          os.path.join(CODEX, "SAUD_Suite"), os.path.join(CODEX, "AutoTester")]

@@ -1,0 +1,7 @@
+# External packages actually imported by the tools (everything else is the Python standard library).
+Pillow>=10          # image diff / screenshots (saud_hub, waterboundary, partswitch)
+numpy>=1.24         # audio_tool signal analysis
+requests>=2.31      # hub_modelrouter (local Ollama HTTP)
+psutil>=5.9         # process checks (hub_live, gamewatch)
+pywin32>=306; sys_platform == "win32"   # win32gui window capture (Windows only)
+# tkinter (file dialogs) ships with the python.org installers; on Linux install your distro's python3-tk.

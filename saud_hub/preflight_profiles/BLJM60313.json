@@ -1,0 +1,18 @@
+{
+ "_copyright": "Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)",
+ "title_id": "BLJM60313",
+ "game": "Sengoku Musou 3 Z (SW3Z)",
+ "work_dir": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\BLJM60313",
+ "base_bats": ["PLAY_BLJM60313_4K.bat", "PLAY_BLJM60313.bat"],
+ "process_image": "SAUD_PS3_BLJM60313.exe",
+ "guest_res": [1280, 720],
+ "default_fps_cap": 60,
+ "required_markers": [
+  {"switch": "SAUD_JOB_BSS_OFF", "fix": "walls fix [saud-jobbss]",
+   "source": "ps3recomp\\runtime\\spu\\spurs_job.c (2026-12-05); physics profile SW3Z-C1"}
+ ],
+ "physics_title": "BLJM60313",
+ "hidden_objects_title": "BLJM60313",
+ "silent_boot_secs": 75,
+ "note": "Pre-flight board profile (Salem 2026-12-08). Base bats are read only; the board writes PLAY_BLJM60313_PREFLIGHT_<name>.bat."
+}

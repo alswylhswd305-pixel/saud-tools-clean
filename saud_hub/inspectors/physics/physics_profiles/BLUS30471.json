@@ -1,0 +1,59 @@
+{
+ "title_id": "BLUS30471",
+ "game": "Dynasty Warriors: Strikeforce",
+ "note": "Physics Inspector profile (Salem 2026-12-08). Saud declared the port finished on 2026-12-06: this profile is a regression reference only. No physics cell learned.",
+ "up_axis": "y",
+ "valid": {},
+ "memory_words": [
+  "cloth",
+  "scarf",
+  "pacing"
+ ],
+ "cells": [],
+ "targets": {
+  "pc": {
+   "image": "MyGameRecomp.exe",
+   "base": "saud_vm",
+   "note": "sf_devmem.py was written for this exe (VM_SIZE 0x100010000)"
+  },
+  "rpcs3": {
+   "image": "rpcs3.exe",
+   "base": "elf_signature",
+   "elf": "%USERPROFILE%\\Documents\\Codex\\2026-10-28\\task\\strikeforce_elf_probe\\EBOOT.elf"
+  }
+ },
+ "states": {},
+ "subsystems": {},
+ "known_issues": [
+  {
+   "id": "SF-P1",
+   "title": "Scarf / cloth physics (cloth v2/v3 work, 2026-11-26)",
+   "kinds": [
+    "object_position",
+    "physics_timing"
+   ],
+   "status": "raw data only - no lesson indexed in fix_memory.json (0 notes mention cloth/scarf)",
+   "times_worked": 2,
+   "what_is_known": "sfauto\\clothv2_work (cloth_v2_extract_1776.txt 1.5 MB, abtest.log, shots_1776.zip) and sfauto\\clothv3_work (RPCS3 run run_p1.zip 38 MB, launch_rpcs3.ps1). Read these before any new cloth work.",
+   "sources": [
+    "sfauto\\clothv2_work\\abtest.log",
+    "sfauto\\clothv2_work\\cloth_v2_extract_1776.txt",
+    "sfauto\\clothv3_work\\launch_rpcs3.ps1"
+   ]
+  },
+  {
+   "id": "SF-T1",
+   "title": "Frame pacing",
+   "kinds": [
+    "physics_timing"
+   ],
+   "status": "pacing builds 1801/1802 exist; PROGRESS.md still says 'No measurement yet'",
+   "times_worked": 2,
+   "sources": [
+    "sfauto\\tools\\PROGRESS.md:68",
+    "sfauto\\tools\\PROGRESS.md:83",
+    "SAUD_Universal_Recomp\\TOOLBOX.md:188"
+   ]
+  }
+ ]
+}

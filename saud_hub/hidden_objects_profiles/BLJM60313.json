@@ -1,0 +1,86 @@
+{
+ "_copyright": "Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)",
+ "title": "BLJM60313",
+ "game": "Sengoku Musou 3 Z / Samurai Warriors 3 Z",
+ "engine": "Koei Tecmo in-house (KT engine); stage objects culled by the SPURS job StageObjVFCull",
+ "status": "wired: pre-flight + runtime + shaders (RSX_CAP)",
+ "cull_job": {
+  "job_name": "StageObjVFCull (SPURS job, JOBCRT Ver13)",
+  "bin_ea": "0x5DF180",
+  "size_bin": "0x2540",
+  "crt_mem": "0x2FD0",
+  "entry_size": 96,
+  "fields": {
+   "parts_ptr": 40,
+   "box_min": 48,
+   "box_max": 60
+  },
+  "huge": 1000000.0,
+  "loader_function": "spu_run_spurs_job (ps3recomp/runtime/spu/spurs_job.c: p = ALIGN1024(mem_bin), [saud-jobbss])",
+  "fix_switch": "SAUD_JOB_BSS_OFF",
+  "fix_marker": "[saud-jobbss]",
+  "source_of_layout": "Claude, rpcs3_ref/cull_locator_sampler.py + diag_build/patch_jobbss.py (2026-12-05)"
+ },
+ "draw_skip_switches": [
+  "SAUD_SKIP_FP",
+  "SAUD_SKIP_DRAW"
+ ],
+ "func_hits": "SAUD_FUNC_HITS not present in the SW3Z live exe (string count 0) -> step 5 not available",
+ "game_lock": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\GAME_LOCK.txt",
+ "runs_dir": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BLJM60313_runs",
+ "claude_tools_dir": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\rpcs3_ref",
+ "shaders_db": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\tools\\saud_hub\\knowledge\\shaders.db",
+ "live": {
+  "proc": "SAUD_PS3_BLJM60313.exe",
+  "exe": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\BLJM60313\\build\\SAUD_PS3_BLJM60313.exe",
+  "elf": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\red12_SW3Z\\BLJM60313\\game\\PS3_GAME\\USRDIR\\EBOOT.elf",
+  "game_dir": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\red12_SW3Z\\BLJM60313\\game",
+  "env": {
+   "PS3_DEV_FLASH": "%USERPROFILE%\\Downloads\\rpcs3-v0.0.40-19155-ec989781_win64_msvc\\dev_flash",
+   "SPU_INTERP_UNLIFTED": "1"
+  }
+ },
+ "recorded_runs": {
+  "town_fix": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\rpcs3_ref\\town_cull_pc_20261205-155722",
+  "town_off": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\rpcs3_ref\\town_cull_pcoff_20261205-160413"
+ },
+ "known_issues": [
+  {
+   "id": "sw3z_walls_jobbss",
+   "symptom": "missing/invisible walls, gate, houses, trees, poles (they keep collision: camera clips into the invisible wall)",
+   "cause": "SPURS job .bss overlapped the job input buffer in spu_run_spurs_job (spurs_job.c): the crt .bss clear zeroed the first 0x7D0 bytes = cull entries 0..20 of every StageObjVFCull job",
+   "fix_tag": "[saud-jobbss]",
+   "kill_switch": "SAUD_JOB_BSS_OFF=1",
+   "status": "FIXED 2026-12-05 (live exe, Saud approved)",
+   "class": "render (collision present, draw missing)",
+   "worked_on": "many times on 2026-12-05 (walls capture tries 1-14) -> do NOT re-diagnose; use as regression case",
+   "regression": {
+    "fix_off_expect_blocked_min": 1,
+    "fix_on_expect_blocked": 0
+   },
+   "sources": [
+    "SALEM_CLAUDE_CHAT.md:788-796 (fix applied, kill switch)",
+    "SALEM_CLAUDE_CHAT.md:703-706 (Saud photos: invisible wall has collision)",
+    "SALEM_CLAUDE_CHAT.md:1004 (149/149 RPCS3-visible objects visible with fix)",
+    "SALEM_CLAUDE_CHAT.md:701 (Saud asked for a LOAD-time checker, 2026-12-05)",
+    "rpcs3_ref/diag_build/patch_jobbss.py:1-15",
+    "hub_cache/fix_memory.json entries 361,363,384,385,387,421"
+   ]
+  },
+  {
+   "id": "sw3z_battle_load_freeze_lfq",
+   "symptom": "battle load freeze",
+   "cause": "generic LFQueue HLE handler registered before the proven Strikeforce handler",
+   "fix_tag": "HLE strict priority (pack first)",
+   "kill_switch": "SAUD_LFQ_GENERIC_OFF=1",
+   "status": "FIXED 2026-12-04/05",
+   "class": "not geometry (listed so it is not rediscovered)",
+   "worked_on": "bisect A-C + step-6 verify -> done",
+   "sources": [
+    "SALEM_CLAUDE_CHAT.md:411",
+    "SALEM_CLAUDE_CHAT.md:437",
+    "fix_memory.json entries 295,318"
+   ]
+  }
+ ]
+}

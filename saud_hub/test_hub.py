@@ -227,6 +227,10 @@ class T7ToolsAndAC(unittest.TestCase):
         self.assertEqual(r["matches"], 2)
 
     def test_autoconverter(self):
+        try:
+            import tkinter  # noqa: F401
+        except ImportError:
+            self.skipTest("tkinter is not installed (GUI test)")
         calls = []
         r = HC.launch_autoconverter(G(), popen=lambda *a, **k: calls.append((a, k)))
         cmd = calls[0][0][0]                                 # [hub gap 4] the hub's opener, then the AutoConverter folder

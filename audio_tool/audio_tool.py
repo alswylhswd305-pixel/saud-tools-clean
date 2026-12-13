@@ -36,6 +36,16 @@ try:
 except Exception:
     pass
 
+
+def _need_saud(what):
+    """Clean message when a command needs the separate SAUD Universal Recomp 'saud' package."""
+    try:
+        __import__("saud." + what)
+    except ImportError as e:
+        raise SystemExit("audio_tool: this command needs the SAUD Universal Recomp package 'saud' (module saud.%s), which is "
+                         "not part of this repository. Put the folder that holds saud/ on PYTHONPATH or set SAUD_WORKSPACE. "
+                         "(analyze and compare work without it.) [%s]" % (what, e))
+
 TOOL_VERSION = 1
 BLOCK = 256                     # frames per cellAudio block (48 kHz)
 BLOCK_S = BLOCK / 48000.0
@@ -839,6 +849,7 @@ AUDIO_RULES = [
 
 
 def seed_rules(mem=None):
+    _need_saud("fixmemory")
     from saud.fixmemory import FixMemory
     own = mem is None
     mem = mem or FixMemory()
@@ -1011,6 +1022,7 @@ def _vc_env():
 def build_exp(work, title, legacy=False):
     """experimental exe = the current build's objects + stubs.cpp with saud_audio.inc + saud_cellAudio.obj, linked into a NEW
     folder <work>/<title>/audio_tool/exp_<ts>/. The engine's build/ folder is only read."""
+    _need_saud("autoconv")
     from saud.autoconv import RUNTIME_LAYER, HLE_PACK
     W = os.path.join(work, title); B = os.path.join(W, "build"); P = os.path.join(W, "project")
     nin = open(os.path.join(B, "build.ninja"), encoding="utf-8").read().splitlines()
@@ -1104,6 +1116,7 @@ def _prof_snapshot(R, mix, t0, last):
 
 
 def run_game(work, title, exe=None, secs=420, env_extra=None, label="run", profile=False):
+    _need_saud("autoconv")
     from saud.autoconv import Engine, running_games, PAD, JP_PREFIXES, NO_WINDOW
     games = running_games()
     if games:
@@ -1201,6 +1214,7 @@ def engine_hook(log, mix, out_dir, game, run_id):
 def fix(work, title, log=None, mix=None, secs=420, exe=None):
     """classify the latest (or given) test, take each cause's FixMemory rule, apply it (env switches for a test run; layer
     fixes need an exe built with the SAUD audio layer: build-exp), verify with an unattended run, record the outcome"""
+    _need_saud("fixmemory")
     from saud.fixmemory import FixMemory
     W = os.path.join(work, title)
     if not log:
@@ -1251,7 +1265,10 @@ def fix(work, title, log=None, mix=None, secs=420, exe=None):
 
 # ------------------------------------------------------------------------------------------------------------ cli
 def main(argv=None):
-    from saud.autoconv import DEFAULT_WORK
+    try:
+        from saud.autoconv import DEFAULT_WORK
+    except ImportError:                      # the SAUD Universal Recomp 'saud' package is optional (not in this repo)
+        DEFAULT_WORK = os.path.join(os.environ.get("SAUD_WORKSPACE") or WS, "work")
     ap = argparse.ArgumentParser(prog="saud.audio_tool", description=__doc__.split("\n")[0])
     ap.add_argument("--work", default=DEFAULT_WORK); ap.add_argument("--title", default="BLJM60313")
     sp = ap.add_subparsers(dest="cmd", required=True)

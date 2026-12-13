@@ -1,0 +1,99 @@
+{
+ "title_id": "BLJM60313",
+ "game": "Sengoku Musou 3 Z (SW3Z)",
+ "note": "Physics Inspector profile (Salem 2026-12-08). No physics cell learned yet: inspect/sample refuse until find-cell + a reviewed address are added.",
+ "up_axis": "y",
+ "valid": {},
+ "memory_words": [
+  "pacing",
+  "collision",
+  "invisible wall",
+  "RPCS3 itself"
+ ],
+ "cells": [],
+ "targets": {
+  "pc": {
+   "image": "SAUD_PS3_BLJM60313.exe",
+   "base": "saud_vm",
+   "note": "live exe AutoConverter_work\\BLJM60313\\build; saud_vm base not yet verified on this exe"
+  },
+  "rpcs3": {
+   "image": "rpcs3.exe",
+   "base": "elf_signature",
+   "elf": null,
+   "scan": [
+    [
+     "0x10000",
+     "0xC0000000"
+    ]
+   ]
+  }
+ },
+ "states": {},
+ "subsystems": {
+  "collision": {
+   "subsystem": "stage objects: collision present but draw missing",
+   "suspect_functions": [
+    "SPURS JOBCRT job .bss overlapped the input buffer (fixed [saud-jobbss], ps3recomp\\runtime\\spu\\spurs_job.c)"
+   ]
+  },
+  "physics_timing": {
+   "subsystem": "FPS system / game speed",
+   "suspect_functions": [
+    "saud_fps_system.c (SAUD_FPS_STRATEGY_OFF)"
+   ]
+  }
+ },
+ "known_issues": [
+  {
+   "id": "SW3Z-C1",
+   "title": "Invisible walls that still collide (collision vs render mismatch)",
+   "kinds": [
+    "collision",
+    "image_diff"
+   ],
+   "status": "FIXED ([saud-jobbss], verified on 2 maps: 0 red vs RPCS3; 29 red with SAUD_JOB_BSS_OFF=1)",
+   "times_worked": 4,
+   "what_is_known": "collision present, draws not submitted; cause = SPURS job .bss zeroing wiped the input (buffers moved 0x2800 -> 0x3000). Regression case: walls must stay drawn AND collide.",
+   "sources": [
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:706",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:710",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:716",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:756",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:788",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:909",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:951"
+   ]
+  },
+  {
+   "id": "SW3Z-T1",
+   "title": "Frame pacing / stutter; game speed at FPS_CAP=30 NOT proven",
+   "kinds": [
+    "physics_timing"
+   ],
+   "status": "presents measured even (60.0/s, 16.6 ms); drops only in crowded fights (CPU-bound); 144 Hz non-VRR judder; game-speed at 30 cap is the open physics-timing question",
+   "times_worked": 3,
+   "what_is_known": "do NOT re-measure presents; the open item needs a game clock cell (jump airtime or a timer) on PC vs RPCS3.",
+   "sources": [
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:1029",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:1154",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:1155",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:1156",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:1157"
+   ]
+  },
+  {
+   "id": "SW3Z-R1",
+   "title": "RPCS3 itself shows mistakes in SW3Z: not 100% ground truth",
+   "kinds": [
+    "image_diff",
+    "collision"
+   ],
+   "status": "rule",
+   "times_worked": 1,
+   "sources": [
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:622"
+   ]
+  }
+ ]
+}

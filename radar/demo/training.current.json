@@ -1,0 +1,102 @@
+{
+  "scene": "DEMO - Training map",
+  "coordinate_space": "demo-xz",
+  "time_origin": "scene-start",
+  "level_basis": "post-gain-estimate-dbfs",
+  "priority_basis": "demo-priority",
+  "demo": true,
+  "geometry_complete": true,
+  "audio_complete": true,
+  "duration": 12,
+  "source": "current",
+  "geometry": [
+    {
+      "id": "North wall",
+      "x": 0,
+      "z": 0,
+      "w": 55,
+      "d": 2,
+      "rendered": true,
+      "collision": true
+    },
+    {
+      "id": "East gate",
+      "x": 53,
+      "z": 2,
+      "w": 2,
+      "d": 28,
+      "rendered": false,
+      "collision": true
+    },
+    {
+      "id": "West wall",
+      "x": 0,
+      "z": 2,
+      "w": 2,
+      "d": 28,
+      "rendered": true,
+      "collision": true
+    },
+    {
+      "id": "House A",
+      "x": 12,
+      "z": 8,
+      "w": 12,
+      "d": 10,
+      "rendered": true,
+      "collision": false
+    },
+    {
+      "id": "South wall",
+      "x": 0,
+      "z": 30,
+      "w": 55,
+      "d": 2,
+      "rendered": true,
+      "collision": true
+    },
+    {
+      "id": "Decoration",
+      "x": 25,
+      "z": 22,
+      "w": 6,
+      "d": 3,
+      "rendered": true,
+      "collision": null
+    }
+  ],
+  "audio": [
+    {
+      "id": "voice1",
+      "type": "voice",
+      "start": 2,
+      "end": 6,
+      "db": -17,
+      "priority": 4
+    },
+    {
+      "id": "music1",
+      "type": "music",
+      "start": 0,
+      "end": 12,
+      "db": -12,
+      "priority": 1
+    },
+    {
+      "id": "fx1",
+      "type": "sfx",
+      "start": 3,
+      "end": 4,
+      "db": -15,
+      "priority": 3
+    },
+    {
+      "id": "fx2",
+      "type": "sfx",
+      "start": 3,
+      "end": 5,
+      "db": -13,
+      "priority": 3
+    }
+  ]
+}

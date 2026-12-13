@@ -42,7 +42,7 @@ def _parse_sfo(b):
 def default_roots(home=None):
     """(folder, max depth below it). Missing folders are skipped."""
     home = home or os.path.expanduser("~")
-    codex = os.path.join(home, "Documents", "Codex")
+    codex = os.environ.get("SAUD_CODEX_DIR") or os.path.join(home, "Documents", "Codex")   # override with SAUD_CODEX_DIR
     test = os.path.join(codex, "ps3recomp-v020-test")
     return [
         (r"C:\ps3", 7),

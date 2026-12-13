@@ -28,7 +28,9 @@ Own code (Salem, 2026-12-08). Method idea from the sp00nznet community (capture 
 import argparse, hashlib, json, os, re, shutil, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-R = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))          # ...\ps3recomp-v020-test
+sys.path.insert(0, HERE)
+from hub_core import _saud_workspace  # noqa: E402
+R = _saud_workspace(os.path.dirname(HERE))                           # ...\ps3recomp-v020-test, $SAUD_WORKSPACE or repo root
 RUNTIME_SPU = os.path.join(R, "ps3recomp", "runtime", "spu")
 HARNESS = os.path.join(HERE, "spureplay", "spu_replay_main.c")
 BLD = os.path.join(HERE, "spureplay", "bld")

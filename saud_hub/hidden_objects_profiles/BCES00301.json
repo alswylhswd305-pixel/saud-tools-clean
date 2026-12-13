@@ -1,0 +1,54 @@
+{
+ "_copyright": "Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)",
+ "title": "BCES00301",
+ "game": "Ratchet & Clank: Quest for Booty",
+ "engine": "Insomniac in-house",
+ "status": "not wired for object pre-flight: no stage cull-job layout known for this engine; the ship-water case is being worked by Claude (Water Boundary Mode, SAUD_SKIP_FP on cl1m, RenderDoc pixel history next)",
+ "cull_job": null,
+ "water_case": {
+  "symptom": "water under the ship (level 1 deck) visible on PS3/RPCS3, missing on PC",
+  "done_by_claude": "A->B->A skipping both deck fragment programs on cl1m (tags wb12081355_*): 1201 draws skipped each, floor same -> not the cause",
+  "angles": {
+   "physics": "Water Boundary Mode: game water flag vs picture (fcg_waterboundary.py)",
+   "math": "vertex base offset fix [saud-vbase] in cl1k fixed stretched meshes; water transform not checked",
+   "rendering": "RenderDoc pixel history on a deck pixel (Claude's next step)"
+  }
+ },
+ "known_issues": [
+  {
+   "id": "r1_stretched_geometry_vbase",
+   "symptom": "stretched sheets/planes over the storybook and level",
+   "cause": "legacy RSX path ignored NV4097_SET_VERTEX_DATA_BASE_OFFSET 0x1738 / BASE_INDEX 0x173C (saud_rsx_commands.c)",
+   "fix_tag": "[saud-vbase] (side exe cl1k and later)",
+   "kill_switch": "SAUD_VBASE_OFF=1",
+   "status": "FIXED in side exes (not in the shared runtime)",
+   "class": "render",
+   "worked_on": "done -> regression case",
+   "sources": [
+    "RATCHET_PROGRESS.md:246-249",
+    "RATCHET_PROGRESS.md:408",
+    "SALEM_CLAUDE_CHAT.md 2026-12-08 00:12 note"
+   ]
+  },
+  {
+   "id": "r1_ship_deck_water",
+   "symptom": "water under/around the ship (level 1) missing; bright speckled 'water-look' floor on the deck",
+   "cause": "NOT FOUND",
+   "fix_tag": "",
+   "kill_switch": "",
+   "status": "OPEN (Claude leads; next: RenderDoc pixel history on a deck pixel)",
+   "class": "unknown (render vs physics split not proven)",
+   "worked_on": "FP-skip angle done 3 times (DECKFP 09:20, DECKSKIP 0x01383941 09:39, DECKSKIP2 13:55 + cl1m both deck FPs, 1201 draws skipped each) -> all NOT fixed. Do NOT repeat fragment-program skips.",
+   "facts": [
+    "deck water-look = one draw eid 10049 in capture cl1k_wb_rdc3 (RATCHET_PROGRESS.md:736)",
+    "base index 0x173C: 0 writes, not the cause (RATCHET_PROGRESS.md:737)",
+    "deck surface at the player's floor height y 40.53-41.17 vs player 41.04 (RATCHET_PROGRESS.md:790)"
+   ],
+   "sources": [
+    "RATCHET_PROGRESS.md:730-790",
+    "SALEM_CLAUDE_CHAT.md:1377",
+    "fix_memory.json entry 1044"
+   ]
+  }
+ ]
+}

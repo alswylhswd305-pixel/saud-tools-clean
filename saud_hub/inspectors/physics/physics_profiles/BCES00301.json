@@ -1,0 +1,225 @@
+{
+ "title_id": "BCES00301",
+ "game": "Ratchet & Clank: Quest for Booty",
+ "note": "Physics Inspector profile (Salem 2026-12-08). Every number here is MEASURED with its source; none is a fix. Claude LEADS Ratchet water: coordinate in SALEM_CLAUDE_CHAT.md before any Ratchet run.",
+ "up_axis": "y",
+ "move_min": 0.2,
+ "valid": {
+  "up_above": 30.0,
+  "source": "partswitch_profiles\\BCES00301.json water_boundary.flag.valid_above (run wb12080939_a2: pos_y = 0.0 during respawn)"
+ },
+ "arcs": {
+  "min_samples": 5,
+  "max_rms": 0.3,
+  "min_rise": 0.5,
+  "max_s": 3.0
+ },
+ "tolerances": {
+  "object_position": 1.0,
+  "ground_height": 0.25,
+  "jump_rise": 0.05,
+  "jump_airtime": 0.1,
+  "gravity_fit": 0.2,
+  "image_water": 15.0
+ },
+ "memory_words": [
+  "water",
+  "deck",
+  "ship",
+  "swim",
+  "pos_y"
+ ],
+ "water": {
+  "proxy_surface_y": 40.53,
+  "proxy_margin": 0.13,
+  "proxy_source": "partswitch_profiles\\BCES00301.json water_boundary.flag (wet_below 40.4 = lowest point 40.53 of the water-look surface); NO game water flag found yet (RATCHET_PROGRESS.md:738)",
+  "visible_pct": 20,
+  "image_rule": {
+   "luma_min": 120,
+   "blue_minus_red_min": 8
+  }
+ },
+ "cells": [
+  {
+   "name": "pos",
+   "type": "f32x3",
+   "addr": {
+    "pc": "0x479C4370",
+    "rpcs3": null
+   },
+   "note": "player position, learn run cl1k_wb_learn2 on side exe cl1k/cl1m (6 copies). Heap address: valid for this exe family only; RPCS3 address NOT learned yet (use find-cell)."
+  }
+ ],
+ "targets": {
+  "pc": {
+   "image": "SAUD_PS3_BCES00301_cl1m.exe",
+   "base": "saud_vm",
+   "note": "side exe cl1m (Claude's), read-only attach"
+  },
+  "rpcs3": {
+   "image": "rpcs3.exe",
+   "base": "elf_signature",
+   "elf": null,
+   "scan": [
+    [
+     "0x10000",
+     "0xC0000000"
+    ]
+   ],
+   "note": "pass --elf <decrypted EBOOT.elf>; not run yet"
+  }
+ },
+ "states": {
+  "inside": {
+   "source": "water_spot",
+   "spot": "inside",
+   "expect": "dry",
+   "window": [
+    114,
+    126
+   ],
+   "box": [
+    0.15,
+    0.72,
+    0.85,
+    0.97
+   ],
+   "label_ar": "داخل السفينة (لازم ناشف)",
+   "reviewed_visible": {
+    "value": true,
+    "source": "RATCHET_PROGRESS.md:780-781 (A1/B/A2 sheets of run wb12080939: same bright speckled water-look at 114-126 s) and :997-998 (run wb12081355: floor looks the same in A, B and A again)",
+    "pictures": [
+     "SAUD_Universal_Recomp\\BCES00301\\cl1\\runs\\cl1m_wb_deckskip2_sheet_inside_annotated_ar.png",
+     "SAUD_Universal_Recomp\\BCES00301\\ab_E_inf3\\claude_annotations_20261208.json"
+    ],
+    "note": "The colour measure is not repeatable (BCES-W5), so the reviewed pictures decide 'visible' for this spot."
+   }
+  },
+  "outside": {
+   "source": "water_spot",
+   "spot": "outside",
+   "expect": "wet",
+   "box": [
+    0.0,
+    0.5,
+    1.0,
+    1.0
+   ],
+   "label_ar": "برا السفينة (لازم مبلل)"
+  }
+ },
+ "subsystems": {
+  "water_state": {
+   "subsystem": "RSX draw of the deck-sized 'water-look' plane (render) / player water state (physics)",
+   "suspect_functions": [
+    "RSX draw eid 10049 (177 indices, 59 triangles, flat plane x +-32064) - writes bluish colour OPAQUELY with depth nearer than the deck (RATCHET_PROGRESS.md:736)",
+    "legacy RSX path: no user clip plane handler (RATCHET_PROGRESS.md:737) - unproven lead",
+    "RULED OUT: fp 0x01383941 and 0x01387E81 (SAUD_SKIP_FP, runs wb12080939_b / wb12081355_b, RATCHET_PROGRESS.md:787-788, 997-998)",
+    "RULED OUT: base index 0x173C (0 writes, RATCHET_PROGRESS.md:737); reflection target 0xAD46400 (cleared, 0 draws)"
+   ]
+  },
+  "ground_height": {
+   "subsystem": "player controller / collision",
+   "suspect_functions": [
+    "player struct at guest 0x479C4370 (cl1m); writer function not traced yet"
+   ]
+  },
+  "gravity": {
+   "subsystem": "player jump / glide",
+   "suspect_functions": [
+    "not traced yet (needs a write trace of 0x479C4374 = pos_y)"
+   ]
+  },
+  "physics_timing": {
+   "subsystem": "game loop tick / FPS system",
+   "suspect_functions": [
+    "saud_fps_system.c (SAUD_FPS_STRATEGY_OFF switch) - see SALEM_CLAUDE_CHAT.md:138"
+   ]
+  }
+ },
+ "known_issues": [
+  {
+   "id": "BCES-W1",
+   "title": "Ship deck shows a water look inside the ship (inside spot must be dry)",
+   "kinds": [
+    "water_state",
+    "image_water"
+   ],
+   "states": [
+    "inside"
+   ],
+   "status": "open - NOT fixed; Claude leads",
+   "times_worked": 5,
+   "what_is_known": "RenderDoc: one draw eid 10049 writes the water look over the deck; DECKFP no effect, DECKSKIP and DECKSKIP2 (both deck fragment programs skipped) do not change the look; height proxy says dry in every run -> 'rendering' (own-simulation judge, no RPCS3 sim reference). Claude's next step: RenderDoc pixel history on one deck pixel.",
+   "sources": [
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:736",
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:737",
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:769",
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:787",
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:790",
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:895",
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:997",
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:1000",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:1348",
+    "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:1377"
+   ]
+  },
+  {
+   "id": "BCES-W2",
+   "title": "No game water flag known; a height proxy is used",
+   "kinds": [
+    "water_state"
+   ],
+   "status": "open",
+   "times_worked": 2,
+   "what_is_known": "learn1 scanned only 18 MB (unusable); learn2 found the position (0x479C4370) but Ratchet never entered water on that route.",
+   "sources": [
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:738",
+    "partswitch_profiles\\BCES00301.json water_boundary.flag.note"
+   ]
+  },
+  {
+   "id": "BCES-W3",
+   "title": "Outside spot (must be wet) never reached in any A->B->A",
+   "kinds": [
+    "water_state"
+   ],
+   "states": [
+    "outside"
+   ],
+   "status": "open",
+   "times_worked": 3,
+   "what_is_known": "no run met pos_y < 40.4 with pos_y > 30 after 100 s; 'outside stays wet' is unchecked.",
+   "sources": [
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:791",
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:999"
+   ]
+  },
+  {
+   "id": "BCES-W4",
+   "title": "pos_y = 0.0 for one sample at respawn made a false 'in water'",
+   "kinds": [
+    "ground_height",
+    "collision"
+   ],
+   "status": "handled in tools (valid_above 30)",
+   "times_worked": 1,
+   "sources": [
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:795",
+    "partswitch_profiles\\BCES00301.json water_boundary.flag.valid_note"
+   ]
+  },
+  {
+   "id": "BCES-W5",
+   "title": "The colour 'water %' picture measure is not repeatable (0-67.5 % inside one run)",
+   "kinds": [
+    "image_water"
+   ],
+   "status": "known limit: pictures stay the evidence",
+   "times_worked": 2,
+   "sources": [
+    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:899"
+   ]
+  }
+ ]
+}

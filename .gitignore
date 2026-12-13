@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+# test / run output
+radar/test_out/
+saud_hub/live_profiles/
+saud_hub/hub_cache/
+sfauto/
+fcg_config.json

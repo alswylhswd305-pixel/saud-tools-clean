@@ -95,6 +95,8 @@ def parse_play_bat(path):
 
     def res(s):
         s = s.replace("%~dp0", d)
+        if os.sep == "/":                       # .bat paths use backslashes; read them as paths on Linux/macOS too
+            s = s.replace("\\", "/")
         return re.sub(r"%([A-Za-z0-9_]+)%", lambda m: env.get(m.group(1), m.group(0)), s)
     for ln in lines:
         s = ln.strip()

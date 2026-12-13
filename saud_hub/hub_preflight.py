@@ -34,7 +34,11 @@ import argparse, ctypes, json, os, re, secrets, shutil, subprocess, sys, threadi
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.dirname(HERE)
-R = os.path.dirname(os.path.dirname(TOOLS))
+try:
+    from hub_core import _saud_workspace
+except Exception:  # pragma: no cover
+    sys.path.insert(0, HERE); from hub_core import _saud_workspace
+R = _saud_workspace(TOOLS)                                      # $SAUD_WORKSPACE, PC layout, or repo root
 sys.path.insert(0, HERE)
 PROFILES = os.path.join(HERE, "preflight_profiles")
 LAUNCH = os.path.join(PROFILES, "launch")
@@ -190,6 +194,8 @@ def parse_bat(path):
 
     def res(s):
         s = s.replace("%~dp0", d)
+        if os.sep == "/":                       # .bat paths use backslashes; read them as paths on Linux/macOS too
+            s = s.replace("\\", "/")
         return re.sub(r"%([A-Za-z0-9_]+)%", lambda m: env.get(m.group(1), m.group(0)), s)
     exe = arg = cwd = ""
     direct = None

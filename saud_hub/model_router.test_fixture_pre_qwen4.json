@@ -1,0 +1,237 @@
+{
+ "_note": "SAUD Hub model router route table. Edit freely; python hub_modelrouter.py config-check validates it. Ladders run weak/fast -> strong; the escalation_tail is appended after the category ladder. tool_use: proven|untested|failed comes from real tests. est numbers (kv_gb_per_1k) are estimates; the real GPU share is logged per hop.",
+ "vram_total_gb": 16.0,
+ "vram_reserve_gb": 1.5,
+ "overhead_gb": 0.8,
+ "lock_small_gb": 6.0,
+ "max_hops": 4,
+ "default_timeout_s": 120,
+ "system_tokens": 200,
+ "prefer_proven_for_tools": true,
+ "default_category": "general",
+ "models": {
+  "qwen2.5-coder:7b": {
+   "size_gb": 4.7,
+   "ctx_max": 32768,
+   "tools": true,
+   "vision": false,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.057,
+   "role": "small fast coder",
+   "timeout_s": 90
+  },
+  "hf.co/bartowski/Qwen2.5-Coder-32B-Instruct-GGUF:IQ3_XXS": {
+   "size_gb": 12,
+   "ctx_max": 32768,
+   "tools": true,
+   "vision": false,
+   "tool_use": "failed",
+   "kv_gb_per_1k": 0.262,
+   "role": "coder-iq3xxs: strongest local coder that fits; 28 tok/s measured; FAILED the tool-use test",
+   "timeout_s": 240
+  },
+  "coder32-iq3-16k": {
+   "size_gb": 12,
+   "ctx_max": 32768,
+   "tools": true,
+   "vision": false,
+   "tool_use": "failed",
+   "kv_gb_per_1k": 0.262,
+   "role": "same weights, num_ctx 16K; ~17% on CPU (measured)",
+   "timeout_s": 240
+  },
+  "coder32-iq3-32k": {
+   "size_gb": 12,
+   "ctx_max": 32768,
+   "tools": true,
+   "vision": false,
+   "tool_use": "failed",
+   "kv_gb_per_1k": 0.262,
+   "role": "same weights, num_ctx 32K; spills to CPU; FAILED the tool-use test (measured)",
+   "timeout_s": 300
+  },
+  "qwen2.5-coder:32b": {
+   "size_gb": 19,
+   "ctx_max": 32768,
+   "tools": true,
+   "vision": false,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.262,
+   "role": "Q4_K_M 32B coder; does not fit 16 GB, spills (needs --allow-spill)",
+   "timeout_s": 420
+  },
+  "qwen3:14b": {
+   "size_gb": 9.3,
+   "ctx_max": 40960,
+   "tools": true,
+   "vision": false,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.164,
+   "role": "best fast general/hard model: 87 tok/s at 8K, 100% GPU (measured)",
+   "thinking": true,
+   "timeout_s": 120
+  },
+  "qwen3-14b-64k": {
+   "size_gb": 9.3,
+   "ctx_max": 40960,
+   "tools": true,
+   "vision": false,
+   "tool_use": "proven",
+   "kv_gb_per_1k": 0.164,
+   "role": "Hermes default; same weights as qwen3:14b; the only model that passed the real tool-use test",
+   "thinking": true,
+   "num_ctx_floor": 16384,
+   "timeout_s": 180
+  },
+  "qwen3.6:latest": {
+   "size_gb": 23,
+   "ctx_max": 262144,
+   "tools": true,
+   "vision": true,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.1,
+   "role": "36B, biggest installed; does not fit 16 GB, spills (needs --allow-spill)",
+   "thinking": true,
+   "timeout_s": 600
+  },
+  "qwen3.5:4b": {
+   "size_gb": 3.4,
+   "ctx_max": 262144,
+   "tools": true,
+   "vision": true,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.05,
+   "role": "fast, has vision; AI-player eyes",
+   "thinking": true,
+   "timeout_s": 90
+  },
+  "qwen3.5:2b": {
+   "size_gb": 2.7,
+   "ctx_max": 262144,
+   "tools": true,
+   "vision": true,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.04,
+   "role": "very fast, has vision",
+   "thinking": true,
+   "timeout_s": 60
+  },
+  "gemma4:12b": {
+   "size_gb": 8.0,
+   "ctx_max": 262144,
+   "tools": true,
+   "vision": true,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.1,
+   "role": "stronger vision model",
+   "thinking": true,
+   "timeout_s": 150
+  },
+  "hf.co/qalduaij/lolo_Q8y_Dialect_v5_E2B:Q4_K_M": {
+   "size_gb": 3.4,
+   "ctx_max": 131072,
+   "tools": true,
+   "vision": false,
+   "tool_use": "untested",
+   "kv_gb_per_1k": 0.03,
+   "role": "Kuwaiti dialect model (thinks unless think=false is sent, although Ollama lists no thinking capability)",
+   "timeout_s": 90,
+   "thinking": true
+  }
+ },
+ "categories": {
+  "code": {
+   "ladder": [
+    "qwen2.5-coder:7b",
+    "hf.co/bartowski/Qwen2.5-Coder-32B-Instruct-GGUF:IQ3_XXS",
+    "qwen3:14b",
+    "qwen3-14b-64k"
+   ],
+   "num_predict": 700
+  },
+  "play": {
+   "ladder": [
+    "qwen3:14b",
+    "qwen3-14b-64k"
+   ],
+   "num_predict": 80
+  },
+  "vision": {
+   "ladder": [
+    "qwen3.5:4b",
+    "gemma4:12b",
+    "qwen3.6:latest"
+   ],
+   "num_predict": 150,
+   "needs_vision": true
+  },
+  "dialect": {
+   "ladder": [
+    "hf.co/qalduaij/lolo_Q8y_Dialect_v5_E2B:Q4_K_M",
+    "qwen3:14b",
+    "qwen3-14b-64k"
+   ],
+   "num_predict": 300
+  },
+  "hard": {
+   "ladder": [
+    "qwen3:14b",
+    "qwen3-14b-64k",
+    "qwen3.6:latest"
+   ],
+   "num_predict": 900
+  },
+  "general": {
+   "ladder": [
+    "qwen3.5:2b",
+    "qwen3.5:4b",
+    "qwen3:14b"
+   ],
+   "num_predict": 300
+  }
+ },
+ "escalation_tail": [
+  "qwen3:14b",
+  "qwen3-14b-64k",
+  "qwen3.6:latest"
+ ],
+ "rules": [
+  {
+   "category": "play",
+   "any": [
+    "choose (one|1) command",
+    "\\bgame state\\b",
+    "\\b(menu_confirm|menu_move|musou)\\b",
+    "\\bwhich button\\b"
+   ]
+  },
+  {
+   "category": "vision",
+   "any": [
+    "\\b(screenshot|on (this|the) screen|what do you see|this (image|picture|frame))\\b"
+   ]
+  },
+  {
+   "category": "code",
+   "any": [
+    "```",
+    "\\b(python|c\\+\\+|javascript|powershell|sql|regex|assembly|asm|ppc|powerpc|elf|opcode|disassembl\\w*|compile[rd]?|function|script|stack ?trace|lwz\\w*|stw\\w*)\\b",
+    "\\bcode\\b"
+   ]
+  },
+  {
+   "category": "dialect",
+   "any": [
+    "\\b(dialect|kuwaiti)\\b"
+   ],
+   "arabic_ratio_over": 0.4
+  },
+  {
+   "category": "hard",
+   "any": [
+    "\\b(plan|design|architecture|analy[sz]e|prove|strategy|step[- ]by[- ]step|trade-?offs?|root cause)\\b"
+   ],
+   "tokens_over": 3000
+  }
+ ]
+}

@@ -163,6 +163,33 @@ class TestScanBat(unittest.TestCase):
         self.assertEqual(a[1], 4); self.assertEqual(a[2], 1); self.assertEqual(a[5], [0x10008, 0x10100]); self.assertEqual(a[6], [0x10008])
         self.assertIn(0x10010, a[8]); self.assertEqual(r[str(0x10020)][9], 0x1CF98800)
 
+    def test_scan_dead_trampoline_flag(self):
+        # a trampoline right after an unconditional `return;` (no label) is dead code; after a reachable line it is not
+        src = (b"void func_00010000(ppu_context* ctx) {\n    PPU_MM_SNAP\n        ctx->ctr = ctx->gpr[0];\n"
+               b"        ps3_indirect_call(ctx); return;\n        { g_trampoline_fn = (void(*)(void*))func_00010008; return; }\n}\n"
+               b"void func_00010010(ppu_context* ctx) {\n    PPU_MM_SNAP\n        ctx->gpr[3] = 1;\n"
+               b"        { g_trampoline_fn = (void(*)(void*))func_00010018; return; }\n}\n"
+               b"void func_00010020(ppu_context* ctx) {\n    PPU_MM_SNAP\n        return;\nloc_00010024:\n"
+               b"        { g_trampoline_fn = (void(*)(void*))func_00010028; return; }\n}\n")
+        with tempfile.NamedTemporaryFile("wb", suffix=".cpp", delete=False) as f:
+            f.write(src)
+        try:
+            r = M.scan_cpp(f.name)
+        finally:
+            os.unlink(f.name)
+        self.assertTrue(r[str(0x10000)][10]); self.assertEqual(r[str(0x10000)][1], 3)
+        self.assertFalse(r[str(0x10010)][10]); self.assertFalse(r[str(0x10020)][10])
+
+    def test_count_ok_dead_trampoline(self):
+        BCTR, ADD = M.BCTR, 0x7C632214
+        lf = lambda n, last, dead: ["f.cpp", 1, n, 0, 0, 0, [], [], [], last, None, dead]
+        # 3 words ending in bctr + dead trampoline to the end: ok only when the scan flagged it dead
+        self.assertTrue(M._count_ok(lf(4, [0x1000C], True), [ADD, ADD, BCTR], 0x1000C))
+        self.assertFalse(M._count_ok(lf(4, [0x1000C], False), [ADD, ADD, BCTR], 0x1000C))
+        self.assertFalse(M._count_ok(lf(4, [0x99999], True), [ADD, ADD, BCTR], 0x1000C))     # trampoline not to this end
+        self.assertFalse(M._count_ok(lf(5, [0x1000C], True), [ADD, ADD, BCTR], 0x1000C))     # two extra lines are never ok
+        self.assertFalse(M._count_ok(lf(4, [0x1000C], True), [ADD, ADD, 0x48000010], 0x1000C))   # plain b: not covered by this rule
+
     def test_parse_bat(self):
         d = tempfile.mkdtemp(); p = os.path.join(d, "PLAY_TEST.bat")
         with open(p, "w") as f:

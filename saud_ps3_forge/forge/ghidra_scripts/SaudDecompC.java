@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+// Copyright (C) 2026 the repository owner (see NOTICE)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SAUD PS3 Forge: headless C pseudocode export for a list of functions. Uses only the public Ghidra API (Apache-2.0). Read-only project use (-readOnly).
 import ghidra.app.script.GhidraScript;

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Saud Hamad Alsuwailih
+# Copyright (c) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Saud-Commercial
 """sf_devmem.py -- SAUD Developer Mode, memory layer: read OUR running game's guest memory from outside (read-only).
 

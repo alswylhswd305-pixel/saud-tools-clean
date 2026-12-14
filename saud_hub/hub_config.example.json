@@ -1,0 +1,17 @@
+{
+ "_comment": "UNIFIED side copy settings (Hub + Zword + 3D + converter link). Every game's index.db and funcmap result is written ONLY under this folder's hub_cache.",
+ "zword_exe": "%USERPROFILE%\\Tools\\zword\\zword-v0.2.0-x86_64-pc-windows-msvc\\zword.exe",
+ "zword_root": "%USERPROFILE%\\Tools\\zword",
+ "codex": "%SAUD_CODEX_DIR%",
+ "strikeforce_root": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test",
+ "autoconverter_dir": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp",
+ "find_functions": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\ps3recomp\\tools\\find_functions.py",
+ "workspace_roots": [
+  "%SAUD_CODEX_DIR%\\SAUD_PS3_AutoConverter_work",
+  "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp"
+ ],
+ "strikeforce_elf": "%SAUD_CODEX_DIR%\\2026-10-28\\task\\strikeforce_elf_probe\\EBOOT.elf",
+ "_comment_registry": "[generic 2026-12-10] games are data in registry_file (hub_games_registry.json). strikeforce_root / strikeforce_elf are kept for older tools and are read only when there is no registry file.",
+ "registry_file": "hub_games_registry.json",
+ "ps3recomp_dir": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\ps3recomp"
+}

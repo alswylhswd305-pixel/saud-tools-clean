@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Optional, OFF by default: read-only pass-through to a running bethington/ghidra-mcp server (Apache-2.0) at 127.0.0.1.
 

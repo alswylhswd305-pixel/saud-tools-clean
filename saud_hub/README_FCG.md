@@ -114,19 +114,19 @@ recompiled game code.
 
 ---
 
-## بالعربي (مختصر)
+## Short summary
 
-**لعبة الاتصال الأول** برنامج ويندوز يرسم كل دالة في نسخة Strikeforce المحوّلة بـ ps3recomp كنقطة، وكل استدعاء كخط بين
-نقطتين. اضغط على أي نقطة لترى من يستدعيها، وماذا تستدعي، واسمًا مقترحًا، وشرحًا قصيرًا.
+**First Connection Game** is a Windows program that draws every function of the Strikeforce build recompiled with ps3recomp as a dot,
+and every call as a line between two dots. Click any dot to see who calls it, what it calls, a suggested name and a short explanation.
 
-- **أخضر**: تعمل ومفهومة (اسم حقيقي، أو اسم أعطيته أنت، أو ملاحظة VERIFIED).
-- **أصفر**: تعمل حسب علمنا، لكن الاسم تخمين.
-- **أحمر**: معطلة، أو بديل فارغ (stub)، أو سبب تعليق.
+- **Green**: working and understood (a real name, a name you gave it, or a VERIFIED note).
+- **Yellow**: working as far as we know, but the name is a guess.
+- **Red**: broken, an empty stub, or a cause of a hang.
 
-**التشغيل:** اضغط مرتين على `START_FCG.bat`. للتجربة بدون اللعبة: `START_DEMO.bat`. يحتاج Python 3.10 أو أحدث فقط.
+**Start:** double-click `START_FCG.bat`. To try it without the game: `START_DEMO.bat`. It needs only Python 3.10 or newer.
 
-كل لون يأتي مع سببه ومن أي ملف وسطر جاء. الأسماء والألوان والملاحظات التي تحفظها تُخزَّن في `index.db` نفسه الذي
-يستخدمه `sf_explorer.py`. البرنامج يعمل على جهازك فقط ولا يرسل شيئًا للإنترنت.
+Every colour comes with its reason and the file and line it came from. Names, colours and notes you save are stored in the same
+`index.db` that `sf_explorer.py` uses. The program runs only on your computer and sends nothing to the internet.
 
 ## Part Switch (this copy only)
 

@@ -1,0 +1,91 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
+# Dynasty Warriors: Strikeforce (BLUS30471) - second game of the portable template. Created 2026-12-13 by READ-ONLY discovery on Saud's PC.
+# Every non-empty path below was checked to EXIST on disk. A value left '' is NOT PRESENT on disk (or not built yet); nothing was guessed.
+# Single quotes = TOML literal strings (backslashes are not escapes). Nothing here has been run: no proof / classification run exists for this game.
+# Water/gameplay keywords are left empty on purpose (a category with '' is simply unused); fill them from this game's own function names.
+
+[game]
+title_id = 'BLUS30471'
+title    = 'Dynasty Warriors: Strikeforce'
+key      = 'BLUS30471'   # hub_cache folder name for this game is the plain title id (no ELF hash suffix, unlike BCES00301_c7ac8b)
+
+[paths]
+elf                = '%SAUD_CODEX_DIR%\2026-10-28\task\strikeforce_elf_probe\EBOOT.elf'   # EXISTS. Plain runtime ELF (8627024 bytes, SHA-256 003AA122F6F7EA7B43880A4B2A4F23209382CE2045D9D629EF8A89A34FCCCEC0) - NOT a '_copy': make a side copy before any runner writes next to it
+funcmap            = '%SAUD_WORK_DIR%\saud_ps3_forge\SAUD_Sword_Unified_20261211\hub_cache\BLUS30471\funcmap_result.json'   # EXISTS. Hub result map: 18096 rows, 9645 green / 8451 yellow / 0 red (53.3%) as of 2026-12-10 2:50 PM; no JT/push3 map exists for this game
+labels_scan        = '%SAUD_WORK_DIR%\saud_ps3_forge\SAUD_Sword_Unified_20261211\hub_cache\BLUS30471\funcmap_scan.json'   # EXISTS (56790880 bytes, 2026-12-11)
+recompiled_cpp_dir = '%SAUD_CODEX_DIR%\ps3recomp-v020-test\port\recompiled'   # EXISTS (36 files: ppu_recomp_000..N.cpp + ppu_recomp.h; also .orig/.sfdbg variants - the runner must only read ppu_recomp_*.cpp)
+rc_exe             = '%SAUD_CODEX_DIR%\ps3recomp-v020-test\sfauto\exe_copies\rc18_menu\MyGameRecomp.exe'   # EXISTS. rc18_menu build named in generic_work_20261210\cache_after\BLUS30471\funcmap_inputs.json
+
+[funcmaps]
+push3_map      = ''   # NOT PRESENT: no push3 map exists for this game; '' = the runners start from original_map (a copy), no crash
+original_map   = '%SAUD_WORK_DIR%\saud_ps3_forge\SAUD_Sword_Unified_20261211\hub_cache\BLUS30471\funcmap_result.json'   # EXISTS. Same file as paths.funcmap (read-only reference)
+push3_attempts = ''   # NOT PRESENT: no attempts log for this game yet (empty on purpose)
+
+[p4]   # pass 1. '' = universal defaults: code runners\og_portable, side map work\BLUS30471\p4_og (a COPY of the starting map), results work\BLUS30471\p4_out
+og_dir  = ''
+out_dir = ''
+
+[p5]   # pass 2 (defaults: work\BLUS30471\p5_og / p5_out); pass1_map '' = the P4 side map (default chain)
+og_dir    = ''
+out_dir   = ''
+pass1_map = ''
+
+[p6]   # pass 3 / cfg_p6 (defaults: work\BLUS30471\p6_og / p6_out); pass2_map '' = the P5 side map (default chain)
+og_dir    = ''
+out_dir   = ''
+pass2_map = ''
+
+[classify]
+out_dir        = ''
+forge_staged   = ''   # folder that contains the staged "forge" package
+forge_config   = ''   # forge config toml of this game
+split_half1    = ''   # yellow-set split halves (json with "functions")
+split_half2    = ''
+salem_analysis = ''   # json with "classes" ({"classes": {}} if there is no earlier analysis)
+expected_yellow_count = 0   # sanity check of the yellow set size (0 = skip)
+
+[ghidra]
+home         = '%USERPROFILE%\Tools\Ghidra\ghidra_12.2_PUBLIC'   # EXISTS (same install as BCES00301)
+java_home    = '%USERPROFILE%\Tools\jdk-25\jdk-25.0.5.1+2'   # EXISTS (same JDK as BCES00301)
+project_src  = ''   # NOT PRESENT: the Ghidra projects found on disk belong to Ratchet (ratchet_jt); none was found for BLUS30471
+project_dir  = ''
+project_name = ''
+program      = ''
+
+[hub_tools]   # used by runners/og_portable/*: hub_funcmap.py folder, saud_name_verify.py folder, optional verified jump tables json
+hub_dir         = '%SAUD_WORK_DIR%\ratchet_fixall_20261211\hub'   # EXISTS
+name_verify_dir = '%SAUD_WORK_DIR%\name_verify_20261210'   # EXISTS
+verified_tables = ''   # NONE: no hand-verified jump-table json exists for this game; '' makes overnight_cfg5 skip that fallback
+
+[notes]
+sjlj_header = ''   # optional free text: where this game's setjmp/longjmp lifted-call header is, if any
+
+# Evidence categories: lower-case regexes, FIRST MATCH WINS (top = highest priority). '' = category off.
+# The generic PS3 categories are prefilled; 'water' and 'gameplay' are game-specific -> fill them with this game's words.
+[classification.keywords]
+water = ''
+reflection = 'reflect|refract|mirror|envmap|cubemap'
+particle_fx = 'particle|emitter|fxv|\bfx\b|fxupdate|effect|spark|smoke|explosion|debris|decal|trail'
+render_gpu = 'gcm|pushbuffer|shader|texture|render|\bdraw|vertex|rsx|framebuffer|bucketer|\bigg|resc|videoout|display'
+audio = 'audio|sound|synth|mp3|\bwave\b|riff|voice|reverb|\bsfx|music|bcc|atrac|mixer|msaudio|scream|sceamem'
+lua_script = 'tolua|\blua|lua_|script'
+ui_anark = 'anark|\bhud\b|menu|font|\bui\b|widget'
+jobs_spu = 'wwsjob|jobapi|joblist|commandlist|spurs|\bspu|\bjob'
+memory = 'alloc|heap|\bpool|memory|malloc|mmapper|\bfree\b'
+file_io = 'cellfs|fopen|\bfile|directory|savedata|\bfs\b|\.pak|\.dat|\bfios::'
+compression = 'zlib|inflate|deflate|edgezlib|lzma|huffman'
+input = 'cellpad|\bpad\b|keyboard|mouse'
+thread_sync = 'lwmutex|mutex|\bcond\b|semaphore|ppu_thread|\bsync\b|event_queue|rwlock'
+network = '\bnet\b|socket|http|\bnp\b|scenp'
+libc_runtime = 'printf|scanf|strto|locale|ctype|\(null\)|hjltzlv|atexit|errno|stdout|stderr|tls'
+gameplay = ''
+system = 'sysutil|sys_process|game_process|prx|\btime\b|system_time|callback'
+
+# Functions you already proved by hand (optional). Copy the block for each one. addr = hex string.
+# [[classification.seed_labels]]
+# addr     = '0x00000000'
+# name     = 'printf'
+# detail   = 'printf(fmt, ...) to stdout'
+# category = 'libc_runtime'
+

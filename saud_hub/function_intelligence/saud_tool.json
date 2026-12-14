@@ -1,0 +1,44 @@
+{
+ "license": "AGPL-3.0-or-later",
+ "_license": "AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial",
+ "name": "SAUD Function Intelligence & Pre-Launch Advisor",
+ "id": "saud_function_intelligence",
+ "version": "2.0",
+ "entry": "../saud_function_intelligence.py",
+ "ui": "../START_FUNCTION_INTELLIGENCE.bat",
+ "tests": "../test_saud_function_intelligence.py",
+ "permission_level": [1, 2],
+ "permission_note": "Level 1 discovery + Level 2 understanding/diagnosis and pre-launch advice only. Read-only on game builds, GAME_LOCK.txt, and sources. Writes only knowledge/functions.db (including attempt_ledger), knowledge/reports/, knowledge/sandbox/ (its own single-function test exes), and session advice.md + advice.json. Advises only; stops at approval gate; no game build, no game launch.",
+ "scope": [
+  "understand yellow functions and classify by role",
+  "detect the same code across games (normalized code hash)",
+  "prove roles with single-function sandbox tests of real lifted C",
+  "read newest session data (gamewatch, RenderDoc, profiler, error logs, FPS/GPU, GAME_LOCK, fix_memory.json)",
+  "produce prioritized pre-launch advice list (max 10 items) with approval gate",
+  "maintain Attempt Ledger and block any fix with 3 failures"
+ ],
+ "inputs": {
+  "game": "hub_cache/<KEY>/fcg_config.json",
+  "sources": "ppu_recomp_*.cpp (read-only)",
+  "profiles": "sf_sampler profile_*.txt (via fcg_engine or session)",
+  "live_hits": "saud_func_hits*.txt (command: hits)",
+  "session": "salem_side/gamewatch_sessions/<latest>_<GAME>/ (summary.json, window.csv, timeline.jsonl, game.log, shots/)",
+  "renderdoc": "session or archived .rdc / export_log.txt / scan.json / color_*.png (read-only)",
+  "knowledge": "hub_cache/fix_memory.json, learned/known_patterns.json, inspectors/physics/physics_profiles/<GAME>.json"
+ },
+ "outputs": {
+  "db": "knowledge/functions.db (func_hash, knowledge, verdict, evidence, runs, attempt_ledger)",
+  "report": "knowledge/reports/<GAME>_<YYYYMMDD_HHMM>.json",
+  "advice": "<session_dir>/advice.md and <session_dir>/advice.json"
+ },
+ "commands": {
+  "advise": "python saud_function_intelligence.py advise --game BCES00301 [--session DIR] [--json]",
+  "ledger": "python saud_function_intelligence.py ledger --game BCES00301 [--json]",
+  "log_attempt": "python saud_function_intelligence.py log-attempt --game BCES00301 --problem P --fix F --sha SHA --result fail",
+  "run": "python saud_function_intelligence.py run --game BLUS30471 --top 100",
+  "summary": "python saud_function_intelligence.py summary --game BLUS30471",
+  "func": "python saud_function_intelligence.py func --game BLUS30471 0x000E6748",
+  "hits": "python saud_function_intelligence.py hits --game BCES00301_c7ac8b FILE",
+  "ui": "python saud_function_intelligence.py ui --game BLUS30471"
+ }
+}

@@ -1,0 +1,256 @@
+{
+ "tool": "fcg_partswitch water boundary",
+ "profile": "BCES00301",
+ "switch": {
+  "id": "DECKSKIP2",
+  "name": "Both deck-surface passes skipped: SAUD_SKIP_FP on fp 0x01383941 AND 0x01387E81 (same 71-vertex 177-index mesh, RenderDoc op396)",
+  "env": {
+   "SAUD_SKIP_FP": "0x01383941,0x01387E81"
+  },
+  "source": "BCES00301\\cl1\\src\\saud_rsx_skipfp_list.inc:1 (side copy BCES00301\\cl1\\src\\saud_rsx_commands_bces00301_m.c, exe cl1m only; shared runtime untouched)",
+  "family": "depth/order (removes both passes of the layer drawn over the deck so what is under it shows)",
+  "proof_line": "[saud-skipfp] ON: draws with fragment program 0x01387E81"
+ },
+ "out_dir": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\sfauto\\tools\\saud_hub\\partswitch_results\\20261208_135539_water_aba_DECKSKIP2",
+ "made": "2026-12-08T13:55:39",
+ "timezone": "Asia/Kuwait (PC clock)",
+ "runs": {
+  "A1": {
+   "tag": "wb12081355_a1",
+   "exit": 0,
+   "elapsed_s": 152.3,
+   "result_file": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\ab_E_inf3\\result_wb12081355_a1.json",
+   "result_exists": true,
+   "sampler_error": null,
+   "env": {}
+  },
+  "B": {
+   "tag": "wb12081355_b_deckskip2",
+   "exit": 0,
+   "elapsed_s": 152.3,
+   "result_file": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\ab_E_inf3\\result_wb12081355_b_deckskip2.json",
+   "result_exists": true,
+   "sampler_error": null,
+   "env": {
+    "SAUD_SKIP_FP": "0x01383941,0x01387E81"
+   }
+  },
+  "A2": {
+   "tag": "wb12081355_a2",
+   "exit": 0,
+   "elapsed_s": 152.3,
+   "result_file": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\ab_E_inf3\\result_wb12081355_a2.json",
+   "result_exists": true,
+   "sampler_error": null,
+   "env": {}
+  }
+ },
+ "spots": {
+  "A1": {
+   "inside": {
+    "id": "inside",
+    "expect": "dry",
+    "reached": true,
+    "t": [
+     114.063,
+     125.911
+    ],
+    "pos_x": 32.255,
+    "pos_y": 41.044,
+    "pos_z": 43.25,
+    "flag_values": [
+     41.015,
+     41.045
+    ],
+    "flag_kind": "proxy: pos_y below 40.4 (no game water flag found)",
+    "game_in_water": false,
+    "shot_t": 120.0,
+    "shot": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\ab_E_inf3\\wb12081355_a1_shots\\wb12081355_a1_120s_client.png",
+    "water_pct": 73.19,
+    "mean_luma": 181.1,
+    "water_pct_one_shot": 73.19,
+    "water_pct_each": [
+     [
+      116.0,
+      44.61
+     ],
+     [
+      118.0,
+      20.55
+     ],
+     [
+      120.0,
+      73.19
+     ],
+     [
+      122.0,
+      73.58
+     ],
+     [
+      124.0,
+      73.94
+     ]
+    ],
+    "water_pct_how": "median of 5 pictures in the window",
+    "water_visible": true,
+    "verdict": "rendering: water is visible, the game says dry",
+    "box": [
+     0.15,
+     0.72,
+     0.85,
+     0.97
+    ]
+   },
+   "outside": {
+    "id": "outside",
+    "expect": "wet",
+    "reached": false,
+    "verdict": "unknown: the spot was not reached in this run",
+    "box": [
+     0.0,
+     0.5,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "B": {
+   "inside": {
+    "id": "inside",
+    "expect": "dry",
+    "reached": true,
+    "t": [
+     114.082,
+     125.933
+    ],
+    "pos_x": 31.177,
+    "pos_y": 41.03,
+    "pos_z": 46.087,
+    "flag_values": [
+     41.015,
+     41.045
+    ],
+    "flag_kind": "proxy: pos_y below 40.4 (no game water flag found)",
+    "game_in_water": false,
+    "shot_t": 120.0,
+    "shot": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\ab_E_inf3\\wb12081355_b_deckskip2_shots\\wb12081355_b_deckskip2_120s_client.png",
+    "water_pct": 56.97,
+    "mean_luma": 165.2,
+    "water_pct_one_shot": 64.29,
+    "water_pct_each": [
+     [
+      116.0,
+      44.44
+     ],
+     [
+      118.0,
+      12.31
+     ],
+     [
+      120.0,
+      64.29
+     ],
+     [
+      122.0,
+      56.97
+     ],
+     [
+      124.0,
+      59.22
+     ]
+    ],
+    "water_pct_how": "median of 5 pictures in the window",
+    "water_visible": true,
+    "verdict": "rendering: water is visible, the game says dry",
+    "box": [
+     0.15,
+     0.72,
+     0.85,
+     0.97
+    ]
+   },
+   "outside": {
+    "id": "outside",
+    "expect": "wet",
+    "reached": false,
+    "verdict": "unknown: the spot was not reached in this run",
+    "box": [
+     0.0,
+     0.5,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "A2": {
+   "inside": {
+    "id": "inside",
+    "expect": "dry",
+    "reached": true,
+    "t": [
+     114.079,
+     125.923
+    ],
+    "pos_x": 31.452,
+    "pos_y": 41.034,
+    "pos_z": 45.481,
+    "flag_values": [
+     41.031,
+     41.045
+    ],
+    "flag_kind": "proxy: pos_y below 40.4 (no game water flag found)",
+    "game_in_water": false,
+    "shot_t": 120.0,
+    "shot": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\ab_E_inf3\\wb12081355_a2_shots\\wb12081355_a2_120s_client.png",
+    "water_pct": 19.58,
+    "mean_luma": 111.5,
+    "water_pct_one_shot": 24.84,
+    "water_pct_each": [
+     [
+      116.0,
+      19.58
+     ],
+     [
+      118.0,
+      51.21
+     ],
+     [
+      120.0,
+      24.84
+     ],
+     [
+      122.0,
+      16.25
+     ],
+     [
+      124.0,
+      16.89
+     ]
+    ],
+    "water_pct_how": "median of 5 pictures in the window",
+    "water_visible": false,
+    "verdict": "ok: dry and no water visible",
+    "box": [
+     0.15,
+     0.72,
+     0.85,
+     0.97
+    ]
+   },
+   "outside": {
+    "id": "outside",
+    "expect": "wet",
+    "reached": false,
+    "verdict": "unknown: the spot was not reached in this run",
+    "box": [
+     0.0,
+     0.5,
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "verdict": "unknown: a spot was not reached in at least one run",
+ "picture": "water_aba_DECKSKIP2.png"
+}

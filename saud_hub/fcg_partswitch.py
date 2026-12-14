@@ -227,7 +227,7 @@ def take_lock(profile, what, who="Salem"):
     if cur and not cur.lower().startswith("free"):
         raise RuntimeError("GAME_LOCK is taken: " + cur[:200])
     _backup(lock, "pre_salem_partswitch")
-    line = "%s %s (UTC+03:00) %s" % (who, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), what)
+    line = "%s %s (Asia/Kuwait) %s" % (who, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), what)
     with open(lock, "w", encoding="utf-8") as f:
         f.write(line + "\n")
     if _read(lock).strip() != line:        # someone wrote at the same moment
@@ -253,7 +253,7 @@ def chat_note(profile, title, lines):
         return None
     _backup(chat, "pre_salem_partswitch")
     with open(chat, "a", encoding="utf-8") as f:
-        f.write("\n\n## Salem - %s (UTC+03:00) - %s\n" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), title))
+        f.write("\n\n## Salem - %s (Asia/Kuwait) - %s\n" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), title))
         for ln in lines:
             f.write("- " + ln + "\n")
     return chat
@@ -391,8 +391,8 @@ def verdict(dbase, dref_part=None, dref_base=None, area=False, noise=None):
     v = "no visible change" if c < 2 else ("small change" if c < 10 else ("clear change" if c < 35 else "big change"))
     if noise is not None and key in noise and c <= noise[key] * 1.2 + 2:
         v = "within run-to-run noise"
-    ar = {"no visible change": "ما تغيرت الصورة", "small change": "تغير بسيط", "clear change": "تغير واضح",
-          "big change": "تغير كبير", "within run-to-run noise": "نفس فرق التشغيلات العادي"}[v]
+    ar = {"no visible change": "The picture did not change", "small change": "Small change", "clear change": "Clear change",
+          "big change": "Big change", "within run-to-run noise": "Same as the normal difference between runs"}[v]
     out = {"change": v, "change_ar": ar, "metric": key, "value": c}
     if noise is not None and key in noise:
         out["noise"] = noise[key]; out["above_noise"] = round(c - noise[key], 2)
@@ -412,11 +412,11 @@ def _thumb(path, out, w=360):
 
 
 def annotate(base_path, part_path, d, out, en, ar, ref_path=None, area=None, w=560):
-    """Side by side: baseline | part off (| reference); red boxes on the areas that changed, labels EN + AR."""
+    """Side by side: baseline | part off (| reference); red boxes on the areas that changed, labels: English title + English detail line."""
     from PIL import Image, ImageDraw
     paths = [base_path, part_path] + ([ref_path] if ref_path else [])
-    heads = [("baseline (all parts on)", "الأساس: كل الأجزاء شغالة"), (en, ar)] + (
-        [("reference (RPCS3)", "المرجع RPCS3")] if ref_path else [])
+    heads = [("baseline (all parts on)", "Baseline: all parts on"), (en, ar)] + (
+        [("reference (RPCS3)", "Reference: RPCS3")] if ref_path else [])
     ims = []
     for p in paths:
         im = Image.open(p).convert("RGB"); h = int(im.size[1] * w / im.size[0]); ims.append(im.resize((w, h), Image.BILINEAR))
@@ -444,7 +444,7 @@ def annotate(base_path, part_path, d, out, en, ar, ref_path=None, area=None, w=5
             dr.rectangle([x + x0 * w, top + y0 * ih, x + x1 * w - 1, top + y1 * ih - 1], outline=(227, 179, 65), width=2)
     line_en = "changed vs baseline: %.1f%% of pixels, mean %.1f  (red = changed area, yellow = bad area)" % (d["changed_pct"], d["mean_abs"])
     dr.text((6, H + top + 4), line_en, fill=(201, 209, 217), font=f2)
-    la = shape_arabic("الأحمر = المكان اللي تغير لما انطفى الجزء")
+    la = "Red = the area that changed when the part was switched off"
     try:
         tw = dr.textlength(la, font=f2)
     except Exception:
@@ -481,7 +481,7 @@ def analyse(profile, baseline, runs, at=None, match=True, reference=None, area=N
         if bm:
             ref = bm[1]; ref_auto = round(bm[2], 2)
     res = {"tool": "fcg_partswitch", "profile": profile.get("title_id"), "made": datetime.datetime.now().isoformat(timespec="seconds"),
-           "timezone": "UTC+03:00 (PC clock)", "at_s": at, "match": bool(match), "masks": masks, "bad_area": area,
+           "timezone": "Asia/Kuwait (PC clock)", "at_s": at, "match": bool(match), "masks": masks, "bad_area": area,
            "baseline": {"tag": baseline, "t": b[0], "shot": b[1], "meta": run_meta(profile, baseline),
                         "thumb": os.path.basename(_thumb(b[1], os.path.join(out_dir, "thumb_baseline.png")))},
            "reference": None, "noise": None, "parts": [], "out_dir": out_dir}
@@ -532,7 +532,7 @@ def analyse(profile, baseline, runs, at=None, match=True, reference=None, area=N
         safe = re.sub(r"[^A-Za-z0-9_]+", "_", key)
         row["thumb"] = os.path.basename(_thumb(s[1], os.path.join(out_dir, "thumb_%s.png" % safe)))
         en = "%s OFF (%s) t=%ds" % (key, " ".join("%s=%s" % kv for kv in x.get("env", {}).items()) or tag, int(s[0]))
-        ar = "طفينا الجزء: " + (x.get("name_ar") or key)
+        ar = "Part switched off: " + (x.get("name_ar") or key)
         row["annotated"] = os.path.basename(annotate(b[1], s[1], d, os.path.join(out_dir, "annot_%s.png" % safe), en, ar,
                                                      ref_path=ref, area=area))
         res["parts"].append(row)

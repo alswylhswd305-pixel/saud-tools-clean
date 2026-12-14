@@ -1,5 +1,5 @@
 {
- "_copyright": "Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)",
+ "_copyright": "Copyright (C) 2026 the repository owner (see NOTICE)",
  "title": "BLJM60313",
  "game": "Sengoku Musou 3 Z / Samurai Warriors 3 Z",
  "engine": "Koei Tecmo in-house (KT engine); stage objects culled by the SPURS job StageObjVFCull",
@@ -26,23 +26,23 @@
   "SAUD_SKIP_DRAW"
  ],
  "func_hits": "SAUD_FUNC_HITS not present in the SW3Z live exe (string count 0) -> step 5 not available",
- "game_lock": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\GAME_LOCK.txt",
- "runs_dir": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BLJM60313_runs",
- "claude_tools_dir": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\rpcs3_ref",
- "shaders_db": "%USERPROFILE%\\Documents\\Codex\\ps3recomp-v020-test\\sfauto\\tools\\saud_hub\\knowledge\\shaders.db",
+ "game_lock": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\GAME_LOCK.txt",
+ "runs_dir": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BLJM60313_runs",
+ "claude_tools_dir": "%SAUD_CODEX_DIR%\\SAUD_PS3_AutoConverter_work\\rpcs3_ref",
+ "shaders_db": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\sfauto\\tools\\saud_hub\\knowledge\\shaders.db",
  "live": {
   "proc": "SAUD_PS3_BLJM60313.exe",
-  "exe": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\BLJM60313\\build\\SAUD_PS3_BLJM60313.exe",
-  "elf": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\red12_SW3Z\\BLJM60313\\game\\PS3_GAME\\USRDIR\\EBOOT.elf",
-  "game_dir": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\red12_SW3Z\\BLJM60313\\game",
+  "exe": "%SAUD_CODEX_DIR%\\SAUD_PS3_AutoConverter_work\\BLJM60313\\build\\SAUD_PS3_BLJM60313.exe",
+  "elf": "%SAUD_CODEX_DIR%\\SAUD_PS3_AutoConverter_work\\red12_SW3Z\\BLJM60313\\game\\PS3_GAME\\USRDIR\\EBOOT.elf",
+  "game_dir": "%SAUD_CODEX_DIR%\\SAUD_PS3_AutoConverter_work\\red12_SW3Z\\BLJM60313\\game",
   "env": {
    "PS3_DEV_FLASH": "%USERPROFILE%\\Downloads\\rpcs3-v0.0.40-19155-ec989781_win64_msvc\\dev_flash",
    "SPU_INTERP_UNLIFTED": "1"
   }
  },
  "recorded_runs": {
-  "town_fix": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\rpcs3_ref\\town_cull_pc_20261205-155722",
-  "town_off": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\rpcs3_ref\\town_cull_pcoff_20261205-160413"
+  "town_fix": "%SAUD_CODEX_DIR%\\SAUD_PS3_AutoConverter_work\\rpcs3_ref\\town_cull_pc_20261205-155722",
+  "town_off": "%SAUD_CODEX_DIR%\\SAUD_PS3_AutoConverter_work\\rpcs3_ref\\town_cull_pcoff_20261205-160413"
  },
  "known_issues": [
   {

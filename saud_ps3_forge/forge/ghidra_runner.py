@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Runs Ghidra 12.2 headless (Apache-2.0, external program) on a COPY of the Ghidra project inside runs/.
 

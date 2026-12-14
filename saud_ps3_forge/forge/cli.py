@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """SAUD PS3 Forge command line.  python -m forge <scan|verify|decompile|enrich|export|serve> [options]
 
@@ -170,7 +170,7 @@ def cmd_export(ctx, args):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m forge", description="SAUD PS3 Forge %s (Saud Hamad Alsuwailih, Kuwait)" % __version__)
+    ap = argparse.ArgumentParser(prog="python -m forge", description="SAUD PS3 Forge %s" % __version__)
     ap.add_argument("--config", help="path to config.toml")
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("scan", help="readers: ELF + funcmap + CellScope + veneer classes + call graph")

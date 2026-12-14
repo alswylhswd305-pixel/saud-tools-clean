@@ -123,7 +123,7 @@ class T1Scan(unittest.TestCase):
         self.assertFalse(r["complete"])
 
     def test_default_roots_listed(self):
-        rs = [r for r, d in GS.default_roots("C:\\Users\\x")]
+        rs = [r for r, d in GS.default_roots("D:\\Profiles\\x")]
         self.assertTrue(any(r.endswith("ps3recomp-v020-test") for r in rs)); self.assertTrue(any("PS3 Games" in r for r in rs))
         self.assertTrue(any(r.endswith("Desktop") for r in rs)); self.assertTrue(any("dev_hdd0" in r for r in rs))
 

@@ -340,10 +340,10 @@ def store_shaders(db_path, title, tag, vs, fps):
 # ------------------------------------------------------------------------------------------------ report
 def summary_ar(pf, rt=None):
     b = pf["by_state"]["present_but_blocked"]
-    s = f"قبل اللعب: {pf['entries']} مجسم في بيانات المرحلة، {b} محجوب بسبب البيانات، " \
-        f"{pf['by_state']['camera_dependent']} يعتمد على الكاميرا، {pf['by_state']['unknown']} غير معروف."
+    s = f"Before play: {pf['entries']} objects in the stage data, {b} blocked because of the data, " \
+        f"{pf['by_state']['camera_dependent']} camera-dependent, {pf['by_state']['unknown']} unknown."
     if rt:
-        s += f" أثناء اللعب: {rt['objects_seen_in_view']} انشاف بالكاميرا، و{len(rt['blocked_but_seen'])} من المحجوبين انشاف (لازم صفر)."
+        s += f" During play: {rt['objects_seen_in_view']} seen by the camera, and {len(rt['blocked_but_seen'])} of the blocked ones were seen (must be zero)."
     return s
 
 
@@ -382,7 +382,7 @@ def write_report(rep, out):
     pf = rep["preflight"]; rt = rep.get("runtime")
     blocked = [o for o in pf["objects"] if o["state"] == "present_but_blocked"]
     L = [f"# Hidden Object Detector - {rep['title']} - {rep.get('tag', '')}", "",
-         f"Summary (AR): {rep['summary_ar']}", "",
+         f"Summary: {rep['summary_ar']}", "",
          f"- Input: {rep['input']}", f"- Loader layout model: {pf['layout']}",
          f"- Scene: {pf['jobs']} cull jobs, {pf['entries']} objects, counts {pf['counts']}",
          f"- Pre-flight: {pf['by_state']}"]
@@ -408,7 +408,7 @@ def write_report(rep, out):
     img = '<img src="map_before_play.png" style="max-width:900px">' if os.path.isfile(os.path.join(out, "map_before_play.png")) else ""
     h = (f"<html><head><meta charset='utf-8'><title>Hidden objects {html.escape(rep['title'])}</title></head>"
          f"<body style='font-family:Segoe UI;background:#111;color:#eee'><h2>Map before play - {html.escape(rep['title'])} "
-         f"({html.escape(rep.get('tag', ''))})</h2><p dir='rtl' style='font-size:18px'>{html.escape(rep['summary_ar'])}</p>"
+         f"({html.escape(rep.get('tag', ''))})</h2><p dir='ltr' style='font-size:18px'>{html.escape(rep['summary_ar'])}</p>"
          f"<p>Pre-flight: {html.escape(json.dumps(pf['by_state']))}</p>"
          + (f"<p>Runtime: {html.escape(json.dumps(rt['by_state_after']))}</p>" if rt else "")
          + f"{img}<table border=1 cellspacing=0 cellpadding=3><tr><th>id</th><th>center</th><th>size</th><th>cause</th>"

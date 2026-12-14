@@ -137,7 +137,7 @@ class T(unittest.TestCase):
             jp, hp = H.write_report(rep, d)
             r = json.load(open(jp, encoding="utf-8"))
             self.assertEqual(r["preflight"]["by_state"]["present_but_blocked"], 21)
-            self.assertTrue(r["summary_ar"].startswith("قبل اللعب"))
+            self.assertTrue(r["summary_ar"].startswith("Before play"))
             self.assertTrue(os.path.isfile(os.path.join(d, "map_before_play.png")))
             self.assertIn("8_level3_only", r["checklist"])
         finally:

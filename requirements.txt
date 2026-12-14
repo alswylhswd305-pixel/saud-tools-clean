@@ -5,3 +5,4 @@ requests>=2.31      # hub_modelrouter (local Ollama HTTP)
 psutil>=5.9         # process checks (hub_live, gamewatch)
 pywin32>=306; sys_platform == "win32"   # win32gui window capture (Windows only)
 # tkinter (file dialogs) ships with the python.org installers; on Linux install your distro's python3-tk.
+capstone>=5.0      # saud_ps3_forge/tools/fdis.py (read-only PowerPC disassembly)

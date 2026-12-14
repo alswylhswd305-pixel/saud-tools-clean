@@ -84,7 +84,7 @@
     0.85,
     0.97
    ],
-   "label_ar": "داخل السفينة (لازم ناشف)",
+   "label_ar": "Inside the ship (must be dry)",
    "reviewed_visible": {
     "value": true,
     "source": "RATCHET_PROGRESS.md:780-781 (A1/B/A2 sheets of run wb12080939: same bright speckled water-look at 114-126 s) and :997-998 (run wb12081355: floor looks the same in A, B and A again)",
@@ -105,7 +105,7 @@
     1.0,
     1.0
    ],
-   "label_ar": "برا السفينة (لازم مبلل)"
+   "label_ar": "Outside the ship (must be wet)"
   }
  },
  "subsystems": {
@@ -152,14 +152,14 @@
    "times_worked": 5,
    "what_is_known": "RenderDoc: one draw eid 10049 writes the water look over the deck; DECKFP no effect, DECKSKIP and DECKSKIP2 (both deck fragment programs skipped) do not change the look; height proxy says dry in every run -> 'rendering' (own-simulation judge, no RPCS3 sim reference). Claude's next step: RenderDoc pixel history on one deck pixel.",
    "sources": [
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:736",
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:737",
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:769",
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:787",
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:790",
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:895",
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:997",
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:1000",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:736",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:737",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:769",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:787",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:790",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:895",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:997",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:1000",
     "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:1348",
     "SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md:1377"
    ]
@@ -174,7 +174,7 @@
    "times_worked": 2,
    "what_is_known": "learn1 scanned only 18 MB (unusable); learn2 found the position (0x479C4370) but Ratchet never entered water on that route.",
    "sources": [
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:738",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:738",
     "partswitch_profiles\\BCES00301.json water_boundary.flag.note"
    ]
   },
@@ -191,8 +191,8 @@
    "times_worked": 3,
    "what_is_known": "no run met pos_y < 40.4 with pos_y > 30 after 100 s; 'outside stays wet' is unchecked.",
    "sources": [
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:791",
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:999"
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:791",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:999"
    ]
   },
   {
@@ -205,7 +205,7 @@
    "status": "handled in tools (valid_above 30)",
    "times_worked": 1,
    "sources": [
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:795",
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:795",
     "partswitch_profiles\\BCES00301.json water_boundary.flag.valid_note"
    ]
   },
@@ -218,7 +218,7 @@
    "status": "known limit: pictures stay the evidence",
    "times_worked": 2,
    "sources": [
-    "%USERPROFILE%\\Documents\\Codex\\RATCHET_PROGRESS.md:899"
+    "%SAUD_CODEX_DIR%\\RATCHET_PROGRESS.md:899"
    ]
   }
  ]

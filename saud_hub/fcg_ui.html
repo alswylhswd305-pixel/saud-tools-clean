@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)
+<!-- Copyright (C) 2026 the repository owner (see NOTICE)
      SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial
      First Connection Game -- the window of the function map (served by fcg_app.pyw, no external files). -->
 <html lang="en">
@@ -155,6 +155,18 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
 #dropHint{display:none;position:fixed;inset:12px;border:3px dashed var(--accent);border-radius:16px;z-index:70;background:#0d1117cc;align-items:center;justify-content:center;font-size:22px;pointer-events:none}
 #psBig{display:none;position:fixed;inset:0;background:#000d;z-index:57;align-items:center;justify-content:center;cursor:zoom-out}
 #psBig img{max-width:98vw;max-height:96vh}
+
+/* [settings_clean 2026-12-14] developer mode + user settings panel */
+body:not(.devmode) .devonly{display:none!important}
+#setPanel{position:fixed;inset:0;background:#0d1117e6;z-index:60;display:none;align-items:center;justify-content:center}
+#setPanel .box{direction:ltr;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 24px;min-width:560px;max-width:760px;max-height:86vh;overflow:auto;font-size:15px}
+#setPanel h2{margin:0 0 12px}
+#setPanel .srow{border-top:1px solid var(--line);padding:12px 0}
+#setPanel .stitle{font-weight:bold;font-size:16px}
+#setPanel .shelp{color:var(--muted);font-size:13px;margin-top:3px}
+#setPanel .mono{direction:ltr;text-align:left;unicode-bidi:embed}
+#setPanel .recent button{display:block;width:100%;text-align:left;margin-top:6px}
+#setPanel input[type=text]{direction:ltr;text-align:left;min-width:330px}
 </style>
 </head>
 <body>
@@ -175,15 +187,16 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
       <div class="bar" title="share of functions per colour"><i id="bG" style="background:var(--g)"></i><i id="bY" style="background:var(--y)"></i><i id="bR" style="background:var(--r)"></i><i id="bD" style="background:var(--d)"></i></div>
       <span id="pct" class="muted"></span>
       <span id="fmLive" class="muted" title="Colours come from the funcmap result (identified by a rule + 5 byte checks). Updates by itself."></span>
-<button id="fmRun" style="display:none" title="Runs hub_funcmap on this game in the background (the window stays usable). Writes only hub_cache/&lt;game&gt;/funcmap_result.json.">Run Function Identification</button>
-      <button id="btnChanged" title="What changed: timeline of functions that turned green / yellow / red, from the funcmap log">What changed</button>
+<button id="fmRun" class="devonly" style="display:none" title="Runs hub_funcmap on this game in the background (the window stays usable). Writes only hub_cache/&lt;game&gt;/funcmap_result.json.">Run Function Identification</button>
+      <button id="btnChanged" class="devonly" title="What changed: timeline of functions that turned green / yellow / red, from the funcmap log">What changed</button>
       <button id="btnHub" title="Games: pick a game, open/drop a file, original vs converted, AutoConverter, screenshot to functions, live (G)">Games</button>
-      <button id="btnPS" title="Part Switch: switch off one part of the game at a time and compare the picture (P)">Part Switch</button>
-<button id="btnRA" title="Run All for the selected game: AutoConverter (only if missing), funcmap v2.2, Zword, refresh; optional سند review and Play (R)">Run All</button>
+      <button id="btnPS" class="devonly" title="Part Switch: switch off one part of the game at a time and compare the picture (P)">Part Switch</button>
+<button id="btnRA" title="Run All for the selected game: AutoConverter (only if missing), funcmap v2.2, Zword, refresh; optional Hermes review and Play (R)">Run All</button>
 <button id="btnLG" title="Live Game: pre-launch checks, Play, then watch the play log live (changes go into the NEXT build)">&#9876; Live Game</button>
-<button id="btnLive" title="Live panel: work processes, CPU, RAM, FPS (read-only, every 3 s) (V)">Live</button>
-<button id="btnSanad" title="سند / Hermes: status and questions (read-only status; questions only when Hermes is already running)">سند</button>
-<button id="btnZw" title="Zword: run the Zword analyser on this game's ELF copy and mark the functions it finds on the map (Z)">Zword<span id="zwCount" class="muted"></span></button>
+<button id="btnLive" class="devonly" title="Live panel: work processes, CPU, RAM, FPS (read-only, every 3 s) (V)">Live</button>
+<button id="btnSanad" class="devonly" title="Ask your local AI agent (Hermes): status and questions (read-only status; questions only when Hermes is already running)">Hermes (Local AI)</button>
+<button id="btnZw" class="devonly" title="Zword: run the Zword analyser on this game's ELF copy and mark the functions it finds on the map (Z)">Zword<span id="zwCount" class="muted"></span></button>
+      <button id="btnSet" title="Settings">&#9881; Settings</button>
       <button id="btnHelp" title="Help (?)">?</button>
     </div>
   </header>
@@ -194,9 +207,9 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
       <div id="tools">
         <button id="btn3d" title="3D orbit view: left-drag = rotate 360°, wheel = zoom, right-drag or Shift+drag = pan, double-click empty space or Fit = reset (key 3)">3D</button>
         <button id="btnFit" title="Fit the whole map (F)">Fit</button>
-        <button id="btnLinks" title="Draw every link (L)">All links</button>
-        <span class="seg"><button id="lyAddr" class="on" title="Functions in address order: one module = one blob">Address layout</button><button id="lyCalls" title="Pull connected functions together (runs once, then saved)">Calls layout</button></span>
-        <button id="btnRebuild" title="Re-scan the sources and evidence files">Rebuild</button>
+        <button id="btnLinks" class="devonly" title="Draw every link (L)">All links</button>
+        <span class="seg devonly"><button id="lyAddr" class="on" title="Functions in address order: one module = one blob">Address layout</button><button id="lyCalls" title="Pull connected functions together (runs once, then saved)">Calls layout</button></span>
+        <button id="btnRebuild" class="devonly" title="Re-scan the sources and evidence files">Rebuild</button>
       </div>
       <div id="legend">
         <div class="k"><span class="dot s0"></span>working and understood</div>
@@ -216,6 +229,24 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
     <aside id="panel"></aside>
   </main>
 </div>
+
+<!-- [settings_clean 2026-12-14] user Settings panel -->
+<div id="setPanel"><div class="box">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>Settings</h2><button id="setClose">Close</button></div>
+  <div class="srow"><label class="stitle"><input type="checkbox" id="setBackup"> Backup before converting</label>
+    <div class="shelp">Before the program opens the converter window for any game, it copies the original game files (read-only) into a backup folder with the date and time. The original files are never moved or changed.</div>
+    <div class="shelp">Backups go to: <span class="mono" id="setBkRoot"></span> <span id="setBkCount"></span></div></div>
+  <div class="srow"><div class="stitle">Game folder</div>
+    <div class="shelp">The folder where converted games are saved.</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><input type="text" id="setFolder" placeholder="(converter default)"><button id="setBrowse">Browse...</button><button id="setFolderSave" class="on">Save</button><button id="setFolderClear">Clear</button></div>
+    <div class="shelp" id="setFolderNote"></div></div>
+  <div class="srow"><div class="stitle">Recent games</div>
+    <div class="shelp">The last 5 games you selected or opened for conversion. Click a game to open it again.</div>
+    <div class="recent" id="setRecent"></div></div>
+  <div class="srow"><label><input type="checkbox" id="setDev"> Developer mode</label>
+    <div class="shelp">Shows the developer tools: Zword, Rebuild, What changed, Part Switch, Live, Hermes, All links, Address/Calls layout, Run Function Identification.</div></div>
+  <div class="shelp" id="setNote" style="margin-top:6px"></div>
+</div></div>
 <div id="overlay"><div class="box"><div class="big">First Connection Game</div><div id="ovText" class="muted" style="margin-top:6px">Starting…</div><div class="prog"><i id="ovBar"></i></div><div id="ovWarn"></div></div></div>
 <div id="help" style="position:fixed;inset:0;background:#0d1117e6;z-index:55;align-items:center;justify-content:center"><div class="box" style="background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 24px">
   <div class="big" style="font-size:20px">How to play</div>
@@ -270,9 +301,9 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-b
   <div class="muted" style="margin-top:8px">The AutoConverter and the game are separate programs: Run All only opens the AutoConverter window when the game has no converter output, and Play is off by default. Counts are measured, not "% playable".</div>
 </div></div>
 <div id="sn"><div class="wrap">
-  <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>سند / Hermes</h2><div class="muted">Read-only status. SAUD Sword never starts, stops or edits Hermes.</div></div><button id="snClose">Close</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><div><h2>Hermes - Local AI</h2><div class="muted">Read-only status. SAUD Sword never starts, stops or edits Hermes.</div></div><button id="snClose">Close</button></div>
   <div id="snStat" style="margin-top:8px">loading…</div>
-  <h3>Ask سند</h3><textarea id="snQ" placeholder="your question"></textarea>
+  <h3>Ask Hermes</h3><textarea id="snQ" placeholder="your question"></textarea>
   <label><input type="checkbox" id="snCtx" checked> add the current Run All summary as context</label>
   <div style="margin-top:6px"><button id="snAsk" class="on">Ask</button> <span id="snNote" class="muted"></span></div>
   <pre id="snA"></pre>
@@ -1280,7 +1311,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "?") $("help").style.display = "flex";
   else if ((e.key === "p" || e.key === "P") && !STATIC) psOpen();
   else if ((e.key === "g" || e.key === "G") && !STATIC) hubOpen();
-  else if ((e.key === "z" || e.key === "Z") && !STATIC) zwOpen();
+  else if ((e.key === "z" || e.key === "Z") && !STATIC && document.body.classList.contains("devmode")) zwOpen();
   else if ((e.key === "v" || e.key === "V") && !STATIC) lvToggle();
   else if ((e.key === "r" || e.key === "R") && !e.ctrlKey && !STATIC) raOpen();
   else if (e.key === "Backspace") { e.preventDefault(); back(); }
@@ -1344,7 +1375,7 @@ function psShow(R) {
       <td>t=${p.t}s${p.matched_from != null ? `<div class="muted">lined up (same time ${p.matched_from}s)</div>` : ""}</td>
       <td>${d.changed_pct}% <span class="muted">(mean ${d.mean_abs})</span></td><td>${d.area_changed_pct != null ? d.area_changed_pct + "%" : "-"}</td>
       <td>${rf ? rf.changed_pct + "%" + (v.closer_to_reference_by != null ? `<div class="${v.closer_to_reference_by > 0 ? "ok" : "muted"}">closer by ${v.closer_to_reference_by}</div>` : "") : "-"}</td>
-      <td>${esc(v.change)}${v.above_noise != null ? `<div class="muted">above noise: ${v.above_noise}</div>` : ""}<div dir="rtl">${esc(v.change_ar)}</div></td>
+      <td>${esc(v.change)}${v.above_noise != null ? `<div class="muted">above noise: ${v.above_noise}</div>` : ""}<div dir="ltr">${esc(v.change_ar)}</div></td>
       <td><img class="th" src="${psImg(rn, R.baseline.thumb)}"></td><td><img class="th" src="${psImg(rn, p.thumb)}"></td>
       <td><img class="th" src="${psImg(rn, p.annotated)}"></td></tr>`;
   }
@@ -1428,7 +1459,7 @@ $("zwShow").onchange = e => { S.zwShow = e.target.checked; $("zwLegend").style.d
 if (STATIC) $("btnZw").style.display = "none";
 
 
-// ---------------------------------------------------------------- [sword] recount, Run All, Live, سند, Live Game
+// ---------------------------------------------------------------- [sword] recount, Run All, Live, Hermes, Live Game
 const SW = {lvT: null, raT: null, lgT: null, zwT: null, recounting: false, lastRecount: null};
 const N0 = x => (x == null ? "-" : Number(x).toLocaleString("en-US"));
 const fmtS = s => s == null ? "" : (s < 60 ? s.toFixed(1) + " s" : Math.floor(s / 60) + " min " + Math.round(s % 60) + " s");
@@ -1505,7 +1536,7 @@ $("raStart").onclick = async () => {
   try { const st = await api("/api/runall/start", {confirm: true, steps}); RA_LAST = "running"; raRender(st); clearInterval(SW.raT); SW.raT = setInterval(raPoll, 1500); } catch (e) { toast(e.message, true); }
 };
 $("raStop").onclick = async () => { try { raRender(await api("/api/runall/stop", {})); toast("Run All stops after the current step"); } catch (e) { toast(e.message, true); } };
-// ---- سند / Hermes
+// ---- Hermes (Local AI)
 async function snOpen() {
   $("sn").style.display = "block";
   let r; try { r = await api("/api/hermes/status"); } catch (e) { $("snStat").textContent = e.message; return; }
@@ -1513,7 +1544,7 @@ async function snOpen() {
     <div>model <b>${esc(r.model || "?")}</b> · provider ${esc(r.provider || "?")} · endpoint <span class="mono">${esc(r.base_url || "?")}</span> · backend ${esc(r.backend || "?")}</div>
     <table>${(r.processes || []).map(p => `<tr><td>${esc(p.name)}</td><td>${p.pid}</td><td>${esc(p.role || "")}</td><td>${N0(p.ram_mb)} MB</td><td>${p.cpu}%</td><td>${esc(p.start)}</td></tr>`).join("")}</table>
     <div class="muted">${esc(r.note)}</div>`;
-  $("snAsk").disabled = !r.running; $("snNote").textContent = r.running ? "replies in simple Modern Standard Arabic (asked per question)" : "Hermes is not running: start it the usual way first (SAUD Sword does not start it).";
+  $("snAsk").disabled = !r.running; $("snNote").textContent = r.running ? "replies in English by default (set per question)" : "Hermes is not running: start it the usual way first (SAUD Sword does not start it).";
 }
 $("btnSanad").onclick = snOpen; $("snClose").onclick = () => { $("sn").style.display = "none"; };
 $("snAsk").onclick = async () => { const q = $("snQ").value.trim(); if (!q) return; $("snA").textContent = "asking…";
@@ -1830,6 +1861,35 @@ boot();
   }
   setInterval(tick, 1000); tick();
 })();
+
+// ---------------------------------------------------------------- [settings_clean 2026-12-14] user settings + developer mode
+function devApply(on) { document.body.classList.toggle("devmode", !!on); LS.set("fcg.devmode", on ? "1" : "0"); const c = $("setDev"); if (c) c.checked = !!on; try { draw(); } catch (e) {} }
+devApply(LS.get("fcg.devmode") === "1");
+async function setLoad() {
+  let d; try { d = await api("/api/usersettings"); } catch (e) { $("setNote").textContent = e.message; return; }
+  $("setBackup").checked = !!d.backup_before_convert;
+  $("setFolder").value = d.game_folder || "";
+  $("setBkRoot").textContent = d.backup_root || "";
+  $("setBkCount").textContent = "(backups: " + (d.backup_count || 0) + ")";
+  $("setFolderNote").textContent = d.game_folder ? (d.game_folder_exists ? "Saved. It is filled into the Work folder field of the converter window when the program opens it." : "The saved folder does not exist right now: " + d.game_folder) : "No folder chosen: the converter uses its default folder.";
+  const R = d.recent || [];
+  $("setRecent").innerHTML = R.length ? R.map(x => `<button data-id="${esc(x.id)}" data-kind="${esc(x.kind || "title")}">${esc(x.title)} <span class="muted">${esc(x.title_id || x.id)} · ${esc(x.when || "")}</span></button>`).join("") : '<div class="muted">No recent games yet.</div>';
+  $("setRecent").querySelectorAll("button").forEach(b => b.onclick = async () => {
+    try { await api("/api/hub/select_title", {title_id: b.dataset.id}); location.reload(); }
+    catch (e) { $("setNote").textContent = e.message; }
+  });
+  $("setDev").checked = document.body.classList.contains("devmode");
+}
+async function setSave(body) { try { await api("/api/usersettings", body); await setLoad(); $("setNote").textContent = "Saved"; } catch (e) { $("setNote").textContent = e.message; } }
+if ($("btnSet")) {
+  $("btnSet").onclick = async () => { $("setPanel").style.display = "flex"; $("setNote").textContent = ""; await setLoad(); };
+  $("setClose").onclick = () => { $("setPanel").style.display = "none"; };
+  $("setBackup").onchange = e => setSave({backup_before_convert: e.target.checked});
+  $("setBrowse").onclick = async () => { const p = await hubPick("gamefolder"); if (p) { $("setFolder").value = p; await setSave({game_folder: p}); } };
+  $("setFolderSave").onclick = () => setSave({game_folder: $("setFolder").value});
+  $("setFolderClear").onclick = () => setSave({game_folder: ""});
+  $("setDev").onchange = e => devApply(e.target.checked);
+}
 </script>
 
 </body>

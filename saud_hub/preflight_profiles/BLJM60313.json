@@ -1,8 +1,8 @@
 {
- "_copyright": "Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)",
+ "_copyright": "Copyright (C) 2026 the repository owner (see NOTICE)",
  "title_id": "BLJM60313",
  "game": "Sengoku Musou 3 Z (SW3Z)",
- "work_dir": "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\BLJM60313",
+ "work_dir": "%SAUD_CODEX_DIR%\\SAUD_PS3_AutoConverter_work\\BLJM60313",
  "base_bats": ["PLAY_BLJM60313_4K.bat", "PLAY_BLJM60313.bat"],
  "process_image": "SAUD_PS3_BLJM60313.exe",
  "guest_res": [1280, 720],

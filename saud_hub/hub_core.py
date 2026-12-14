@@ -25,7 +25,8 @@ def _saud_workspace(tools):
 
 
 R = _saud_workspace(TOOLS)                                      # ps3recomp-v020-test (or $SAUD_WORKSPACE / repo root)
-CODEX = os.path.dirname(R)                                      # Documents\Codex
+CODEX = os.path.dirname(R)                                      # parent of the workspace (the 'Codex' folder)
+os.environ.setdefault("SAUD_CODEX_DIR", CODEX)                  # lets %SAUD_CODEX_DIR% in profiles/maps resolve
 UR = os.path.join(R, "SAUD_Universal_Recomp")
 NOT_PLAYABLE = "Function coverage % is NOT the % of the game that is playable."
 SCAN_VER = "hub-scan-2"
@@ -46,7 +47,8 @@ def cfg_paths():
          "tools_index": "", "codex": CODEX, "cache": os.path.join(HERE, "hub_cache"),
          "games_file": os.path.join(HERE, "hub_games.json"),
          "strikeforce_elf": os.path.join(CODEX, "2026-10-28", "task", "strikeforce_elf_probe", "EBOOT.elf"),
-         "partswitch_dir": os.path.join(HERE, "partswitch_profiles")}
+         "partswitch_dir": os.path.join(HERE, "partswitch_profiles"),
+         "registry_file": ""}   # [generic] game registry (hub_games_registry.json); "" = legacy strikeforce_* keys
     p = os.environ.get("SAUD_HUB_CONFIG") or os.path.join(HERE, "hub_config.json")
     if os.path.exists(p):
         with open(p, encoding="utf-8-sig") as f:
@@ -191,30 +193,138 @@ def workspace_game(ws, source="AutoConverter output", c=None):
             "source_path": (st.get("source") or {}).get("path", ""), "notes": []}
 
 
-def strikeforce_game(c):
-    r = c["strikeforce_root"]
-    if not os.path.isdir(os.path.join(r, "port", "recompiled")):
+# ------------------------------------------------------------------------------------------- [generic] game registry
+# Games are DATA, not code: hub_games_registry.json (path in hub_config.json "registry_file") lists hand-defined games
+# (e.g. the Strikeforce port layout), per-title extras (title_overrides), the cross-game reference (xgame) and the
+# original PS3 games added with "Add PS3 game" (originals). Without a registry file the old strikeforce_root /
+# strikeforce_elf keys are read and give exactly the old built-in entries (backward compatible).
+REG_PATH_FIELDS = ("root", "require_dir", "sources", "functions_json", "elf", "eboot_bin", "imports_json", "index_db_seed",
+                   "profiles", "run_dirs", "docs", "source_path")
+
+
+def _names(v):
+    """[lock] optional per-game game-exe file-name globs (registry field "exe_names"): a list of strings."""
+    return [str(x).strip() for x in (v if isinstance(v, list) else []) if str(x).strip()]
+
+
+def registry_path(c):
+    p = (c or {}).get("registry_file") or ""
+    return p if not p or os.path.isabs(p) else os.path.join(HERE, p)
+
+
+def _legacy_registry(c):
+    """The registry the old code had built in (strikeforce_game() + the BCES00301 branch + XGAME_PAIRS)."""
+    return {"games": [{"key": "BLUS30471", "title_id": "BLUS30471", "title": "Dynasty Warriors: Strikeforce", "kind": "Strikeforce port",
+                       "label": "Dynasty Warriors: Strikeforce (BLUS30471) - ps3recomp-v020-test\\port",
+                       "root": c.get("strikeforce_root") or R, "require_dir": "{root}\\port\\recompiled",
+                       "sources": "{root}\\port\\recompiled", "functions_json": "{root}\\out\\EBOOT.functions.json",
+                       "elf": c.get("strikeforce_elf", ""), "eboot_bin": "", "imports_json": ["{root}\\out\\EBOOT.imports.json"],
+                       "index_db_seed": "{root}\\sfauto\\explorer\\index.db",
+                       "profiles": ["{root}\\sfauto\\battle_bench\\**\\profile_*.txt", "{tools}\\out\\**\\profile_*.txt",
+                                    "{root}\\sfauto\\profiles\\**\\profile_*.txt"],
+                       "run_dirs": ["{root}\\sfauto\\battle_bench"],
+                       "docs": ["{root}\\sfauto\\ENGINEERING_JOURNAL.md", "{tools}\\PROGRESS.md"],
+                       "evidence": "fcg_default"}],
+            "title_overrides": {"BCES00301": {"run_dirs": ["{parent}\\cl1\\runs", "{root}\\logs"], "docs": ["{codex}\\RATCHET_PROGRESS.md"],
+                                              "notes_add": ["The cl1* side exes (Fable/Claude) link these lifted objects plus extra side sources in "
+                                                            "BCES00301\\cl1\\src (SPU/RSX pieces); those extras are not PPU functions and are not counted."]}},
+            "xgame": {"default_ref": "BLUS30471", "pairs": {"BLJM60313": "BLUS30471", "BLUS30471": "BLJM60313"}},
+            "originals": []}
+
+
+def load_registry(c=None):
+    c = c or cfg_paths()
+    p = registry_path(c)
+    reg = rj(p, None) if p else None
+    if isinstance(reg, dict):
+        reg["_source"] = p
+    else:
+        reg = _legacy_registry(c); reg["_source"] = "legacy config keys (strikeforce_root / strikeforce_elf)"
+    for k, d in (("games", []), ("title_overrides", {}), ("originals", []), ("xgame", {})):
+        if not isinstance(reg.get(k), type(d)):
+            reg[k] = d
+    return reg
+
+
+def save_registry(reg, c=None):
+    c = c or cfg_paths()
+    p = registry_path(c)
+    if not p:
+        raise RuntimeError("no registry_file in hub_config.json: cannot register games")
+    wj(p, {k: v for k, v in reg.items() if k != "_source"}, backup=os.path.exists(p))
+    return p
+
+
+def _expand(v, ctx):
+    if isinstance(v, list):
+        return [_expand(x, ctx) for x in v]
+    if isinstance(v, str):
+        for k, val in ctx.items():
+            v = v.replace("{" + k + "}", val)
+    return v
+
+
+def _ctx(root, c):
+    return {"root": root, "parent": os.path.dirname(root), "codex": c["codex"], "tools": TOOLS, "here": HERE}
+
+
+def registry_game(e, c):
+    """One registry entry -> game dict (same fields as workspace_game), or None when its folder is not on disk."""
+    if e.get("workspace"):                              # a converter output folder registered by path
+        return workspace_game(e.get("root") or "", e.get("source") or "added by you", c=c) if e.get("root") else None
+    root = e.get("root") or ""
+    x = {k: _expand(e.get(k), _ctx(root, c)) for k in REG_PATH_FIELDS if k in e}
+    req = x.get("require_dir") or x.get("sources") or ""
+    if not root or not req or not os.path.isdir(req):
         return None
-    return {"key": "BLUS30471", "title_id": "BLUS30471", "title": "Dynasty Warriors: Strikeforce", "kind": "Strikeforce port",
-            "label": "Dynasty Warriors: Strikeforce (BLUS30471) - ps3recomp-v020-test\\port",
-            "root": r, "sources": os.path.join(r, "port", "recompiled"),
-            "functions_json": _first([os.path.join(r, "out", "EBOOT.functions.json")]),
-            "elf": _first([c.get("strikeforce_elf", "")]), "eboot_bin": "",
-            "imports_json": [os.path.join(r, "out", "EBOOT.imports.json")],
-            "index_db_seed": os.path.join(r, "sfauto", "explorer", "index.db"),
-            "profiles": [os.path.join(r, "sfauto", "battle_bench", "**", "profile_*.txt"), os.path.join(TOOLS, "out", "**", "profile_*.txt"),
-                         os.path.join(r, "sfauto", "profiles", "**", "profile_*.txt")],
-            "run_dirs": [os.path.join(r, "sfauto", "battle_bench")],
-            "docs": [os.path.join(r, "sfauto", "ENGINEERING_JOURNAL.md"), os.path.join(TOOLS, "PROGRESS.md")],
-            "partswitch_profile": "", "source_path": "", "notes": []}
+    tid = e["title_id"]; title = e.get("title") or tid
+    g = {"key": e.get("key") or slug(tid), "title_id": tid, "title": title, "kind": e.get("kind") or "registry",
+         "label": e.get("label") or f"{title} ({tid}) - {root}", "root": root, "sources": x.get("sources", ""),
+         "functions_json": _first([x.get("functions_json", "")]), "elf": _first([x.get("elf", "")]),
+         "eboot_bin": _first([x.get("eboot_bin", "")]), "imports_json": x.get("imports_json", []),
+         "index_db_seed": x.get("index_db_seed", ""), "profiles": x.get("profiles", []), "run_dirs": x.get("run_dirs", []),
+         "docs": x.get("docs", []), "partswitch_profile": "", "source_path": x.get("source_path", ""), "notes": list(e.get("notes", [])),
+         "exe_names": _names(e.get("exe_names"))}
+    for k in ("evidence", "xgame_ref"):
+        if k in e:
+            g[k] = e[k]
+    return g
+
+
+def _apply_title_overrides(g, reg, c):
+    o = (reg.get("title_overrides") or {}).get(g["title_id"]) or {}
+    ctx = _ctx(g["root"], c)
+    for k in ("run_dirs", "docs", "profiles", "imports_json"):
+        if k in o:
+            g[k] = _expand(o[k], ctx)
+    if "exe_names" in o:
+        g["exe_names"] = _names(o["exe_names"])
+    for k in ("evidence", "xgame_ref"):
+        if k in o:
+            g[k] = o[k]
+    g["notes"] = list(g.get("notes") or []) + list(o.get("notes_add") or [])
+
+
+def default_game_key(c=None, games=None):
+    """[generic] the game to open when none is named: the last one used (hub_cache\\hub_state.json), else the first found."""
+    c = c or cfg_paths()
+    games = games if games is not None else discover(c)
+    last = (rj(os.path.join(c["cache"], "hub_state.json"), {}) or {}).get("game") or ""
+    if last and any(last.lower() in (g["key"].lower(), g["title_id"].lower()) for g in games):
+        return last
+    return games[0]["key"] if games else ""
 
 
 def discover(c=None):
     c = c or cfg_paths()
+    reg = load_registry(c)
     games = []
-    sf = strikeforce_game(c)
-    if sf:
-        games.append(sf)
+    for e in reg["games"]:                              # hand-defined layouts first (Strikeforce port in the stock registry)
+        if e.get("workspace"):
+            continue
+        g = registry_game(e, c)
+        if g and os.path.abspath(g["root"]).lower() not in {os.path.abspath(x["root"]).lower() for x in games}:
+            games.append(g)
     seen = {os.path.abspath(g["root"]).lower() for g in games}
     for root in c["workspace_roots"]:
         for pat in ("*", os.path.join("*", "*")):
@@ -226,22 +336,22 @@ def discover(c=None):
                 g = workspace_game(d, c=c)
                 if g:
                     seen.add(os.path.abspath(d).lower()); games.append(g)
-    for d in (rj(c["games_file"], []) or []):
+    added = [d for d in (rj(c["games_file"], []) or [])] + [e.get("root") for e in reg["games"] if e.get("workspace") and e.get("root")]
+    for d in added:                                     # hub_games.json (old list) + registry folders added by you
         if os.path.abspath(d).lower() in seen:
             continue
         g = workspace_game(d, "added by you", c=c)
         if g:
             seen.add(os.path.abspath(d).lower()); games.append(g)
+    xg = reg.get("xgame") or {}
     for g in games:                                     # Part Switch profile = partswitch_profiles/<TITLE_ID>.json
         ps = os.path.join(c["partswitch_dir"], g["title_id"] + ".json")
         if os.path.isfile(ps):
             g["partswitch_profile"] = ps
-        if g["title_id"] == "BCES00301":
-            cl1 = os.path.join(os.path.dirname(g["root"]), "cl1")
-            g["run_dirs"] = [os.path.join(cl1, "runs"), os.path.join(g["root"], "logs")]
-            g["docs"] = [os.path.join(c["codex"], "RATCHET_PROGRESS.md")]
-            g["notes"].append("The cl1* side exes (Fable/Claude) link these lifted objects plus extra side sources in "
-                              "BCES00301\\cl1\\src (SPU/RSX pieces); those extras are not PPU functions and are not counted.")
+        g.setdefault("exe_names", [])                   # [lock] optional per-game exe globs; default = SAUD_PS3_*.exe / MyGameRecomp.exe
+        _apply_title_overrides(g, reg, c)               # [generic] was: if title_id == "BCES00301": ...
+        if "xgame_ref" not in g:                        # [generic] cross-game reference from the registry
+            g["xgame_ref"] = (xg.get("pairs") or {}).get(g["title_id"], xg.get("default_ref", ""))
     return games
 
 
@@ -257,10 +367,120 @@ def add_game(path, c=None):
     if not g:
         raise ValueError("this folder has no out\\EBOOT.functions.json and no project\\recompiled or port\\recompiled: "
                          "it is not a converter output folder")
+    if registry_path(c):                                # [generic] registered in the game registry (backup first)
+        reg = load_registry(c)
+        if path.lower() not in [str(e.get("root", "")).lower() for e in reg["games"]]:
+            reg["games"].append({"workspace": True, "root": path, "source": "added by you", "title_id": g["title_id"],
+                                 "added": time.strftime("%Y-%m-%d %H:%M:%S")})
+            save_registry(reg, c)
+        return g
     lst = rj(c["games_file"], []) or []
     if path.lower() not in [p.lower() for p in lst]:
         lst.append(path); wj(c["games_file"], lst, backup=True)
     return g
+
+
+RX_PKG_CID = re.compile(r"^[A-Z]{2}[0-9]{4}-([A-Z]{4}[0-9]{5})_")
+
+
+def read_title_from_path(path):
+    """[generic] {title_id, title, category, kind, where} of an ORIGINAL PS3 game: folder (PS3_GAME\\PARAM.SFO),
+    PARAM.SFO, .iso (ISO9660 walk) or .pkg (title id from the plain header's content id). Read only; None if not found."""
+    import game_scanner as GS
+    p = os.path.abspath(path); low = p.lower()
+    if os.path.isdir(p):
+        for s in (os.path.join(p, "PARAM.SFO"), os.path.join(p, "PS3_GAME", "PARAM.SFO"), os.path.join(p, "game", "PS3_GAME", "PARAM.SFO")):
+            if os.path.isfile(s):
+                with open(s, "rb") as f:
+                    e = GS._entry(f.read(65536), p, "folder")
+                if e:
+                    return e
+        return None
+    if not os.path.isfile(p):
+        return None
+    if os.path.basename(low) == "param.sfo":
+        with open(p, "rb") as f:
+            return GS._entry(f.read(65536), os.path.dirname(p), "folder")
+    if low.endswith(".iso"):
+        b = GS.sfo_from_iso(p)
+        return GS._entry(b, p, "iso") if b else None
+    if low.endswith(".pkg"):
+        with open(p, "rb") as f:
+            h = f.read(0x60)
+        if h[:4] != b"\x7fPKG":
+            return None
+        cid = h[0x30:0x30 + 0x24].split(b"\0")[0].decode("ascii", "replace")
+        m = RX_PKG_CID.match(cid)
+        return {"title_id": m.group(1), "title": m.group(1), "category": "", "where": p, "kind": "pkg", "content_id": cid} if m else None
+    return None
+
+
+def add_ps3_game(path, c=None):
+    """[generic] "Add PS3 game": a converter output folder -> registered as a game with a map; an original PS3 game
+    (folder / PARAM.SFO / ISO / PKG) -> recorded in the registry "originals" (title from PARAM.SFO). Nothing is
+    decrypted or converted here: converting stays a step you start in SAUD PS3 AutoConverter."""
+    c = c or cfg_paths()
+    path = os.path.abspath(path)
+    try:
+        g = add_game(path, c)
+        return {"ok": True, "status": "converted", "has_map": True, "game": g, "title_id": g["title_id"], "title": g["title"],
+                "message": "added %s: it has converter data, so its function map can be opened" % g["label"]}
+    except ValueError:
+        pass
+    info = read_title_from_path(path)
+    if not info:
+        raise ValueError("no PS3 game found at this path: expected a converter output folder, a PS3 game folder "
+                         "(PS3_GAME\\PARAM.SFO), a PARAM.SFO, an .iso or a .pkg")
+    reg = load_registry(c)
+    src = info["where"] if info.get("kind") == "folder" else path
+    if not any(o.get("title_id") == info["title_id"] and str(o.get("source_path", "")).lower() == src.lower() for o in reg["originals"]):
+        reg["originals"].append({"title_id": info["title_id"], "title": info["title"], "category": info.get("category", ""),
+                                 "kind": info.get("kind", ""), "source_path": src, "added": time.strftime("%Y-%m-%d %H:%M:%S")})
+        save_registry(reg, c)
+    hits = [g for g in discover(c) if g["title_id"].upper() == info["title_id"].upper()]
+    msg = ("%s (%s) registered. " % (info["title"], info["title_id"]) +
+           ("It already has converter data: pick it in the game list." if hits else
+            "It has no converter data yet: convert it in SAUD PS3 AutoConverter (Run All step 1 opens it with this game "
+            "filled in); nothing was decrypted or converted automatically."))
+    return {"ok": True, "status": "original", "has_map": bool(hits), "game": hits[0] if hits else None,
+            "title_id": info["title_id"], "title": info["title"], "kind": info.get("kind", ""), "source_path": src, "message": msg}
+
+
+PROFILE_KINDS = (("preflight", "preflight_profiles"), ("partswitch", "partswitch_profiles"), ("hidden_objects", "hidden_objects_profiles"))
+
+
+def _profile_template(kind, g):
+    head = {"_status": "TEMPLATE (not active). Generated by SAUD Sword for %s. Fill it in, then copy it to %s\\%s.json "
+                       "(only real switches/markers that exist in the code)." % (g["label"], dict(PROFILE_KINDS)[kind], g["title_id"])}
+    if kind == "preflight":
+        return dict(head, title_id=g["title_id"], game=g["title"], work_dir=g["root"], base_bats=[], process_image="",
+                    guest_res=[1280, 720], default_fps_cap=60, required_markers=[], silent_boot_secs=75)
+    if kind == "partswitch":
+        return dict(head, title_id=g["title_id"], game=g["title"], note="switch list only until a sandbox harness exists",
+                    harness={"script": "", "exe": "", "python": ""}, parts=[])
+    return dict(head, title=g["title_id"], game=g["title"], status="not wired")
+
+
+def profile_status(g, c=None, make_templates=True):
+    """[generic] per-game optional profiles: 'configured' (file in the tool's profile folder) or 'not configured'
+    (a template is written ONLY into hub_cache\\<game>\\profile_templates; existing profiles are never touched)."""
+    c = c or cfg_paths()
+    out = {}
+    for kind, d in PROFILE_KINDS:
+        base = c.get(kind + "_dir") or os.path.join(HERE, d)
+        p = os.path.join(base, g["title_id"] + ".json")
+        if os.path.isfile(p):
+            out[kind] = {"status": "configured", "file": p}
+            continue
+        t = os.path.join(c["cache"], g["key"], "profile_templates", "%s_%s.template.json" % (kind, g["title_id"]))
+        if make_templates and not os.path.exists(t):
+            try:
+                wj(t, _profile_template(kind, g))
+            except OSError:
+                pass
+        out[kind] = {"status": "not configured", "template": t if os.path.exists(t) else "",
+                     "how": "review the template, then copy it to %s\\%s.json" % (d, g["title_id"])}
+    return out
 
 
 def get_game(key, games=None, c=None):
@@ -286,8 +506,8 @@ def fcg_config(g, c=None):
     cfg = {"_comment": "written by SAUD Hub for " + g["label"], "root": g["root"], "index_db": db, "sources": g["sources"],
            "elf": g.get("elf") or "", "imports_json": g["imports_json"], "profiles": g["profiles"], "docs": g["docs"],
            "partswitch_profile": g.get("partswitch_profile") or "", "hub_game": g["key"]}
-    if g["key"] != "BLUS30471":                       # Strikeforce keeps FCG's default evidence paths (autolink, hangs)
-        cfg.update(autolink_reports=[], stubhit_tsv=[], hang_reports=[])
+    if g.get("evidence") != "fcg_default":             # [generic] registry "evidence": "fcg_default" keeps FCG's default
+        cfg.update(autolink_reports=[], stubhit_tsv=[], hang_reports=[])   # evidence paths (autolink, hangs); was key != BLUS30471
     p = os.path.join(d, "fcg_config.json"); wj(p, cfg)
     return p
 
@@ -863,13 +1083,22 @@ def autoconverter_entry(c=None):
                    "until Convert is pressed there."}
 
 
-def autoconverter_game_path(game):
+def autoconverter_game_path(game, c=None):
     """[hub gap 4] The path the AutoConverter wants for a game (its PS3 folder, ISO or PKG): the original source the
-    AutoConverter recorded for that game (source_path), when it still exists. '' when the hub does not know one."""
+    AutoConverter recorded for that game (source_path), when it still exists; [generic] else an original registered
+    with "Add PS3 game" for the same TITLE_ID. '' when the hub does not know one."""
     if not game:
         return ""
     p = game.get("source_path") or ""
-    return p if p and os.path.exists(p) else ""
+    if p and os.path.exists(p):
+        return p
+    try:
+        for o in load_registry(c)["originals"]:
+            if o.get("title_id") == game.get("title_id") and o.get("source_path") and os.path.exists(o["source_path"]):
+                return o["source_path"]
+    except Exception:
+        pass
+    return ""
 
 
 def launch_autoconverter(game=None, c=None, popen=subprocess.Popen):
@@ -879,7 +1108,7 @@ def launch_autoconverter(game=None, c=None, popen=subprocess.Popen):
     py = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Python", "Python312", "pythonw.exe")
     if not os.path.isfile(py):
         py = sys.executable.replace("python.exe", "pythonw.exe")
-    gp = autoconverter_game_path(game)                       # [hub gap 4] pass the selected game to the window
+    gp = autoconverter_game_path(game, c)                    # [hub gap 4] pass the selected game to the window
     cmd = [py, os.path.join(HERE, "hub_autoconv_open.py"), e["dir"]] + ([gp] if gp else [])
     popen(cmd, cwd=e["dir"], env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
     if gp:

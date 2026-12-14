@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """One shared read-only view of a game: ELF + funcmap + CellScope cache + call graph + latest C output."""
 import bisect, glob, json, os, random
@@ -130,6 +130,68 @@ class Context:
                     if x.get("ok"):
                         best[int(x["func"], 16)] = x
         return best
+
+    # ---- added 2026-12-13 (staged): RTTI, attempts logs, classification, progress --------
+    def rtti(self):
+        if not hasattr(self, "_rtti"):
+            from .rtti import Rtti
+            self._rtti = Rtti(self.elf, self.toc_values())
+        return self._rtti
+
+    def final_states(self):
+        """addr -> last final_state record over the configured attempts logs (later logs win)."""
+        if not hasattr(self, "_final"):
+            out = {}
+            for p in self.cfg["paths"].get("attempts_logs") or []:
+                if not os.path.exists(p):
+                    continue
+                with open(p, encoding="utf-8") as f:
+                    for line in f:
+                        try:
+                            x = json.loads(line)
+                        except ValueError:
+                            continue
+                        if x.get("pass_") == "final_state":
+                            out[x["addr"]] = {"stage": x.get("stage"), "reason": x.get("reason"), "log": os.path.basename(p)}
+            self._final = out
+        return self._final
+
+    def classification(self):
+        if not hasattr(self, "_cls"):
+            p = self.cfg["paths"].get("classification")
+            self._cls = {}
+            if p and os.path.exists(p):
+                with open(p, encoding="utf-8") as f:
+                    self._cls = {x["addr"]: x for x in json.load(f)["functions"]}
+        return self._cls
+
+    def progress(self):
+        cl = self.classification()
+        base = self.cfg.get("baseline") or {}
+        if not cl:
+            return {"error": "no classification file configured (paths.classification)"}
+        # classified        = own (direct) evidence or proven (strict; the headline number)
+        # inferred_only     = only one-hop / source-bracket hints (reported apart, never added to 'classified')
+        out = {}
+        for h in (1, 2):
+            xs = [x for x in cl.values() if x.get("half") == h]
+            n = len(xs)
+            c = sum(1 for x in xs if x.get("level") == "direct" or x.get("proven_ready_green"))
+            inf = sum(1 for x in xs if x.get("level") == "inferred" and not x.get("proven_ready_green"))
+            pv = sum(1 for x in xs if x.get("proven_ready_green"))
+            out["half%d" % h] = {"total": n, "classified": c, "classified_pct": round(100.0 * c / n, 2) if n else None,
+                                 "proven_ready_green": pv, "proven_pct": round(100.0 * pv / n, 2) if n else None,
+                                 "inferred_only": inf, "remaining": n - c,
+                                 "baseline_classified": base.get("classified_half%d" % h), "baseline_proven": base.get("proven_half%d" % h)}
+        t = sum(v["total"] for v in out.values())
+        c = sum(v["classified"] for v in out.values())
+        pv = sum(v["proven_ready_green"] for v in out.values())
+        out["all"] = {"total": t, "classified": c, "classified_pct": round(100.0 * c / t, 2) if t else None, "proven_ready_green": pv,
+                      "proven_pct": round(100.0 * pv / t, 2) if t else None, "remaining": t - c,
+                      "inferred_only": sum(v["inferred_only"] for v in out.values()),
+                      "baseline_classified": (base.get("classified_half1") or 0) + (base.get("classified_half2") or 0),
+                      "baseline_proven": (base.get("proven_half1") or 0) + (base.get("proven_half2") or 0), "baseline_source": base.get("source")}
+        return out
 
     def latest_enriched(self, a):
         hits = sorted(glob.glob(os.path.join(self.root, "runs", "*", "bundles", "%08X.json" % a)))

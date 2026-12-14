@@ -2,7 +2,7 @@
 import sys
 from tokcount import tok
 import os
-M=os.environ.get('SAUD_HERMES_MEMORY') or os.path.join(os.path.expanduser('~'), 'SAUD_Strategic_Trial', 'hermes_notes', 'memory')
+M=os.environ.get('SAUD_HERMES_MEMORY') or os.path.join(os.environ.get('SAUD_WORK_DIR') or os.path.expanduser('~'), 'hermes_notes', 'memory')
 kws=[k.lower() for k in sys.argv[1:]]
 codes=open(M+r'\ratchet_codes.txt',encoding='utf-8').read().splitlines()
 det={l.split('|',1)[0]:l for l in open(M+r'\ratchet_detail.txt',encoding='utf-8').read().splitlines()}

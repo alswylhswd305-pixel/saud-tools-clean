@@ -1,4 +1,4 @@
-// Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+// Copyright (C) 2026 the repository owner (see NOTICE)
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // SAUD PS3 Forge: exports Ghidra-recovered switch tables for given functions (evidence only, checked by forge/jumptables.py). Public Ghidra API (Apache-2.0).
 import ghidra.app.script.GhidraScript;

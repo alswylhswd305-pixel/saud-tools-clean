@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
+# Reference config: Ratchet & Clank: Quest for Booty (BCES00301). Every path below is a real path on Saud's PC.
+# Single quotes = TOML literal strings (backslashes are not escapes). Relative paths would be relative to this file.
+#
+# UNIVERSAL DEFAULTS (2026-12-13): p4/p5/p6 og_dir/out_dir are now '' = code from runners\og_portable, side maps + results under
+# work\BCES00301\ (inside this template). So no runner writes into Claude's working folder any more. The old values (Claude's live
+# folders) are kept as comments below. classify.out_dir still points at Claude's classify folder (do not run classify while Claude works there).
+
+[game]
+title_id = 'BCES00301'
+title    = 'Ratchet & Clank: Quest for Booty'
+key      = 'BCES00301_c7ac8b'      # hub_cache key = title id + short hash of the ELF; also the folder name inside og_dir
+
+[paths]
+elf                = '%SAUD_WORK_DIR%\ratchet_fixall_20261211\jt\elf_copy\EBOOT_copy.elf'          # decrypted ELF COPY (originals stay untouched)
+funcmap            = '%SAUD_WORK_DIR%\ratchet_fixall_20261211\jt\funcmap_result_JT.json'
+labels_scan        = '%SAUD_WORK_DIR%\ratchet_fixall_20261211\hub\hub_cache\BCES00301_c7ac8b\funcmap_scan.json'
+recompiled_cpp_dir = '%SAUD_CODEX_DIR%\ps3recomp-v020-test\SAUD_Universal_Recomp\BCES00301\BCES00301\project\recompiled'
+rc_exe             = '%SAUD_WORK_DIR%\release_candidate\SAUD_PS3_BCES00301_rc1.exe'   # hashed before/after (must stay untouched)
+
+[funcmaps]
+push3_map      = '%SAUD_WORK_DIR%\saud_ps3_forge\side_overnight_20261213\push3\funcmap_result_push3.json'
+original_map   = '%SAUD_WORK_DIR%\saud_ps3_forge\SAUD_Sword_Unified_20261211\hub_cache\BCES00301_c7ac8b\funcmap_result.json'
+push3_attempts = '%SAUD_WORK_DIR%\saud_ps3_forge\side_overnight_20261213\push3\push3_attempts.jsonl'
+
+[p4]   # pass 1. '' = universal defaults (code runners\og_portable, side map work\BCES00301\p4_og, results work\BCES00301\p4_out)
+# old explicit values (Claude's live folders, DO NOT write there):
+#   og_dir  = '%SAUD_WORK_DIR%\saud_ps3_forge\side_claude_yellow_20261213\engine\og'
+#   out_dir = '%SAUD_WORK_DIR%\saud_ps3_forge\side_claude_yellow_20261213\engine\out'
+og_dir  = ''
+out_dir = ''
+
+[p5]   # pass 2. '' = defaults (work\BCES00301\p5_og / p5_out); pass1_map '' = the P4 side map of the line above (default chain)
+# old explicit values:
+#   og_dir    = '%SAUD_WORK_DIR%\saud_ps3_forge\side_claude_yellow_20261213\pass2\engine\og'
+#   out_dir   = '%SAUD_WORK_DIR%\saud_ps3_forge\side_claude_yellow_20261213\pass2\engine\out'
+#   pass1_map = '%SAUD_WORK_DIR%\saud_ps3_forge\side_claude_yellow_20261213\engine\og\BCES00301_c7ac8b\funcmap_result_SIDE.json'   (Claude's finished P4 map; read-only)
+og_dir    = ''
+out_dir   = ''
+pass1_map = ''
+
+[p6]   # pass 3 (cfg_p6). '' = defaults (work\BCES00301\p6_og / p6_out); pass2_map '' = the P5 side map (default chain)
+# Claude's finished pass-2 map, if you want to start P6 from it instead (read-only input, it is copied):
+#   pass2_map = '%SAUD_WORK_DIR%\saud_ps3_forge\side_claude_yellow_20261213\pass2\engine\og\BCES00301_c7ac8b\funcmap_result_SIDE.json'
+og_dir    = ''
+out_dir   = ''
+pass2_map = ''
+
+[classify]
+out_dir        = '%SAUD_WORK_DIR%\saud_ps3_forge\side_claude_yellow_20261213\classify'
+forge_staged   = '%SAUD_WORK_DIR%\saud_ps3_forge\side_claude_yellow_20261213\forge_staged'                          # folder that contains the staged "forge" package
+forge_config   = '%SAUD_WORK_DIR%\saud_ps3_forge\side_claude_yellow_20261213\forge_staged\config_push3.toml'
+split_half1    = '%SAUD_WORK_DIR%\saud_ps3_forge\side_split_20261213\split_salem_half1.json'
+split_half2    = '%SAUD_WORK_DIR%\saud_ps3_forge\side_split_20261213\split_hermes_half2.json'
+salem_analysis = '%SAUD_WORK_DIR%\saud_ps3_forge\side_split_20261213\salem_out\water_particle_yellow_analysis.json'
+expected_yellow_count = 1872        # sanity check of the yellow set size (0 = skip)
+
+[ghidra]
+home         = '%USERPROFILE%\Tools\Ghidra\ghidra_12.2_PUBLIC'
+java_home    = '%USERPROFILE%\Tools\jdk-25\jdk-25.0.5.1+2'
+project_src  = '%SAUD_WORK_DIR%\ps3_re_trial_20261211\ghidra_proj_copy'
+project_dir  = '%SAUD_WORK_DIR%\saud_ps3_forge\runs\ghidra_proj'
+project_name = 'ratchet_jt'
+program      = 'EBOOT_copy.elf'
+
+[hub_tools]   # used by runners/og_portable/overnight_green.py + overnight_cfg5.py (replaces their hard-coded Ratchet paths)
+hub_dir         = '%SAUD_WORK_DIR%\ratchet_fixall_20261211\hub'                                   # folder with hub_funcmap.py (read-only import)
+name_verify_dir = '%SAUD_WORK_DIR%\name_verify_20261210'                                           # folder with saud_name_verify.py (read-only import)
+verified_tables = '%SAUD_WORK_DIR%\ratchet_fixall_20261211\jt\verified_tables.json'              # hand-verified jump tables of THIS game ('' if none)
+
+[notes]
+sjlj_header = "Saud's BCES00301\\sjlj_test\\saud_guest_sjlj.h (lines 92-109) wraps 4 lifted call sites as ctx->lr = 0x...; SAUD_GUEST_LONGJMP(ctx, func_X(ctx); DRAIN_TRAMPOLINE(ctx););  both macros execute CALL unchanged; run_p5 accepts that form as the same call site."
+
+# Evidence categories for classify_yellow.py. Lower-case regexes, FIRST MATCH WINS (top = highest priority).
+# Empty string = category switched off. 'water' and 'gameplay' are the Ratchet-specific ones.
+[classification.keywords]
+water = 'water|caustic|underwater|splash|ripple|foam|buoy|\bswim|puddle|ocean'
+reflection = 'reflect|refract|mirror|envmap|cubemap'
+particle_fx = 'particle|emitter|fxv|\bfx\b|fxupdate|effect|spark|smoke|explosion|debris|decal|trail'
+render_gpu = 'gcm|pushbuffer|shader|texture|render|\bdraw|vertex|rsx|framebuffer|bucketer|\bigg|resc|videoout|display'
+audio = 'audio|sound|synth|mp3|\bwave\b|riff|voice|reverb|\bsfx|music|bcc|atrac|mixer|msaudio|scream|sceamem'
+lua_script = 'tolua|\blua|lua_|script'
+ui_anark = 'anark|\bhud\b|menu|font|\bui\b|widget'
+jobs_spu = 'wwsjob|jobapi|joblist|commandlist|spurs|\bspu|\bjob'
+memory = 'alloc|heap|\bpool|memory|malloc|mmapper|\bfree\b'
+file_io = 'cellfs|fopen|\bfile|directory|savedata|\bfs\b|\.pak|\.dat|\bfios::'
+compression = 'zlib|inflate|deflate|edgezlib|lzma|huffman'
+input = 'cellpad|\bpad\b|keyboard|mouse'
+thread_sync = 'lwmutex|mutex|\bcond\b|semaphore|ppu_thread|\bsync\b|event_queue|rwlock'
+network = '\bnet\b|socket|http|\bnp\b|scenp'
+libc_runtime = 'printf|scanf|strto|locale|ctype|\(null\)|hjltzlv|atexit|errno|stdout|stderr|tls'
+gameplay = 'enemy|boss|\bhero\b|player|weapon|mission|level|darkwater|slagwater|ratchet|clank|gadget|ship'
+system = 'sysutil|sys_process|game_process|prx|\btime\b|system_time|callback'
+
+# Functions already proven by hand (printf chain on the water path). 'detail' is the full label shown in the report.
+[[classification.seed_labels]]
+addr     = '0x006FE358'
+name     = '_Putfld'
+detail   = '_Putfld (per-conversion formatter of the printf engine)'
+category = 'libc_runtime (printf chain on the water path)'
+
+[[classification.seed_labels]]
+addr     = '0x006FDC70'
+name     = '_Printf'
+detail   = '_Printf (vfprintf format engine)'
+category = 'libc_runtime (printf chain on the water path)'
+
+[[classification.seed_labels]]
+addr     = '0x006FD738'
+name     = 'printf'
+detail   = 'printf(fmt, ...) to stdout'
+category = 'libc_runtime (printf chain on the water path)'

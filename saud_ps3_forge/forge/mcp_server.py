@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Pure standard-library MCP server over stdio (newline-delimited JSON-RPC 2.0). No GUI, no network.
 
@@ -31,6 +31,18 @@ TOOLS = [
      "annotations": {"readOnlyHint": False, "destructiveHint": False}},
     {"name": "forge_verify_table", "description": "Run the jump-table proof on Ghidra's switch tables for a function.",
      "inputSchema": {"type": "object", "properties": {"addr": ADDR}, "required": ["addr"]}, "annotations": RO},
+    # --- added 2026-12-13 (staged; needs Saud's OK before the live forge) ---
+    {"name": "forge_disasm", "description": "Word-by-word PPC listing of a function body (own decoder; inline tables show as .long).",
+     "inputSchema": {"type": "object", "properties": {"addr": ADDR, "end": {"type": "string"}, "max_words": {"type": "integer"}},
+                     "required": ["addr"]}, "annotations": RO},
+    {"name": "forge_class_of", "description": "C++ class of a function from the ELF's own RTTI + vtables (facts only).",
+     "inputSchema": {"type": "object", "properties": {"addr": ADDR}, "required": ["addr"]}, "annotations": RO},
+    {"name": "forge_blocker", "description": "Why a function is still yellow: last proof stage/reason from the attempts logs, plus root blockers.",
+     "inputSchema": {"type": "object", "properties": {"addr": ADDR}, "required": ["addr"]}, "annotations": RO},
+    {"name": "forge_classify", "description": "Evidence-backed category / proof level of a yellow function (classification file).",
+     "inputSchema": {"type": "object", "properties": {"addr": ADDR}, "required": ["addr"]}, "annotations": RO},
+    {"name": "forge_progress", "description": "Classified / proven / remaining per split half versus the recorded baseline.",
+     "inputSchema": {"type": "object", "properties": {}}, "annotations": RO},
 ]
 
 NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{1,80}$")
@@ -143,6 +155,44 @@ class Server:
             out.append({"switch": tb["switch"], "accepted": ok, "reason": None if ok else res,
                         "n": res["n"] if ok else None, "guard": res.get("guard") if ok else None})
         return {"addr": "0x%08X" % a, "tables": out}
+
+    # ---- added 2026-12-13 --------------------------------------------------------
+    def t_forge_disasm(self, addr, end=None, max_words=600):
+        from . import ppcdis
+        a = _addr(addr)
+        r = self.ctx.fm.row(a) or self.ctx.fm.containing(a)
+        e = _addr(end) if end else (int(r["end"], 16) if r else a + 64)
+        n = max(1, min(int(max_words or 600), 4000))
+        e = min(e, a + 4 * n)
+        return {"addr": "0x%08X" % a, "end": "0x%08X" % e, "state": (r or {}).get("state"), "listing": ppcdis.listing(self.ctx.elf, a, e)}
+
+    def t_forge_class_of(self, addr):
+        a = _addr(addr)
+        rt = self.ctx.rtti()
+        c = rt.classes_of(a)
+        return {"addr": "0x%08X" % a, "rtti": c, "scan": rt.summary(),
+                "note": None if c else "not listed in any RTTI-named vtable (no class fact; not proof of anything else)"}
+
+    def t_forge_blocker(self, addr):
+        a = _addr(addr)
+        r = self.ctx.fm.row(a)
+        if not r:
+            return {"error": "no funcmap row at 0x%08X" % a}
+        last = self.ctx.final_states().get("0x%08X" % a)
+        cl = self.ctx.classification().get("0x%08X" % a) or {}
+        return {"addr": "0x%08X" % a, "state_in_map": r["state"], "last_attempt": last,
+                "proven_ready_green_on_side_map": cl.get("proven_ready_green"), "root_blockers": cl.get("root_blockers"),
+                "logs": self.ctx.cfg["paths"].get("attempts_logs")}
+
+    def t_forge_classify(self, addr):
+        a = _addr(addr)
+        cl = self.ctx.classification().get("0x%08X" % a)
+        if not cl:
+            return {"addr": "0x%08X" % a, "error": "not in the classification file (only the split yellows are classified)"}
+        return cl
+
+    def t_forge_progress(self):
+        return self.ctx.progress()
 
     # ---- JSON-RPC --------------------------------------------------------------
     def handle(self, msg):

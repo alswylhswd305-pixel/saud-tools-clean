@@ -1,4 +1,4 @@
-/* Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)
+/* Copyright (C) 2026 the repository owner (see NOTICE)
  * SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial
  *
  * spu_replay_main.c -- SAUD Hub offline SPU replay harness (own code, Salem 2026-12-08).

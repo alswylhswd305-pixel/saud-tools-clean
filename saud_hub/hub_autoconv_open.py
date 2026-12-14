@@ -26,6 +26,10 @@ def main(argv=None):
     from saud import autoconv_gui as G           # the original module, used read-only
     root = tk.Tk()
     app = G.App(root)
+    # [settings_clean 2026-12-14] user setting "game folder": pre-fill the window's Work folder field (window only)
+    work = os.environ.get("SAUD_HUB_GAME_FOLDER", "").strip()
+    if work and os.path.isdir(work) and hasattr(app, "work"):
+        app.work.set(os.path.normpath(work))
     if game and os.path.exists(game) and hasattr(app, "_set_source"):
         root.after(200, lambda: app._set_source(game))
     elif game:

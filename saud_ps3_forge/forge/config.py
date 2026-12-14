@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Loads config.toml (paths only; falls back to config.example.toml). Env FORGE_CONFIG overrides the file location.
 Env SAUD_FORGE_ROOT overrides forge_root. ${NAME} in path values is expanded from the environment."""
@@ -29,5 +29,6 @@ def load(path=None):
 def originals(cfg):
     """Input files that must never change (checked by SHA-256 before and after every run)."""
     p = cfg["paths"]
-    keys = ["elf", "funcmap", "labels_scan", "ghidra_tables", "jt_targets", "jt_verified_v1", "jt_verified_v2"]
-    return [p[k] for k in keys if p.get(k)]
+    keys = ["elf", "funcmap", "labels_scan", "ghidra_tables", "jt_targets", "jt_verified_v1", "jt_verified_v2",
+            "split_half1", "split_half2"]                     # split files added 2026-12-13 (staged)
+    return [p[k] for k in keys if p.get(k)] + list(p.get("attempts_logs") or [])

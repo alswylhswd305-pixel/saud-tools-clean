@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Standalone jump-table proof (own code, from Saud's jt2 verify2.py; no overnight_cfg import, no fixed paths).
 

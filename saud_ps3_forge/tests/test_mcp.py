@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
 import json, os, subprocess, sys, unittest
 from _ctx import cfg
 
@@ -25,7 +27,8 @@ class TestMcpStdio(unittest.TestCase):
         rs = {r["id"]: r for r in (json.loads(l) for l in out.splitlines() if l.strip())}
         self.assertEqual(rs[1]["result"]["serverInfo"]["name"], "saud-ps3-forge")
         names = {t["name"] for t in rs[2]["result"]["tools"]}
-        self.assertEqual(names, {"forge_function", "forge_list_yellow", "forge_strings", "forge_callers", "forge_c", "forge_propose_name", "forge_verify_table"})
+        self.assertEqual(names, {"forge_function", "forge_list_yellow", "forge_strings", "forge_callers", "forge_c", "forge_propose_name", "forge_verify_table",
+                                 "forge_disasm", "forge_class_of", "forge_blocker", "forge_classify", "forge_progress"})   # 5 added 2026-12-13
         f = json.loads(rs[3]["result"]["content"][0]["text"])
         self.assertEqual(f["state"], "yellow")
         self.assertIn("callers", json.loads(rs[4]["result"]["content"][0]["text"]))

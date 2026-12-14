@@ -1,0 +1,1111 @@
+{
+ "copyright": "SPDX-License-Identifier: AGPL-3.0-or-later (see the repository LICENSE)",
+ "generated": "2026-12-13 19:45:56 (Asia/Kuwait UTC+3)",
+ "scope": "READ-ONLY review of the 8 P5_UNION parent/chunk pairs in the pass-2 side map (BCES00301). Nothing merged, nothing in side_claude_yellow_20261213 modified.",
+ "inputs": {
+  "map": "%SAUD_WORK_DIR%\\saud_ps3_forge\\side_claude_yellow_20261213\\pass2\\engine\\og\\BCES00301_c7ac8b\\funcmap_result_SIDE.json",
+  "elf": "%SAUD_WORK_DIR%\\ratchet_fixall_20261211\\jt\\elf_copy\\EBOOT_copy.elf",
+  "elf_sha256": "4D35A01D5154D2CA301B813BF293965F96E44E0F964A67A0496B0256C1BF04F1",
+  "elf_sha256_matches_game_EBOOT_in_PASS2_report": true,
+  "tool": "reviews\\union_boundary_review_tool.py"
+ },
+ "summary": {
+  "safe_to_merge": 8,
+  "needs_saud_check": 0,
+  "total": 8
+ },
+ "limits": [
+  "Static proof only: scanned every executable word of the ELF for b/bc targets, every 4-byte word of every segment for the chunk address (OPD/vtable/jump-table words), and lis+addi/ori pairs; a purely runtime-computed address cannot be excluded statically.",
+  "\"Merge\" here means the map boundary judgement; the actual merge into Saud's maps is still Saud's decision."
+ ],
+ "noreturn_chain_evidence": {
+  "0x00724FFC": {
+   "what": "toc veneer -> 0x006F28A8 (exit)",
+   "veneer_words": [
+    "F8410028",
+    "3C420001",
+    "3842FFFC",
+    "3D60006F",
+    "396B28A8",
+    "7D6903A6",
+    "4E800420"
+   ]
+  },
+  "0x006F28A8": {
+   "what": "exit",
+   "row": [
+    "0x006F28A8",
+    "0x006F29B4",
+    "green",
+    "p5c_tocswap_noret"
+   ],
+   "blr_or_bctr_in_row": 0,
+   "last_words": [
+    "006F29A8 60000000",
+    "006F29AC 83C29FB0",
+    "006F29B0 4BFFFF74"
+   ],
+   "extra": null
+  },
+  "0x006F8DB0": {
+   "what": "_Exit",
+   "row": [
+    "0x006F8DB0",
+    "0x006F8DBC",
+    "green",
+    "p5c_fallnoret"
+   ],
+   "blr_or_bctr_in_row": 0,
+   "last_words": [
+    "006F8DB0 F821FF91",
+    "006F8DB4 7C0802A6",
+    "006F8DB8 F8010080"
+   ],
+   "extra": null
+  },
+  "0x00705B60": {
+   "what": "fatal-print then exit",
+   "row": [
+    "0x00705B60",
+    "0x00705CE0",
+    "green",
+    "cfg3_sc_noret"
+   ],
+   "blr_or_bctr_in_row": 0,
+   "last_words": [
+    "00705CD4 38600001",
+    "00705CD8 4BFECBD1",
+    "00705CDC 60000000"
+   ],
+   "extra": null
+  },
+  "0x00717050": {
+   "what": "wrapper: handler then 0x705B60 (second row 0x717088)",
+   "row": [
+    "0x00717050",
+    "0x00717088",
+    "green",
+    "wrapper"
+   ],
+   "blr_or_bctr_in_row": 0,
+   "last_words": [
+    "0071707C 80490004",
+    "00717080 4E800421",
+    "00717084 E8410028"
+   ],
+   "extra": {
+    "second_row": "0x00717088",
+    "second_row_end": "0x00717090",
+    "second_row_first": [
+     "00717088 4BFEEAD9"
+    ],
+    "second_row_blr": 0
+   }
+  },
+  "0x007101F0": {
+   "what": "bctrl then bl 0x705B60",
+   "row": [
+    "0x007101F0",
+    "0x00710244",
+    "green",
+    "cfg3_tocswap_noret"
+   ],
+   "blr_or_bctr_in_row": 0,
+   "last_words": [
+    "00710238 4BFFEDB1",
+    "0071023C 60000000",
+    "00710240 7FA3EB78"
+   ],
+   "extra": null
+  }
+ },
+ "pairs": [
+  {
+   "id": 1,
+   "parent_start": "0x00560238",
+   "parent_end": "0x00560294",
+   "parent_size": 92,
+   "parent_rule": "p5_tocswap_noret_p5union",
+   "parent_name": "p5_calls2_ind1_sc0_jt0_00560238",
+   "chunk_start": "0x00560294",
+   "chunk_end": "0x005602A0",
+   "chunk_size": 12,
+   "chunk_rule": "p5_chunk",
+   "gap_bytes": 0,
+   "adjacent_rows": true,
+   "parent_last_insn": "0x00560290 E8410028 ld r2, 0x28(r1)",
+   "parent_last_is_terminator": null,
+   "flow_parent_to_chunk": "fall_through",
+   "branches_from_parent_into_chunk": [],
+   "external_direct_branches_to_chunk_entry": [],
+   "internal_direct_branches_to_chunk_entry": [],
+   "data_words_equal_chunk_addr": [],
+   "chunk_disasm": [
+    "00560294  38600001  li r3, 1",
+    "00560298  481C4D65  bl 0x724ffc",
+    "0056029C  E8410028  ld r2, 0x28(r1)"
+   ],
+   "chunk_first_insn_looks_like_prologue": false,
+   "chunk_branch_targets": [
+    {
+     "at": "0x00560298",
+     "insn": "bl 0x724ffc",
+     "target": "0x00724FFC",
+     "target_row": [
+      "0x00724FFC",
+      "toc_veneer_to_006F28A8"
+     ],
+     "is_call": true
+    }
+   ],
+   "chunk_last_is_terminator": null,
+   "parent_tail_disasm": [
+    "0056027C  808B0000  lwz r4, 0(r11)",
+    "00560280  F8410028  std r2, 0x28(r1)",
+    "00560284  7C8903A6  mtctr r4",
+    "00560288  804B0004  lwz r2, 4(r11)",
+    "0056028C  4E800421  bctrl ",
+    "00560290  E8410028  ld r2, 0x28(r1)"
+   ],
+   "prev_row": [
+    "0x005601A8",
+    "0x00560238",
+    "green"
+   ],
+   "next_row_after_chunk": [
+    "0x005602A0",
+    "0x005603FC",
+    "green",
+    "p5_calls3_ind0_sc0_jt0_005602A0"
+   ],
+   "parent_has_outside_direct_callers": 13,
+   "parent_data_refs": [
+    "0x0082CB80"
+   ],
+   "lifted_cpp_chunk_def": [
+    {
+     "file": "ppu_recomp_002.cpp",
+     "line": 369587,
+     "text": "void func_00560294(ppu_context* ctx) {"
+    }
+   ],
+   "lifted_cpp_chunk_uses": [
+    {
+     "file": "ppu_recomp_002.cpp",
+     "line": 369584,
+     "text": "{ g_trampoline_fn = (void(*)(void*))func_00560294; return; }"
+    },
+    {
+     "file": "ppu_recomp_030.cpp",
+     "line": 178904,
+     "text": "{ 0x00560294ULL, func_00560294, \"func_00560294\" },"
+    }
+   ],
+   "lifted_cpp_chunk_use_count": 2,
+   "reach_parent_words_total": 23,
+   "reach_parent_words_reached": 23,
+   "reach_chunk_words_reached": [
+    "0x00560294",
+    "0x00560298"
+   ],
+   "reach_chunk_entry_reached": true,
+   "reach_unreached_parent_words": [],
+   "reach_total_words": 25,
+   "claude_reachable_words": 25,
+   "code_materialised_address_of_chunk": [],
+   "chunk_noreturn_callee": "0x00724FFC",
+   "chunk_noreturn_callee_known": true,
+   "checks": {
+    "gap_zero_and_adjacent_rows": true,
+    "no_external_direct_branch_to_chunk": true,
+    "no_data_or_opd_pointer_to_chunk": true,
+    "no_lis_addi_or_ori_built_address_of_chunk": true,
+    "chunk_entry_reached_from_parent": true,
+    "parent_words_all_reachable_in_my_walk": true,
+    "chunk_first_insn_not_a_prologue": true,
+    "chunk_ends_in_call_to_verified_noreturn": true,
+    "lifted_cpp_trampoline_parent_to_chunk": true,
+    "no_other_cpp_user_of_chunk_besides_trampoline_and_registry": true
+   },
+   "verdict": "SAFE_TO_MERGE",
+   "flow_kind": "fall_through_after_indirect_call_return (bctrl; ld r2)",
+   "noreturn_callee_explained": {
+    "ar": "TOC veneer that jumps to 0x006F28A8, which is exit(); the exit row never has a blr and ends by calling _Exit (0x006F8DB0)",
+    "en": "TOC veneer (7 exact words) -> 0x006F28A8 exit(); the exit row contains no blr/bctr and ends by calling _Exit 0x006F8DB0"
+   },
+   "caveats": [],
+   "reason_en": "All static checks pass: no gap, no other way into the chunk, reached only from the parent (fall-through), and it ends in a never-returning call (0x00724FFC), so it cannot leak into the next row 0x005602A0.",
+   "reason_ar": "all static checks passed: no gap, no other entry into the chunk, entered only from the parent (fall-through), and it ends with a call that does not return (0x00724FFC), so it does not leak into the next row."
+  },
+  {
+   "id": 2,
+   "parent_start": "0x00561840",
+   "parent_end": "0x00561CA4",
+   "parent_size": 1124,
+   "parent_rule": "p5_tocswap_noret_p5union",
+   "parent_name": "p5_calls7_ind3_sc0_jt0_00561840",
+   "chunk_start": "0x00561CA4",
+   "chunk_end": "0x00561CB0",
+   "chunk_size": 12,
+   "chunk_rule": "p5_chunk",
+   "gap_bytes": 0,
+   "adjacent_rows": true,
+   "parent_last_insn": "0x00561CA0 E8410028 ld r2, 0x28(r1)",
+   "parent_last_is_terminator": null,
+   "flow_parent_to_chunk": "fall_through",
+   "branches_from_parent_into_chunk": [],
+   "external_direct_branches_to_chunk_entry": [],
+   "internal_direct_branches_to_chunk_entry": [],
+   "data_words_equal_chunk_addr": [],
+   "chunk_disasm": [
+    "00561CA4  38600001  li r3, 1",
+    "00561CA8  481C3355  bl 0x724ffc",
+    "00561CAC  E8410028  ld r2, 0x28(r1)"
+   ],
+   "chunk_first_insn_looks_like_prologue": false,
+   "chunk_branch_targets": [
+    {
+     "at": "0x00561CA8",
+     "insn": "bl 0x724ffc",
+     "target": "0x00724FFC",
+     "target_row": [
+      "0x00724FFC",
+      "toc_veneer_to_006F28A8"
+     ],
+     "is_call": true
+    }
+   ],
+   "chunk_last_is_terminator": null,
+   "parent_tail_disasm": [
+    "00561C8C  808B0000  lwz r4, 0(r11)",
+    "00561C90  F8410028  std r2, 0x28(r1)",
+    "00561C94  7C8903A6  mtctr r4",
+    "00561C98  804B0004  lwz r2, 4(r11)",
+    "00561C9C  4E800421  bctrl ",
+    "00561CA0  E8410028  ld r2, 0x28(r1)"
+   ],
+   "prev_row": [
+    "0x0056183C",
+    "0x00561840",
+    "not_code"
+   ],
+   "next_row_after_chunk": [
+    "0x00561CB0",
+    "0x005623B8",
+    "green",
+    "p5_calls3_ind4_sc0_jt0_00561CB0"
+   ],
+   "parent_has_outside_direct_callers": 21,
+   "parent_data_refs": [
+    "0x0082CBC8"
+   ],
+   "lifted_cpp_chunk_def": [
+    {
+     "file": "ppu_recomp_002.cpp",
+     "line": 371508,
+     "text": "void func_00561CA4(ppu_context* ctx) {"
+    }
+   ],
+   "lifted_cpp_chunk_uses": [
+    {
+     "file": "ppu_recomp_002.cpp",
+     "line": 371505,
+     "text": "{ g_trampoline_fn = (void(*)(void*))func_00561CA4; return; }"
+    },
+    {
+     "file": "ppu_recomp_030.cpp",
+     "line": 178919,
+     "text": "{ 0x00561CA4ULL, func_00561CA4, \"func_00561CA4\" },"
+    }
+   ],
+   "lifted_cpp_chunk_use_count": 2,
+   "reach_parent_words_total": 281,
+   "reach_parent_words_reached": 281,
+   "reach_chunk_words_reached": [
+    "0x00561CA4",
+    "0x00561CA8"
+   ],
+   "reach_chunk_entry_reached": true,
+   "reach_unreached_parent_words": [],
+   "reach_total_words": 283,
+   "claude_reachable_words": 281,
+   "code_materialised_address_of_chunk": [],
+   "chunk_noreturn_callee": "0x00724FFC",
+   "chunk_noreturn_callee_known": true,
+   "checks": {
+    "gap_zero_and_adjacent_rows": true,
+    "no_external_direct_branch_to_chunk": true,
+    "no_data_or_opd_pointer_to_chunk": true,
+    "no_lis_addi_or_ori_built_address_of_chunk": true,
+    "chunk_entry_reached_from_parent": true,
+    "parent_words_all_reachable_in_my_walk": true,
+    "chunk_first_insn_not_a_prologue": true,
+    "chunk_ends_in_call_to_verified_noreturn": true,
+    "lifted_cpp_trampoline_parent_to_chunk": true,
+    "no_other_cpp_user_of_chunk_besides_trampoline_and_registry": true
+   },
+   "verdict": "SAFE_TO_MERGE",
+   "flow_kind": "fall_through_after_indirect_call_return (bctrl; ld r2)",
+   "noreturn_callee_explained": {
+    "ar": "TOC veneer that jumps to 0x006F28A8, which is exit(); the exit row never has a blr and ends by calling _Exit (0x006F8DB0)",
+    "en": "TOC veneer (7 exact words) -> 0x006F28A8 exit(); the exit row contains no blr/bctr and ends by calling _Exit 0x006F8DB0"
+   },
+   "caveats": [
+    "Claude counts 281 reachable words vs my 283 (parent 281 + 2 chunk words): my walk only knows 6 no-return callees, Claude's set has 92, so Claude correctly drops 2 words after other no-return calls (e.g. 0x005611B0, 0x0055F670, 0x00578128). No boundary impact. Only a count difference; no effect on the boundary."
+   ],
+   "reason_en": "All static checks pass: no gap, no other way into the chunk, reached only from the parent (fall-through), and it ends in a never-returning call (0x00724FFC), so it cannot leak into the next row 0x00561CB0.",
+   "reason_ar": "all static checks passed: no gap, no other entry into the chunk, entered only from the parent (fall-through), and it ends with a call that does not return (0x00724FFC), so it does not leak into the next row."
+  },
+  {
+   "id": 3,
+   "parent_start": "0x00700FC8",
+   "parent_end": "0x00701014",
+   "parent_size": 76,
+   "parent_rule": "p5_noret_p5union",
+   "parent_name": "p5_calls2_ind0_sc0_jt0_00700FC8",
+   "chunk_start": "0x00701014",
+   "chunk_end": "0x00701020",
+   "chunk_size": 12,
+   "chunk_rule": "p5_chunk",
+   "gap_bytes": 0,
+   "adjacent_rows": true,
+   "parent_last_insn": "0x00701010 4E800020 blr ",
+   "parent_last_is_terminator": "blr",
+   "flow_parent_to_chunk": "parent_ends_with_blr_no_fall_through+direct_branch_into_chunk",
+   "branches_from_parent_into_chunk": [
+    {
+     "at": "0x00701000",
+     "insn": "bne- cr7, 0x701014",
+     "target": "0x00701014",
+     "is_call": false
+    }
+   ],
+   "external_direct_branches_to_chunk_entry": [],
+   "internal_direct_branches_to_chunk_entry": [
+    {
+     "at": "0x00701000",
+     "kind": "bc"
+    }
+   ],
+   "data_words_equal_chunk_addr": [],
+   "chunk_disasm": [
+    "00701014  48004B4D  bl 0x705b60",
+    "00701018  60000000  nop ",
+    "0070101C  60000000  nop "
+   ],
+   "chunk_first_insn_looks_like_prologue": false,
+   "chunk_branch_targets": [
+    {
+     "at": "0x00701014",
+     "insn": "bl 0x705b60",
+     "target": "0x00705B60",
+     "target_row": [
+      "0x00705B60",
+      "cfg3_calls3_ind0_sc7_jt0_00705B60"
+     ],
+     "is_call": true
+    }
+   ],
+   "chunk_last_is_terminator": null,
+   "parent_tail_disasm": [
+    "00700FFC  2F830000  cmpwi cr7, r3, 0",
+    "00701000  40DE0014  bne- cr7, 0x701014",
+    "00701004  E8010080  ld r0, 0x80(r1)",
+    "00701008  38210070  addi r1, r1, 0x70",
+    "0070100C  7C0803A6  mtlr r0",
+    "00701010  4E800020  blr "
+   ],
+   "prev_row": [
+    "0x00700FA0",
+    "0x00700FC8",
+    "green"
+   ],
+   "next_row_after_chunk": [
+    "0x00701020",
+    "0x007010A8",
+    "green",
+    "role_caller_of_callthru_00705B60_plus_1_00701020"
+   ],
+   "parent_has_outside_direct_callers": 4,
+   "parent_data_refs": [
+    "0x00837828"
+   ],
+   "lifted_cpp_chunk_def": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 259163,
+     "text": "void func_00701014(ppu_context* ctx) {"
+    }
+   ],
+   "lifted_cpp_chunk_uses": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 259156,
+     "text": "if ((!((ctx->cr >> 1) & 1))) { g_trampoline_fn = (void(*)(void*))func_00701014; return; }"
+    },
+    {
+     "file": "ppu_recomp_030.cpp",
+     "line": 184344,
+     "text": "{ 0x00701014ULL, func_00701014, \"func_00701014\" },"
+    }
+   ],
+   "lifted_cpp_chunk_use_count": 2,
+   "reach_parent_words_total": 19,
+   "reach_parent_words_reached": 19,
+   "reach_chunk_words_reached": [
+    "0x00701014"
+   ],
+   "reach_chunk_entry_reached": true,
+   "reach_unreached_parent_words": [],
+   "reach_total_words": 20,
+   "claude_reachable_words": 20,
+   "code_materialised_address_of_chunk": [],
+   "chunk_noreturn_callee": "0x00705B60",
+   "chunk_noreturn_callee_known": true,
+   "checks": {
+    "gap_zero_and_adjacent_rows": true,
+    "no_external_direct_branch_to_chunk": true,
+    "no_data_or_opd_pointer_to_chunk": true,
+    "no_lis_addi_or_ori_built_address_of_chunk": true,
+    "chunk_entry_reached_from_parent": true,
+    "parent_words_all_reachable_in_my_walk": true,
+    "chunk_first_insn_not_a_prologue": true,
+    "chunk_ends_in_call_to_verified_noreturn": true,
+    "lifted_cpp_trampoline_parent_to_chunk": true,
+    "no_other_cpp_user_of_chunk_besides_trampoline_and_registry": true
+   },
+   "verdict": "SAFE_TO_MERGE",
+   "flow_kind": "conditional_branch_to_out_of_line_cold_block",
+   "noreturn_callee_explained": {
+    "ar": "a function that prints an error message with sc number 0x193 (sys_tty_write) 7 times, then calls exit(1) at 0x00705CD8; it has no blr",
+    "en": "prints an error via sc 0x193 (sys_tty_write) and calls exit(1) at 0x00705CD8; 0 blr in 0x00705B60..0x00705CE0"
+   },
+   "caveats": [],
+   "reason_en": "All static checks pass: no gap, no other way into the chunk, reached only from the parent (conditional branch(es) at 0x00701000), and it ends in a never-returning call (0x00705B60), so it cannot leak into the next row 0x00701020.",
+   "reason_ar": "all static checks passed: no gap, no other entry into the chunk, entered only from the parent (conditional branch at 0x00701000), and it ends with a call that does not return (0x00705B60), so it does not leak into the next row."
+  },
+  {
+   "id": 4,
+   "parent_start": "0x0070EFE8",
+   "parent_end": "0x0070F0BC",
+   "parent_size": 212,
+   "parent_rule": "p5_noret_p5union",
+   "parent_name": "p5_calls3_ind0_sc0_jt0_0070EFE8",
+   "chunk_start": "0x0070F0BC",
+   "chunk_end": "0x0070F0C8",
+   "chunk_size": 12,
+   "chunk_rule": "p5_chunk",
+   "gap_bytes": 0,
+   "adjacent_rows": true,
+   "parent_last_insn": "0x0070F0B8 4BFFFFB0 b 0x70f068",
+   "parent_last_is_terminator": "b",
+   "flow_parent_to_chunk": "parent_ends_with_b_no_fall_through+direct_branch_into_chunk",
+   "branches_from_parent_into_chunk": [
+    {
+     "at": "0x0070F060",
+     "insn": "blt- cr7, 0x70f0bc",
+     "target": "0x0070F0BC",
+     "is_call": false
+    }
+   ],
+   "external_direct_branches_to_chunk_entry": [],
+   "internal_direct_branches_to_chunk_entry": [
+    {
+     "at": "0x0070F060",
+     "kind": "bc"
+    }
+   ],
+   "data_words_equal_chunk_addr": [],
+   "chunk_disasm": [
+    "0070F0BC  48007F95  bl 0x717050",
+    "0070F0C0  60000000  nop ",
+    "0070F0C4  60000000  nop "
+   ],
+   "chunk_first_insn_looks_like_prologue": false,
+   "chunk_branch_targets": [
+    {
+     "at": "0x0070F0BC",
+     "insn": "bl 0x717050",
+     "target": "0x00717050",
+     "target_row": [
+      "0x00717050",
+      "wrap_callthru_00705B60"
+     ],
+     "is_call": true
+    }
+   ],
+   "chunk_last_is_terminator": null,
+   "parent_tail_disasm": [
+    "0070F0A4  2F890000  cmpwi cr7, r9, 0",
+    "0070F0A8  409EFFBC  bne cr7, 0x70f064",
+    "0070F0AC  800B0010  lwz r0, 0x10(r11)",
+    "0070F0B0  912B0014  stw r9, 0x14(r11)",
+    "0070F0B4  900A0000  stw r0, 0(r10)",
+    "0070F0B8  4BFFFFB0  b 0x70f068"
+   ],
+   "prev_row": [
+    "0x0070EFE4",
+    "0x0070EFE8",
+    "not_code"
+   ],
+   "next_row_after_chunk": [
+    "0x0070F0C8",
+    "0x0070F1A8",
+    "green",
+    "p5_calls2_ind0_sc0_jt0_0070F0C8"
+   ],
+   "parent_has_outside_direct_callers": 10,
+   "parent_data_refs": [
+    "0x00837CD8"
+   ],
+   "lifted_cpp_chunk_def": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 276017,
+     "text": "void func_0070F0BC(ppu_context* ctx) {"
+    }
+   ],
+   "lifted_cpp_chunk_uses": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 275988,
+     "text": "if (((ctx->cr >> 3) & 1)) { g_trampoline_fn = (void(*)(void*))func_0070F0BC; return; }"
+    },
+    {
+     "file": "ppu_recomp_030.cpp",
+     "line": 184532,
+     "text": "{ 0x0070F0BCULL, func_0070F0BC, \"func_0070F0BC\" },"
+    }
+   ],
+   "lifted_cpp_chunk_use_count": 2,
+   "reach_parent_words_total": 53,
+   "reach_parent_words_reached": 53,
+   "reach_chunk_words_reached": [
+    "0x0070F0BC"
+   ],
+   "reach_chunk_entry_reached": true,
+   "reach_unreached_parent_words": [],
+   "reach_total_words": 54,
+   "claude_reachable_words": 54,
+   "code_materialised_address_of_chunk": [],
+   "chunk_noreturn_callee": "0x00717050",
+   "chunk_noreturn_callee_known": true,
+   "checks": {
+    "gap_zero_and_adjacent_rows": true,
+    "no_external_direct_branch_to_chunk": true,
+    "no_data_or_opd_pointer_to_chunk": true,
+    "no_lis_addi_or_ori_built_address_of_chunk": true,
+    "chunk_entry_reached_from_parent": true,
+    "parent_words_all_reachable_in_my_walk": true,
+    "chunk_first_insn_not_a_prologue": true,
+    "chunk_ends_in_call_to_verified_noreturn": true,
+    "lifted_cpp_trampoline_parent_to_chunk": true,
+    "no_other_cpp_user_of_chunk_besides_trampoline_and_registry": true
+   },
+   "verdict": "SAFE_TO_MERGE",
+   "flow_kind": "conditional_branch_to_out_of_line_cold_block",
+   "noreturn_callee_explained": {
+    "ar": "wrapper: an optional handler via bctrl, then it falls into 0x00717088, which is bl 0x00705B60 (no-return). Address 0x00717088 is referenced by nothing except the branch at 0x00717068 inside 0x00717050 itself; there is no blr in either row",
+    "en": "wrapper: optional handler via bctrl, then falls into 0x00717088 = bl 0x00705B60 (no-return). 0x00717088 is referenced only by the branch at 0x00717068 inside 0x00717050; 0 blr in both rows"
+   },
+   "caveats": [
+    "Depends on 0x00717050 being no-return; that itself rests on its neighbouring row 0x00717088 (same row-split pattern). Verified from bytes: 0x00717088 is entered only from 0x00717068 inside 0x00717050 and there is no blr in either row. Dependency: the correctness of this pair depends on the boundary of row 0x00717088 (verified from the bytes)."
+   ],
+   "reason_en": "All static checks pass: no gap, no other way into the chunk, reached only from the parent (conditional branch(es) at 0x0070F060), and it ends in a never-returning call (0x00717050), so it cannot leak into the next row 0x0070F0C8.",
+   "reason_ar": "all static checks passed: no gap, no other entry into the chunk, entered only from the parent (conditional branch at 0x0070F060), and it ends with a call that does not return (0x00717050), so it does not leak into the next row."
+  },
+  {
+   "id": 5,
+   "parent_start": "0x007101C0",
+   "parent_end": "0x007101E4",
+   "parent_size": 36,
+   "parent_rule": "p5_tocswap_noret_p5union",
+   "parent_name": "p5_calls1_ind1_sc0_jt0_007101C0",
+   "chunk_start": "0x007101E4",
+   "chunk_end": "0x007101F0",
+   "chunk_size": 12,
+   "chunk_rule": "p5_chunk",
+   "gap_bytes": 0,
+   "adjacent_rows": true,
+   "parent_last_insn": "0x007101E0 E8410028 ld r2, 0x28(r1)",
+   "parent_last_is_terminator": null,
+   "flow_parent_to_chunk": "fall_through",
+   "branches_from_parent_into_chunk": [],
+   "external_direct_branches_to_chunk_entry": [],
+   "internal_direct_branches_to_chunk_entry": [],
+   "data_words_equal_chunk_addr": [],
+   "chunk_disasm": [
+    "007101E4  48006E6D  bl 0x717050",
+    "007101E8  60000000  nop ",
+    "007101EC  60000000  nop "
+   ],
+   "chunk_first_insn_looks_like_prologue": false,
+   "chunk_branch_targets": [
+    {
+     "at": "0x007101E4",
+     "insn": "bl 0x717050",
+     "target": "0x00717050",
+     "target_row": [
+      "0x00717050",
+      "wrap_callthru_00705B60"
+     ],
+     "is_call": true
+    }
+   ],
+   "chunk_last_is_terminator": null,
+   "parent_tail_disasm": [
+    "007101CC  80030000  lwz r0, 0(r3)",
+    "007101D0  F8410028  std r2, 0x28(r1)",
+    "007101D4  7C0903A6  mtctr r0",
+    "007101D8  80430004  lwz r2, 4(r3)",
+    "007101DC  4E800421  bctrl ",
+    "007101E0  E8410028  ld r2, 0x28(r1)"
+   ],
+   "prev_row": [
+    "0x007101B4",
+    "0x007101C0",
+    "yellow"
+   ],
+   "next_row_after_chunk": [
+    "0x007101F0",
+    "0x00710244",
+    "green",
+    "cfg3_calls1_ind1_sc0_jt0_007101F0"
+   ],
+   "parent_has_outside_direct_callers": 1,
+   "parent_data_refs": [
+    "0x00837D78"
+   ],
+   "lifted_cpp_chunk_def": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 277382,
+     "text": "void func_007101E4(ppu_context* ctx) {"
+    }
+   ],
+   "lifted_cpp_chunk_uses": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 277379,
+     "text": "{ g_trampoline_fn = (void(*)(void*))func_007101E4; return; }"
+    },
+    {
+     "file": "ppu_recomp_030.cpp",
+     "line": 184561,
+     "text": "{ 0x007101E4ULL, func_007101E4, \"func_007101E4\" },"
+    }
+   ],
+   "lifted_cpp_chunk_use_count": 2,
+   "reach_parent_words_total": 9,
+   "reach_parent_words_reached": 9,
+   "reach_chunk_words_reached": [
+    "0x007101E4"
+   ],
+   "reach_chunk_entry_reached": true,
+   "reach_unreached_parent_words": [],
+   "reach_total_words": 10,
+   "claude_reachable_words": 10,
+   "code_materialised_address_of_chunk": [],
+   "chunk_noreturn_callee": "0x00717050",
+   "chunk_noreturn_callee_known": true,
+   "checks": {
+    "gap_zero_and_adjacent_rows": true,
+    "no_external_direct_branch_to_chunk": true,
+    "no_data_or_opd_pointer_to_chunk": true,
+    "no_lis_addi_or_ori_built_address_of_chunk": true,
+    "chunk_entry_reached_from_parent": true,
+    "parent_words_all_reachable_in_my_walk": true,
+    "chunk_first_insn_not_a_prologue": true,
+    "chunk_ends_in_call_to_verified_noreturn": true,
+    "lifted_cpp_trampoline_parent_to_chunk": true,
+    "no_other_cpp_user_of_chunk_besides_trampoline_and_registry": true
+   },
+   "verdict": "SAFE_TO_MERGE",
+   "flow_kind": "fall_through_after_indirect_call_return (bctrl; ld r2)",
+   "noreturn_callee_explained": {
+    "ar": "wrapper: an optional handler via bctrl, then it falls into 0x00717088, which is bl 0x00705B60 (no-return). Address 0x00717088 is referenced by nothing except the branch at 0x00717068 inside 0x00717050 itself; there is no blr in either row",
+    "en": "wrapper: optional handler via bctrl, then falls into 0x00717088 = bl 0x00705B60 (no-return). 0x00717088 is referenced only by the branch at 0x00717068 inside 0x00717050; 0 blr in both rows"
+   },
+   "caveats": [
+    "Depends on 0x00717050 being no-return; that itself rests on its neighbouring row 0x00717088 (same row-split pattern). Verified from bytes: 0x00717088 is entered only from 0x00717068 inside 0x00717050 and there is no blr in either row. Dependency: the correctness of this pair depends on the boundary of row 0x00717088 (verified from the bytes).",
+    "The previous map row 0x007101B4-0x007101C0 (12 bytes, yellow, bl 0x00714E60) is outside this pair and was not reviewed. The previous yellow row is outside this review."
+   ],
+   "reason_en": "All static checks pass: no gap, no other way into the chunk, reached only from the parent (fall-through), and it ends in a never-returning call (0x00717050), so it cannot leak into the next row 0x007101F0.",
+   "reason_ar": "all static checks passed: no gap, no other entry into the chunk, entered only from the parent (fall-through), and it ends with a call that does not return (0x00717050), so it does not leak into the next row."
+  },
+  {
+   "id": 6,
+   "parent_start": "0x00710348",
+   "parent_end": "0x007103C4",
+   "parent_size": 124,
+   "parent_rule": "p5_tocswap_noret_p5union",
+   "parent_name": "p5_calls2_ind1_sc0_jt0_00710348",
+   "chunk_start": "0x007103C4",
+   "chunk_end": "0x007103D0",
+   "chunk_size": 12,
+   "chunk_rule": "p5_chunk",
+   "gap_bytes": 0,
+   "adjacent_rows": true,
+   "parent_last_insn": "0x007103C0 8069000C lwz r3, 0xc(r9)",
+   "parent_last_is_terminator": null,
+   "flow_parent_to_chunk": "fall_through",
+   "branches_from_parent_into_chunk": [],
+   "external_direct_branches_to_chunk_entry": [],
+   "internal_direct_branches_to_chunk_entry": [],
+   "data_words_equal_chunk_addr": [],
+   "chunk_disasm": [
+    "007103C4  4BFFFE2D  bl 0x7101f0",
+    "007103C8  60000000  nop ",
+    "007103CC  60000000  nop "
+   ],
+   "chunk_first_insn_looks_like_prologue": false,
+   "chunk_branch_targets": [
+    {
+     "at": "0x007103C4",
+     "insn": "bl 0x7101f0",
+     "target": "0x007101F0",
+     "target_row": [
+      "0x007101F0",
+      "cfg3_calls1_ind1_sc0_jt0_007101F0"
+     ],
+     "is_call": true
+    }
+   ],
+   "chunk_last_is_terminator": null,
+   "parent_tail_disasm": [
+    "007103AC  EBE10078  ld r31, 0x78(r1)",
+    "007103B0  7C0803A6  mtlr r0",
+    "007103B4  38210080  addi r1, r1, 0x80",
+    "007103B8  4E800020  blr ",
+    "007103BC  79290020  clrldi r9, r9, 0x20",
+    "007103C0  8069000C  lwz r3, 0xc(r9)"
+   ],
+   "prev_row": [
+    "0x00710340",
+    "0x00710348",
+    "green"
+   ],
+   "next_row_after_chunk": [
+    "0x007103D0",
+    "0x007103E8",
+    "green",
+    "wrap_wrap_callthru_00705B60"
+   ],
+   "parent_has_outside_direct_callers": 0,
+   "parent_data_refs": [
+    "0x00837D98"
+   ],
+   "lifted_cpp_chunk_def": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 277542,
+     "text": "void func_007103C4(ppu_context* ctx) {"
+    }
+   ],
+   "lifted_cpp_chunk_uses": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 277539,
+     "text": "{ g_trampoline_fn = (void(*)(void*))func_007103C4; return; }"
+    },
+    {
+     "file": "ppu_recomp_030.cpp",
+     "line": 184568,
+     "text": "{ 0x007103C4ULL, func_007103C4, \"func_007103C4\" },"
+    }
+   ],
+   "lifted_cpp_chunk_use_count": 2,
+   "reach_parent_words_total": 31,
+   "reach_parent_words_reached": 31,
+   "reach_chunk_words_reached": [
+    "0x007103C4"
+   ],
+   "reach_chunk_entry_reached": true,
+   "reach_unreached_parent_words": [],
+   "reach_total_words": 32,
+   "claude_reachable_words": 32,
+   "code_materialised_address_of_chunk": [],
+   "chunk_noreturn_callee": "0x007101F0",
+   "chunk_noreturn_callee_known": true,
+   "checks": {
+    "gap_zero_and_adjacent_rows": true,
+    "no_external_direct_branch_to_chunk": true,
+    "no_data_or_opd_pointer_to_chunk": true,
+    "no_lis_addi_or_ori_built_address_of_chunk": true,
+    "chunk_entry_reached_from_parent": true,
+    "parent_words_all_reachable_in_my_walk": true,
+    "chunk_first_insn_not_a_prologue": true,
+    "chunk_ends_in_call_to_verified_noreturn": true,
+    "lifted_cpp_trampoline_parent_to_chunk": true,
+    "no_other_cpp_user_of_chunk_besides_trampoline_and_registry": true
+   },
+   "verdict": "SAFE_TO_MERGE",
+   "flow_kind": "fall_through_after_prologue",
+   "noreturn_callee_explained": {
+    "ar": "bctrl then an unconditional bl 0x00705B60 at 0x00710218, so it never returns (no blr)",
+    "en": "bctrl then an unconditional bl 0x00705B60 at 0x00710218, so it never returns (0 blr in the row)"
+   },
+   "caveats": [],
+   "reason_en": "All static checks pass: no gap, no other way into the chunk, reached only from the parent (fall-through), and it ends in a never-returning call (0x007101F0), so it cannot leak into the next row 0x007103D0.",
+   "reason_ar": "all static checks passed: no gap, no other entry into the chunk, entered only from the parent (fall-through), and it ends with a call that does not return (0x007101F0), so it does not leak into the next row."
+  },
+  {
+   "id": 7,
+   "parent_start": "0x00714240",
+   "parent_end": "0x007143CC",
+   "parent_size": 396,
+   "parent_rule": "p5_noret_p5union",
+   "parent_name": "p5_calls2_ind0_sc0_jt0_00714240",
+   "chunk_start": "0x007143CC",
+   "chunk_end": "0x007143D8",
+   "chunk_size": 12,
+   "chunk_rule": "p5_chunk",
+   "gap_bytes": 0,
+   "adjacent_rows": true,
+   "parent_last_insn": "0x007143C8 4BFFFFE4 b 0x7143ac",
+   "parent_last_is_terminator": "b",
+   "flow_parent_to_chunk": "parent_ends_with_b_no_fall_through+direct_branch_into_chunk",
+   "branches_from_parent_into_chunk": [
+    {
+     "at": "0x0071433C",
+     "insn": "bne- cr7, 0x7143cc",
+     "target": "0x007143CC",
+     "is_call": false
+    },
+    {
+     "at": "0x007143A0",
+     "insn": "bne- cr7, 0x7143cc",
+     "target": "0x007143CC",
+     "is_call": false
+    }
+   ],
+   "external_direct_branches_to_chunk_entry": [],
+   "internal_direct_branches_to_chunk_entry": [
+    {
+     "at": "0x0071433C",
+     "kind": "bc"
+    },
+    {
+     "at": "0x007143A0",
+     "kind": "bc"
+    }
+   ],
+   "data_words_equal_chunk_addr": [],
+   "chunk_disasm": [
+    "007143CC  4BFF1795  bl 0x705b60",
+    "007143D0  60000000  nop ",
+    "007143D4  60000000  nop "
+   ],
+   "chunk_first_insn_looks_like_prologue": false,
+   "chunk_branch_targets": [
+    {
+     "at": "0x007143CC",
+     "insn": "bl 0x705b60",
+     "target": "0x00705B60",
+     "target_row": [
+      "0x00705B60",
+      "cfg3_calls3_ind0_sc7_jt0_00705B60"
+     ],
+     "is_call": true
+    }
+   ],
+   "chunk_last_is_terminator": null,
+   "parent_tail_disasm": [
+    "007143B4  4BFFFED4  b 0x714288",
+    "007143B8  79290020  clrldi r9, r9, 0x20",
+    "007143BC  81690000  lwz r11, 0(r9)",
+    "007143C0  4BFFFF88  b 0x714348",
+    "007143C4  90010070  stw r0, 0x70(r1)",
+    "007143C8  4BFFFFE4  b 0x7143ac"
+   ],
+   "prev_row": [
+    "0x00714238",
+    "0x00714240",
+    "green"
+   ],
+   "next_row_after_chunk": [
+    "0x007143D8",
+    "0x00714490",
+    "green",
+    "role_caller_of_cfg3_calls4_ind0_sc0_jt0_00713C38_p"
+   ],
+   "parent_has_outside_direct_callers": 4,
+   "parent_data_refs": [
+    "0x00837FA0"
+   ],
+   "lifted_cpp_chunk_def": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 282470,
+     "text": "void func_007143CC(ppu_context* ctx) {"
+    }
+   ],
+   "lifted_cpp_chunk_uses": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 282427,
+     "text": "if ((!((ctx->cr >> 1) & 1))) { g_trampoline_fn = (void(*)(void*))func_007143CC; return; }"
+    },
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 282454,
+     "text": "if ((!((ctx->cr >> 1) & 1))) { g_trampoline_fn = (void(*)(void*))func_007143CC; return; }"
+    },
+    {
+     "file": "ppu_recomp_030.cpp",
+     "line": 184655,
+     "text": "{ 0x007143CCULL, func_007143CC, \"func_007143CC\" },"
+    }
+   ],
+   "lifted_cpp_chunk_use_count": 3,
+   "reach_parent_words_total": 99,
+   "reach_parent_words_reached": 99,
+   "reach_chunk_words_reached": [
+    "0x007143CC"
+   ],
+   "reach_chunk_entry_reached": true,
+   "reach_unreached_parent_words": [],
+   "reach_total_words": 100,
+   "claude_reachable_words": 100,
+   "code_materialised_address_of_chunk": [],
+   "chunk_noreturn_callee": "0x00705B60",
+   "chunk_noreturn_callee_known": true,
+   "checks": {
+    "gap_zero_and_adjacent_rows": true,
+    "no_external_direct_branch_to_chunk": true,
+    "no_data_or_opd_pointer_to_chunk": true,
+    "no_lis_addi_or_ori_built_address_of_chunk": true,
+    "chunk_entry_reached_from_parent": true,
+    "parent_words_all_reachable_in_my_walk": true,
+    "chunk_first_insn_not_a_prologue": true,
+    "chunk_ends_in_call_to_verified_noreturn": true,
+    "lifted_cpp_trampoline_parent_to_chunk": true,
+    "no_other_cpp_user_of_chunk_besides_trampoline_and_registry": true
+   },
+   "verdict": "SAFE_TO_MERGE",
+   "flow_kind": "conditional_branch_to_out_of_line_cold_block",
+   "noreturn_callee_explained": {
+    "ar": "a function that prints an error message with sc number 0x193 (sys_tty_write) 7 times, then calls exit(1) at 0x00705CD8; it has no blr",
+    "en": "prints an error via sc 0x193 (sys_tty_write) and calls exit(1) at 0x00705CD8; 0 blr in 0x00705B60..0x00705CE0"
+   },
+   "caveats": [],
+   "reason_en": "All static checks pass: no gap, no other way into the chunk, reached only from the parent (conditional branch(es) at 0x0071433C, 0x007143A0), and it ends in a never-returning call (0x00705B60), so it cannot leak into the next row 0x007143D8.",
+   "reason_ar": "all static checks passed: no gap, no other entry into the chunk, entered only from the parent (conditional branch at 0x0071433C, 0x007143A0), and it ends with a call that does not return (0x00705B60), so it does not leak into the next row."
+  },
+  {
+   "id": 8,
+   "parent_start": "0x007170D0",
+   "parent_end": "0x007170DC",
+   "parent_size": 12,
+   "parent_rule": "p5_noret_p5union",
+   "parent_name": "p5_calls1_ind0_sc0_jt0_007170D0",
+   "chunk_start": "0x007170DC",
+   "chunk_end": "0x007170E8",
+   "chunk_size": 12,
+   "chunk_rule": "p5_chunk",
+   "gap_bytes": 0,
+   "adjacent_rows": true,
+   "parent_last_insn": "0x007170D8 F8010080 std r0, 0x80(r1)",
+   "parent_last_is_terminator": null,
+   "flow_parent_to_chunk": "fall_through",
+   "branches_from_parent_into_chunk": [],
+   "external_direct_branches_to_chunk_entry": [],
+   "internal_direct_branches_to_chunk_entry": [],
+   "data_words_equal_chunk_addr": [],
+   "chunk_disasm": [
+    "007170DC  4BFEEA85  bl 0x705b60",
+    "007170E0  60000000  nop ",
+    "007170E4  60000000  nop "
+   ],
+   "chunk_first_insn_looks_like_prologue": false,
+   "chunk_branch_targets": [
+    {
+     "at": "0x007170DC",
+     "insn": "bl 0x705b60",
+     "target": "0x00705B60",
+     "target_row": [
+      "0x00705B60",
+      "cfg3_calls3_ind0_sc7_jt0_00705B60"
+     ],
+     "is_call": true
+    }
+   ],
+   "chunk_last_is_terminator": null,
+   "parent_tail_disasm": [
+    "007170D0  F821FF91  stdu r1, -0x70(r1)",
+    "007170D4  7C0802A6  mflr r0",
+    "007170D8  F8010080  std r0, 0x80(r1)"
+   ],
+   "prev_row": [
+    "0x007170C8",
+    "0x007170D0",
+    "green"
+   ],
+   "next_row_after_chunk": [
+    "0x007170E8",
+    "0x00717140",
+    "green",
+    "role_caller_of_role_wrapper_of_sem2p_call1_00700E8"
+   ],
+   "parent_has_outside_direct_callers": 0,
+   "parent_data_refs": [
+    "0x008380D0"
+   ],
+   "lifted_cpp_chunk_def": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 285988,
+     "text": "void func_007170DC(ppu_context* ctx) {"
+    }
+   ],
+   "lifted_cpp_chunk_uses": [
+    {
+     "file": "ppu_recomp_003.cpp",
+     "line": 285985,
+     "text": "{ g_trampoline_fn = (void(*)(void*))func_007170DC; return; }"
+    },
+    {
+     "file": "ppu_recomp_030.cpp",
+     "line": 184710,
+     "text": "{ 0x007170DCULL, func_007170DC, \"func_007170DC\" },"
+    }
+   ],
+   "lifted_cpp_chunk_use_count": 2,
+   "reach_parent_words_total": 3,
+   "reach_parent_words_reached": 3,
+   "reach_chunk_words_reached": [
+    "0x007170DC"
+   ],
+   "reach_chunk_entry_reached": true,
+   "reach_unreached_parent_words": [],
+   "reach_total_words": 4,
+   "claude_reachable_words": 4,
+   "code_materialised_address_of_chunk": [],
+   "chunk_noreturn_callee": "0x00705B60",
+   "chunk_noreturn_callee_known": true,
+   "checks": {
+    "gap_zero_and_adjacent_rows": true,
+    "no_external_direct_branch_to_chunk": true,
+    "no_data_or_opd_pointer_to_chunk": true,
+    "no_lis_addi_or_ori_built_address_of_chunk": true,
+    "chunk_entry_reached_from_parent": true,
+    "parent_words_all_reachable_in_my_walk": true,
+    "chunk_first_insn_not_a_prologue": true,
+    "chunk_ends_in_call_to_verified_noreturn": true,
+    "lifted_cpp_trampoline_parent_to_chunk": true,
+    "no_other_cpp_user_of_chunk_besides_trampoline_and_registry": true
+   },
+   "verdict": "SAFE_TO_MERGE",
+   "flow_kind": "fall_through_after_prologue",
+   "noreturn_callee_explained": {
+    "ar": "a function that prints an error message with sc number 0x193 (sys_tty_write) 7 times, then calls exit(1) at 0x00705CD8; it has no blr",
+    "en": "prints an error via sc 0x193 (sys_tty_write) and calls exit(1) at 0x00705CD8; 0 blr in 0x00705B60..0x00705CE0"
+   },
+   "caveats": [
+    "Parent is only a 3-word prologue (stdu/mflr/std); it is an OPD target (0x008380D0) with 0 direct callers, so the whole function body is the chunk. Merging is natural, but this is the pair where the row split looks most arbitrary. The parent is only a 3-word prologue and the whole body is in the chunk."
+   ],
+   "reason_en": "All static checks pass: no gap, no other way into the chunk, reached only from the parent (fall-through), and it ends in a never-returning call (0x00705B60), so it cannot leak into the next row 0x007170E8.",
+   "reason_ar": "all static checks passed: no gap, no other entry into the chunk, entered only from the parent (fall-through), and it ends with a call that does not return (0x00705B60), so it does not leak into the next row."
+  }
+ ]
+}

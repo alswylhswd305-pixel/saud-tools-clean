@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Saud Hamad Alsuwailih
+# Copyright (c) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-Saud-Commercial
 """sf_explorer.py -- SAUD Source Code Explorer: index + query the recompiled PS3 game code (generic PPU part).
 

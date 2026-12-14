@@ -1,0 +1,34 @@
+{
+ "license": "AGPL-3.0-or-later",
+ "title_id": "BCES00301",
+ "game": "Ratchet & Clank: Quest for Booty (EU)",
+ "work_dir": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\BCES00301",
+ "base_bats": [
+  "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\cl1\\PLAY_CL1K.bat",
+  "PLAY_BCES00301.bat"
+ ],
+ "process_image": "SAUD_PS3_BCES00301*.exe",
+ "guest_res": [1280, 720],
+ "default_fps_cap": 60,
+ "required_markers": [
+  {
+   "switch": "SAUD_COND_HANDOFF_OFF",
+   "fix": "level-load mutex deadlock fix [saud-condhandoff]",
+   "source": "BCES00301\\cl1\\src\\sys_cond_bces00301.c (2026-12-07)"
+  },
+  {
+   "switch": "SAUD_VBASE_OFF",
+   "fix": "vertex data base offset/index fix [saud-vbase]",
+   "source": "BCES00301\\cl1\\src\\saud_rsx_vbase.inc (2026-12-08)"
+  },
+  {
+   "switch": "SAUD_PIECES_OFF",
+   "fix": "20 PhysColl relocatable SPU pieces [saud-pieces]",
+   "source": "BCES00301\\cl1\\physcoll_pieces\\physpc_register.c (2026-12-07)"
+  }
+ ],
+ "physics_title": "BCES00301",
+ "hidden_objects_title": "BCES00301",
+ "silent_boot_secs": 110,
+ "note": "Pre-flight and live board profile for Ratchet & Clank QfB (BCES00301). Base bats and exes are read-only."
+}

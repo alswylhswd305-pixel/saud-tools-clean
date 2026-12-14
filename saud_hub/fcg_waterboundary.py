@@ -667,7 +667,7 @@ def run_aba(profile, switch_id, log=print, popen=subprocess.run, mem_factory=Gue
             raise RuntimeError("refusing to overwrite an earlier run: " + r["result_file"])
     out_dir = _results_dir(profile, "aba_" + switch_id)
     res = {"tool": "fcg_partswitch water boundary", "profile": profile.get("title_id"), "switch": sw, "out_dir": out_dir,
-           "made": datetime.datetime.now().isoformat(timespec="seconds"), "timezone": "UTC+03:00 (PC clock)", "runs": {}, "spots": {}}
+           "made": datetime.datetime.now().isoformat(timespec="seconds"), "timezone": "Asia/Kuwait (PC clock)", "runs": {}, "spots": {}}
 
     def go():
         for r in pl["runs"]:
@@ -690,7 +690,7 @@ def run_aba(profile, switch_id, log=print, popen=subprocess.run, mem_factory=Gue
     try:
         res["picture"] = os.path.basename(picture(res["spots"], os.path.join(out_dir, "water_aba_%s.png" % switch_id),
                                                   "Water Boundary A -> B -> A, switch %s (%s)" % (switch_id, " ".join("%s=%s" % kv for kv in sw["env"].items())),
-                                                  "حدود الماي: أساس ثم مفتاح واحد ثم أساس"))
+                                                  "Water boundary: baseline, then one switch, then baseline"))
     except Exception as e:
         res["picture_error"] = repr(e)
     with open(os.path.join(out_dir, "results.json"), "w", encoding="utf-8") as f:

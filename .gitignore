@@ -3,6 +3,20 @@ __pycache__/
 # test / run output
 radar/test_out/
 saud_hub/live_profiles/
-saud_hub/hub_cache/
+saud_hub/hub_user_settings.json.bak*
+*.log
+hub_backups/
+*.db
+# hub_cache: only the shipped proof maps are tracked
+saud_hub/hub_cache/*
+!saud_hub/hub_cache/*/
+saud_hub/hub_cache/*/*
+!saud_hub/hub_cache/*/funcmap_result.json
 sfauto/
 fcg_config.json
+# local configs / run output
+saud_hub/hub_config.json
+saud_ps3_forge/config.toml
+saud_ps3_forge/runs/
+saud_ps3_forge/portable_template/work/
+.pytest_cache/

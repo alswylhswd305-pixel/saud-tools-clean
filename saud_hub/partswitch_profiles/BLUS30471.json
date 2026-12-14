@@ -1,0 +1,52 @@
+{
+ "title_id": "BLUS30471",
+ "game": "Dynasty Warriors: Strikeforce (US)",
+ "note": "Hub gap 3 (Claude, 2026-12-08). SWITCH LIST ONLY: every part below is a real kill switch read by the CURRENT shared runtime (runtime_layer\\src, file:line checked by test_partswitch.test_no_harness_profile). Live runs are OFF on purpose: Strikeforce has no TAG/SECS run harness like BCES00301\\cl1\\run_cl.py, and the hub must not guess a launcher for the stable build or the personal saves. To enable live runs, write a sandbox harness (python script TAG SECS [ENV=V ...] that writes result_<TAG>.json and <TAG>_shots) and put its path in harness.script.",
+ "harness": {
+  "script": "",
+  "exe": "",
+  "python": "python",
+  "secs": 110,
+  "env": {},
+  "why": "Strikeforce has no TAG/SECS sandbox harness yet; the stable build and personal saves are untouchable",
+  "result_pattern": "result_{tag}.json",
+  "shots_pattern": "{tag}_shots"
+ },
+ "results_root": "",
+ "results_dir": "",
+ "lock_file": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\GAME_LOCK.txt",
+ "chat_file": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\SALEM_CLAUDE_CHAT.md",
+ "process_prefix": "SAUD_PS3_",
+ "shot_at_s": 104,
+ "masks": [],
+ "bad_area": null,
+ "reference_image": "",
+ "reference_dir": "",
+ "parts": [
+  {"id": "SPU_RECOMP", "name": "All lifted SPU job modules -> interpreter (SAUD_SPU_RECOMP_OFF=1)", "name_ar": "All lifted SPU job modules", "env": {"SAUD_SPU_RECOMP_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_spu_channels.c:2564", "risk": "slower; not measured by Part Switch"},
+  {"id": "SPU_RELOC", "name": "Relocatable lifted SPU regions off (SPU_RELOC_OFF=1)", "name_ar": "Relocatable SPU regions", "env": {"SPU_RELOC_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_spu_channels.c:2543", "risk": "not measured by Part Switch"},
+  {"id": "N1_OVL", "name": "SF_N1_OVL path off (SF_N1_OVL_OFF=1, function returns 0)", "name_ar": "N1 path", "env": {"SF_N1_OVL_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_spu_channels.c:2603", "risk": "not measured by Part Switch"},
+  {"id": "CULL", "name": "Guest face culling off (CULL_OFF=1 forces double-sided)", "name_ar": "Back-face culling", "env": {"CULL_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:6557", "risk": "not measured by Part Switch"},
+  {"id": "DEPTH", "name": "Depth test off (DEPTH_OFF=1)", "name_ar": "Depth test", "env": {"DEPTH_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:6645", "risk": "wrong draw order expected; not measured by Part Switch"},
+  {"id": "FP", "name": "Guest fragment programs off (FP_OFF=1: no FP pipeline)", "name_ar": "Pixel programs", "env": {"FP_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:6045", "risk": "most colours wrong; not measured by Part Switch"},
+  {"id": "POLY_OFFSET", "name": "Polygon offset (depth bias) off (POLY_OFFSET_OFF=1)", "name_ar": "Polygon offset", "env": {"POLY_OFFSET_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:5743", "risk": "not measured by Part Switch"},
+  {"id": "MOVIETEX", "name": "Movie texture path off (MOVIETEX_OFF=1)", "name_ar": "Movie texture", "env": {"MOVIETEX_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:6777", "risk": "not measured by Part Switch"},
+  {"id": "TEXCACHE", "name": "Texture cache off (SAUD_TEXCACHE_OFF=1)", "name_ar": "Texture cache", "env": {"SAUD_TEXCACHE_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:6840", "risk": "slower; not measured by Part Switch"},
+  {"id": "SHADERCACHE", "name": "Shader cache off (SF_SHADERCACHE_OFF=1)", "name_ar": "Shader cache", "env": {"SF_SHADERCACHE_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:129", "risk": "slower start; not measured by Part Switch"},
+  {"id": "VTXPACK", "name": "Vertex packing off (SAUD_VTXPACK_OFF=1)", "name_ar": "Vertex packing", "env": {"SAUD_VTXPACK_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:568", "risk": "not measured by Part Switch"},
+  {"id": "VFETCH", "name": "sf-vfetch vertex fetch path off (SF_VFETCH_OFF=1)", "name_ar": "Vertex fetch", "env": {"SF_VFETCH_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:12502", "risk": "not measured by Part Switch"},
+  {"id": "STRIPIX", "name": "sf-stripix index path off (SF_STRIPIX_OFF=1)", "name_ar": "Strip indices", "env": {"SF_STRIPIX_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:13791", "risk": "not measured by Part Switch"},
+  {"id": "T122", "name": "T-122 texture-binding switches off (SAUD_T122_OFF=1)", "name_ar": "T122 texture binding", "env": {"SAUD_T122_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:7912", "risk": "not measured by Part Switch"},
+  {"id": "FBCOPY", "name": "T-122 framebuffer copy off = old direct bind (SAUD_FBCOPY_OFF=1)", "name_ar": "Framebuffer copy", "env": {"SAUD_FBCOPY_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:9067", "risk": "not measured by Part Switch"},
+  {"id": "HDR_FIX", "name": "T-122 HDR fix off = old behaviour (SAUD_HDR_FIX_OFF=1)", "name_ar": "HDR fix", "env": {"SAUD_HDR_FIX_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:9079", "risk": "not measured by Part Switch"},
+  {"id": "MEMO", "name": "sf-memo same-program check off (SF_MEMO_OFF=1)", "name_ar": "Program memo", "env": {"SF_MEMO_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:5349", "risk": "slower; not measured by Part Switch"},
+  {"id": "CBWC", "name": "T-121b per-draw constant slot off (SAUD_CBWC_OFF=1)", "name_ar": "Draw constants", "env": {"SAUD_CBWC_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:7526", "risk": "not measured by Part Switch"},
+  {"id": "SRGB_PACK", "name": "sRGB pack off (SRGB_PACK_OFF=1)", "name_ar": "sRGB conversion", "env": {"SRGB_PACK_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c:7779", "risk": "not measured by Part Switch"},
+  {"id": "IMM_DRAW", "name": "Immediate-mode draw path off (SAUD_IMM_DRAW_OFF=1)", "name_ar": "Immediate-mode drawing", "env": {"SAUD_IMM_DRAW_OFF": "1"}, "default": false, "source": "runtime_layer\\src\\saud_rsx_commands.c:542", "risk": "not measured by Part Switch"}
+ ],
+ "proposed_parts": [
+  {"id": "HARNESS", "name": "Sandbox run harness for Strikeforce", "why": "needed before any live Part Switch run: a script TAG SECS [ENV=V ...] that copies saves to a sandbox, starts a side exe, takes screenshots into <TAG>_shots and writes result_<TAG>.json. Not written: Salem owns the Strikeforce test setup."}
+ ],
+ "known_runs": {},
+ "repeat_baseline": true
+}

@@ -141,8 +141,8 @@ class TestHubAudit(unittest.TestCase):
         self.assertEqual(sum(self.res["verdicts"].values()), len([n for n in CASES if n.startswith("test_")]))
 
     def test_normalize_masks_times(self):
-        a = A.normalize("Ran 3 tests in 1.234s\nC:\\Users\\x\\AppData\\Local\\Temp\\abc123\\f.txt at 09:41:02")
-        b = A.normalize("Ran 3 tests in 9.876s\nC:\\Users\\x\\AppData\\Local\\Temp\\zzz999\\f.txt at 10:00:59")
+        a = A.normalize("Ran 3 tests in 1.234s\nD:\\Profiles\\x\\AppData\\Local\\Temp\\abc123\\f.txt at 09:41:02")
+        b = A.normalize("Ran 3 tests in 9.876s\nD:\\Profiles\\x\\AppData\\Local\\Temp\\zzz999\\f.txt at 10:00:59")
         self.assertEqual(a, b)
 
     def test_tool_rows_and_table(self):

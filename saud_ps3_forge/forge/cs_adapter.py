@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Calls CellScope 0.5.1 (MIT, FL4R3/Sean Hill) as a library from its own folder and keeps only what the forge uses.
 

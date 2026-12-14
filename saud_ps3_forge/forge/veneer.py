@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Fast template handler for 8-byte stubs: they never need Ghidra. Output is a DRAFT description, never a green."""
 from .ppcbits import BCTR, NOP, TRAP, OP, RT, XO10, branch

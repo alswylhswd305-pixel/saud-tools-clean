@@ -1,0 +1,58 @@
+{
+ "_comment": "SAUD Sword game registry (data, not code). games = hand-defined layouts (found only when require_dir exists); entries with workspace=true are converter output folders added by you. title_overrides = per-TITLE_ID extras. xgame = cross-game reference (default_ref for every game, pairs per TITLE_ID; a game entry or override may set its own xgame_ref, \"\" = off). originals = original PS3 games added with Add PS3 game (no converter data yet). Placeholders: {root} {parent} {codex} {tools} {here}. Backup before every write. exe_names (optional, in a game entry or a title_overrides entry) = extra game-exe file-name globs such as [MyGame*.exe]; default stays SAUD_PS3_*.exe / MyGameRecomp.exe. Each game has its own launch lock hub_cache/<key>/GAME_LOCK.txt; the shared GAME_LOCK.txt is only read.",
+ "version": 1,
+ "games": [
+  {
+   "key": "BLUS30471",
+   "title_id": "BLUS30471",
+   "title": "Dynasty Warriors: Strikeforce",
+   "kind": "Strikeforce port",
+   "label": "Dynasty Warriors: Strikeforce (BLUS30471) - ps3recomp-v020-test\\port",
+   "root": "%SAUD_CODEX_DIR%\\ps3recomp-v020-test",
+   "require_dir": "{root}\\port\\recompiled",
+   "sources": "{root}\\port\\recompiled",
+   "functions_json": "{root}\\out\\EBOOT.functions.json",
+   "elf": "%SAUD_CODEX_DIR%\\2026-10-28\\task\\strikeforce_elf_probe\\EBOOT.elf",
+   "eboot_bin": "",
+   "imports_json": [
+    "{root}\\out\\EBOOT.imports.json"
+   ],
+   "index_db_seed": "{root}\\sfauto\\explorer\\index.db",
+   "profiles": [
+    "{root}\\sfauto\\battle_bench\\**\\profile_*.txt",
+    "{tools}\\out\\**\\profile_*.txt",
+    "{root}\\sfauto\\profiles\\**\\profile_*.txt"
+   ],
+   "run_dirs": [
+    "{root}\\sfauto\\battle_bench"
+   ],
+   "docs": [
+    "{root}\\sfauto\\ENGINEERING_JOURNAL.md",
+    "{tools}\\PROGRESS.md"
+   ],
+   "evidence": "fcg_default"
+  }
+ ],
+ "title_overrides": {
+  "BCES00301": {
+   "run_dirs": [
+    "{parent}\\cl1\\runs",
+    "{root}\\logs"
+   ],
+   "docs": [
+    "{codex}\\RATCHET_PROGRESS.md"
+   ],
+   "notes_add": [
+    "The cl1* side exes (Fable/Claude) link these lifted objects plus extra side sources in BCES00301\\cl1\\src (SPU/RSX pieces); those extras are not PPU functions and are not counted."
+   ]
+  }
+ },
+ "xgame": {
+  "default_ref": "BLUS30471",
+  "pairs": {
+   "BLJM60313": "BLUS30471",
+   "BLUS30471": "BLJM60313"
+  }
+ },
+ "originals": []
+}

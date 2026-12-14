@@ -1,39 +1,39 @@
-# أداة إصلاح الدوال الحمراء (fcg_redfix)
+# Red function fix tool (fcg_redfix)
 
-أداة صغيرة تشتغل مع First Connection Game. تدوّر على الأسطر اللي المحوّل ما ترجمها، وهي اللي عليها `/* TODO: ... */` في ملفات `ppu_recomp_*.cpp`، وتصلّح بس الأشياء المضمونة اللي ما تغيّر تصرف اللعبة.
+A small tool that works with First Connection Game. It looks for the lines the converter did not translate, which are marked `/* TODO: ... */` in the `ppu_recomp_*.cpp` files, and fixes only the certain cases that do not change how the game behaves.
 
-## شنو تسوي بالترتيب
-1. **تسوي نسخة جانبية** من مجلد الكود المحوّل، وتشتغل عليها بس. المجلد الأصلي `project\recompiled` ما تلمسه أبد. اسم النسخة يكون مثل `recompiled_redfix_20261207_180000`.
-2. **تقرا كل الـ TODO** وتقسّمها حسب نوع التعليمة.
-3. **تصلّح على دفعات**، وكل الدفعات تخص بيانات `.word` ما توصلها اللعبة أبد:
-   - **B1:** بيانات جدول قفز تجي بعد `switch` يرجع دايماً.
-   - **B2:** بيانات تجي بعد `return` أو قفزة لدالة ثانية أو `goto` بدون شرط.
-   - **B3:** نفس B2، بس بينهم `nop` للمحاذاة.
+## What it does, in order
+1. **Makes a side copy** of the converted code folder and works only on it. It never touches the original folder `project\recompiled`. The copy is named like `recompiled_redfix_20261207_180000`.
+2. **Reads every TODO** and groups them by instruction type.
+3. **Fixes in batches**, and every batch is about `.word` data that the game never reaches:
+   - **B1:** jump-table data that comes after a `switch` that always returns.
+   - **B2:** data that comes after a `return`, a jump to another function, or an unconditional `goto`.
+   - **B3:** same as B2, but with a `nop` for alignment in between.
 
-   التصليح يغيّر **التعليق بس**، من `/* TODO: .word ... */;` إلى `/* DATA: .word ... */;`. الكود نفسه يظل `;` فاضية، فاللعبة بعد البناء تطلع نفسها بالضبط.
-4. **أي شي مو مضمون ما تلمسه.** تكتبه في `skipped.tsv`، ومعاه نوعه ومكانه واسم الدالة والسبب.
-5. **بعد كل دفعة تعيد حساب الألوان** بقاعدة بيانات جديدة. إذا زاد عدد الأحمر، ترجّع الدفعة مثل ما كانت.
-6. **تكتب السجلات** في مجلد `runs\<التاريخ>`:
-   - `changes.tsv`: كل تعديل، السطر قبل وبعد.
-   - `batch_log.tsv`: كل دفعة وعدد الأحمر قبلها وبعدها.
-   - `breakdown.tsv`: أنواع التعليمات وأعدادها.
-   - `skipped.tsv`: الأشياء اللي ما تصلّحت وسببها.
-   - `remaining_red.tsv`: الدوال اللي بعدها حمرا وسببها.
-   - `REPORT.md`: ملخص.
-   - `fcg_config.json`: تفتح فيه الخريطة على النسخة الجانبية.
+   The fix changes **only the comment**, from `/* TODO: .word ... */;` to `/* DATA: .word ... */;`. The code itself stays an empty `;`, so after building, the game comes out exactly the same.
+4. **Anything that is not certain is left alone.** It is written to `skipped.tsv`, with its type, location, function name and reason.
+5. **After every batch it recounts the colours** on a fresh copy of the database. If the red count went up, the batch is put back as it was.
+6. **Writes the logs** in the folder `runs\<date>`:
+   - `changes.tsv`: every change, the line before and after.
+   - `batch_log.tsv`: every batch and the red count before and after it.
+   - `breakdown.tsv`: instruction types and their counts.
+   - `skipped.tsv`: the items that were not fixed and why.
+   - `remaining_red.tsv`: the functions that are still red and why.
+   - `REPORT.md`: a summary.
+   - `fcg_config.json`: opens the map on the side copy.
 
-## طريقة التشغيل
-- **أسهل طريقة:** دبل كلك على `RUN_REDFIX.bat`.
-- **أو بأمر واحد:**
+## How to run
+- **Easiest way:** double-click `RUN_REDFIX.bat`.
+- **Or one command:**
   `python fcg_redfix.py`
-- **عشان تفتح الخريطة على النسخة المصلّحة:**
-  `pythonw ..\fcg_app.pyw --config runs\<التاريخ>\fcg_config.json`
+- **To open the map on the fixed copy:**
+  `pythonw ..\fcg_app.pyw --config runs\<date>\fcg_config.json`
 
-## خيارات
-- `--source`: مجلد الكود الأصلي. الأداة تقرا منه بس، والافتراضي مجلد رچت `BCES00301`.
-- `--side`: مسار النسخة الجانبية. إذا ما كانت موجودة، الأداة تسويها.
-- `--dry-run`: تحلل وتكتب التقارير بس، بدون أي تعديل.
-- `--in-place`: تعدّل على الأصل مباشرة. **لا تستخدمه.**
+## Options
+- `--source`: the original code folder. The tool only reads it; the default is the Ratchet folder `BCES00301`.
+- `--side`: path of the side copy. If it does not exist, the tool creates it.
+- `--dry-run`: analyses and writes the reports only, with no changes.
+- `--in-place`: changes the original directly. **Do not use it.**
 
-## ملاحظة صريحة
-هالتصليح ما يترجم تعليمات جديدة. كل اللي يسويه إنه يثبت إن هذي بيانات ما تنفذ، ويكتب عليها هالشي. الدوال اللي تظل حمرا تحتاج واحد يشوفها بعينه، وأسبابها في `remaining_red.tsv`. نصوص الأداة وسجلاتها بالإنجليزي.
+## Honest note
+This fix does not translate any new instructions. All it does is prove that these are data that is never executed, and mark them as such. Functions that stay red need someone to look at them by eye; their reasons are in `remaining_red.tsv`. The tool's texts and logs are in English.

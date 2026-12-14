@@ -1,60 +1,156 @@
 # saud-tools-clean
 
-Original PS3-to-PC static-recompilation helper tools by **Saud Hamad Alsuwailih (Kuwait)**: the SAUD Hub
-(function maps, PS3 ELF/PRX/NID analysis, pre-flight boards, Part Switch bisecting, SPU replay compare),
-the Radar capture checker, the Physics Inspector, the Audio Tool, the Strategic Engine experiments and the
-Hermes memory scripts. They are built to work next to [ps3recomp](https://github.com/sp00nznet/ps3recomp)
-projects, with RPCS3 used only as an external reference program.
+Original PS3-to-PC static-recompilation helper tools by the repository owner (see `NOTICE`): the SAUD Hub / SAUD Sword
+(function maps, PS3 ELF/PRX/NID analysis, pre-flight boards, Part Switch bisecting, SPU replay compare, game registry),
+the SAUD PS3 Forge (read-only analysis library + MCP server), the yellow-function proof engine (passes 4-7) and its
+portable multi-game template, the Radar capture checker, the Physics Inspector, the Audio Tool, the Strategic Engine
+experiments and the Hermes memory scripts. They are built to work next to
+[ps3recomp](https://github.com/sp00nznet/ps3recomp) projects, with RPCS3 used only as an external reference program.
 
 > Function coverage % is NOT the % of the game that is playable.
 
-No game files, firmware, keys or lifted game code are included. You must supply your own legally obtained
-game files. No RPCS3 or other GPL code is included.
+No game files, firmware, keys or lifted game code are included. You must supply your own legally obtained game files.
+No RPCS3 or other GPL code is included.
 
-## Layout
+## What each tool does
 
-| Folder | What it is |
-|---|---|
-| `saud_hub/` | SAUD Hub desktop app and its tools (`fcg_engine.py`, `hub_funcmap.py`, `hub_preflight.py`, `fcg_partswitch.py`, `hub_spureplay.py`, ...) plus per-game example profiles |
-| `saud_hub/inspectors/physics/` | Physics Inspector (PC build vs RPCS3 measurements) |
-| `saud_hub/salem_side/` | Game-watch helper with permission levels |
-| `radar/` | Radar geometry/audio capture comparison and mesh checker (`demo/` has invented sample captures) |
-| `audio_tool/` | Audio delay/stutter analysis (`analyze`, `compare`); build/run/fix commands need the separate SAUD Universal Recomp `saud` package |
-| `strategic_engine/` | Strategic Engine S3-S6 experiments |
-| `hermes_memory/` | Local-assistant memory/time-hook scripts |
-| `sf_explorer.py`, `sf_devmem.py` | Function-map index and read-only guest-memory reader used by the Hub (`sf_devmem` works on Windows only) |
-| `reports/` | Review reports |
+| Tool | Folder | What it does |
+|---|---|---|
+| SAUD Hub / Sword | `saud_hub/` | Desktop app (`fcg_app.pyw`) and tools: function map and green/yellow/red status per function (`hub_funcmap.py`, `fcg_engine.py`), original-vs-converted coverage, pre-flight board (`hub_preflight.py`), Part Switch bisecting (`fcg_partswitch.py`), water-boundary A/B test (`fcg_waterboundary.py`), SPU replay compare (`hub_spureplay.py`), Zword bridge (`hub_zword.py`, `zword_layer.py`), unified window (`hub_unified.py`), and a **game registry** (`hub_games_registry.json`): games are data, not code |
+| Physics Inspector | `saud_hub/inspectors/physics/` | Compares PC-build measurements with RPCS3 measurements per game profile; ships one measured fixture so its test runs |
+| Game watch | `saud_hub/salem_side/` | Game-watch helper with permission levels |
+| SAUD PS3 Forge | `saud_ps3_forge/forge/` | Offline, read-only analysis library: ELF reader, funcmap loader, jump-table proof, veneer classes, call-graph context, PowerPC text decoder (`ppcdis.py`), RTTI class names (`rtti.py`), headless-Ghidra runner, stdio MCP server |
+| Proof engine (passes 4-7) | `saud_ps3_forge/engine/` | Proof-rule modules `cfg_p4`..`cfg_p10` and runners `run_p4`..`run_p10` that try to promote yellow (unclear) functions to green with exact control-flow proofs on a **side copy** of a function map. Written against Ratchet & Clank BCES00301; originals are never written. Each pass layers on the previous one |
+| Engine tools | `saud_ps3_forge/tools/` | `fdis.py` (read-only function disassembly, needs `capstone`), `classify_yellow.py` (evidence-only classification of yellow functions), `sha_originals.py` (SHA-256 guard for original inputs), `saud_name_verify.py` (SAUD Name Verifier: re-derives function-name claims from the ELF bytes) |
+| Analysis scripts | `saud_ps3_forge/analysis/` | One-off investigation scripts used in the passes (EH-function reachability, what-if EH-dead tier, interior labels, import stubs, pass number summaries) |
+| Portable template | `saud_ps3_forge/portable_template/` | Runs the proof pipeline on **any** PS3 game from one `games/<TITLE_ID>/game_config.toml`; includes configs for BCES00301, BLUS30471, BLJM60313, NPUA80480 and an empty `_template` |
+| Pass reports | `saud_ps3_forge/reports/` | Written reports of passes 1-7, the EH-dead what-if run and the water chain proof |
+| Radar | `radar/` | Geometry/audio capture comparison and mesh-stretch checker (`demo/` has invented sample captures) |
+| Audio Tool | `audio_tool/` | Audio delay/stutter analysis (`analyze`, `compare`); build/run/fix commands need the separate SAUD Universal Recomp `saud` package |
+| Strategic Engine | `strategic_engine/` | Strategic Engine S3-S6 experiments |
+| Hermes memory | `hermes_memory/` | Local-assistant memory/time-hook scripts |
+| `sf_explorer.py`, `sf_devmem.py` | root | Function-map index and read-only guest-memory reader used by the Hub (`sf_devmem` works on Windows only) |
+| Reports | `reports/` | Review reports |
 
-## Quickstart
+## Requirements
+
+* Python 3.10+ (the Forge needs 3.11+ for `tomllib`).
+* `pip install -r requirements.txt` (Pillow, numpy, requests, psutil, pywin32 on Windows, capstone for `tools/fdis.py`).
+* `tkinter` for the Hub's file dialogs (ships with the python.org installers; on Linux install `python3-tk`).
+* Optional: `pytest` (the commands below also work with `python -m unittest` where noted).
+* Windows is the primary platform (`.bat` launchers, Win32 window capture). The analysis code and most tests also run on Linux/macOS.
+* Your own legally obtained game files (EBOOT.elf, funcmaps, converter output). Nothing of the kind is in this repo.
+
+## Install
 
 ```bash
 git clone https://github.com/alswylhswd305-pixel/saud-tools-clean
 cd saud-tools-clean
-python -m pip install -r requirements.txt                  # Python 3.10+
-cd saud_hub && python -m unittest discover -p "test_*.py"  # Hub tests (invented data only)
-python fcg_engine.py stats                                 # works on an empty workspace
+python -m pip install -r requirements.txt
 ```
 
-Most tools were written for Windows (`.bat` launchers, Win32 window capture); the analysis parts and the
-tests also run on Linux/macOS.
+## Run
+
+### SAUD Hub / Sword
+
+```bash
+cd saud_hub
+python fcg_engine.py stats                 # works on an empty workspace
+python fcg_app.pyw                         # the desktop window (Windows: START_SAUD_SWORD.bat)
+```
+
+Games are defined in `hub_games_registry.json`. To use it, copy `hub_config.example.json` to `hub_config.json` and set your own
+paths (it is git-ignored); without a `registry_file` entry the Hub uses its legacy `strikeforce_*` configuration keys.
+
+### SAUD PS3 Forge
+
+```bash
+cd saud_ps3_forge
+cp config.example.toml config.toml         # then set your own paths (or set SAUD_FORGE_DATA, CELLSCOPE_SRC, GHIDRA_HOME, JAVA_HOME)
+python -m forge scan                       # readers + CellScope cache + veneer classes + call graph
+python -m forge verify                     # jump-table proof
+python -m forge serve                      # stdio MCP server
+```
+
+See `saud_ps3_forge/README.md` for the safety rules (writes only under `runs/` and `reports/`, SHA-256 guard, no auto-green).
+
+### Proof engine (passes 4-7)
+
+The runners read paths from constants at the top of `run_p4.py` and `engine/og/` (written for the author's Ratchet & Clank workspace;
+each is `os.path.expandvars(r"%USERPROFILE%\...")`, so edit them to your layout). `SAUD_ELF` names your own decrypted EBOOT.elf for
+`tools/fdis.py`; `SAUD_HUB_DIR` and `SAUD_NAME_VERIFY_DIR` default to this repo's `saud_hub/` and `saud_ps3_forge/tools/`.
+
+### Portable template (any game)
+
+```bash
+cd saud_ps3_forge/portable_template
+python -B runners/init_game.py --title-id BLES00000 --title "My game" --elf EBOOT.elf --funcmap funcmap_result.json --copy-elf --dry-run
+python -B runners/run_pipeline.py --config games/BLES00000/game_config.toml --check            # read-only check
+python -B runners/run_pipeline.py --config games/BLES00000/game_config.toml --stages p4,p5,p6  # long proof run
+```
+
+`init_game.py` never overwrites an existing config (`--force` backs it up first) and never touches the original files.
+`README_TEMPLATE.md` describes the template in detail. `tests/verify_template.py` is the author's local verification: it needs the
+real game files listed in the configs, so it is not part of the test suite below.
+
+### Radar and Audio Tool
+
+```bash
+python radar/radar.py --help
+python radar/radar.py mesh-check CURRENT_SCAN.json [--reference REFERENCE_SCAN.json] [--out reports/mesh_run]
+python audio_tool/audio_tool.py --help
+```
+
+## Tests
+
+All tests use invented or synthetic data. Run them from the folder shown.
+
+```bash
+cd saud_hub && python -m pytest -q                     # Hub, Sword, physics fixture, game watch
+cd saud_ps3_forge && python -m pytest -q tests         # Forge selftests
+cd saud_ps3_forge/engine && python run_tests.py        # engine passes 4-10, one process per file
+cd radar && python -m pytest -q
+```
+
+Tests that need your own game data (for example the Forge tests that read `${SAUD_FORGE_DATA}/EBOOT_copy.elf`, or the real-ELF
+checks in the engine, env `SAUD_ELF`) fail or skip when that data is missing. Some `test_hub_registry` checks assume Windows paths.
+
+## Folder map
+
+```
+saud_hub/                       Hub / Sword app, tools, tests, example profiles
+  inspectors/physics/           Physics Inspector (+ one measured fixture)
+  salem_side/                   game-watch helper
+saud_ps3_forge/
+  forge/  tests/                Forge library and selftests (+ ppcdis.py, rtti.py, test_p4_tools.py)
+  engine/                       cfg_p4..p10, run_p4..p10, probe_*, test_cfg_*, run_tests.py
+    og/                         overnight_* base analyser the passes layer on
+  tools/                        fdis, classify_yellow, sha_originals, saud_name_verify
+  analysis/                     investigation scripts
+  portable_template/            core/ runners/ games/ reviews/ tests/
+  reports/                      written pass reports
+radar/  audio_tool/  strategic_engine/  hermes_memory/  reports/
+sf_explorer.py  sf_devmem.py
+```
 
 ### Workspace location
 
-By default every tool stays inside the repository. Point the tools at your own converter workspace with
-environment variables:
+By default every tool stays inside the repository. Point the tools at your own converter workspace with environment variables:
 
 | Variable | Meaning |
 |---|---|
 | `SAUD_WORKSPACE` | Root of your ps3recomp workspace (default: the original `<ws>/sfauto/tools/saud_hub` layout if present, else the repo root) |
-| `SAUD_CODEX_DIR` | Folder the game scanner searches (default `~/Documents/Codex`) |
+| `SAUD_CODEX_DIR` | Folder the game scanner searches (default: the `Codex` folder inside your Documents folder). Profiles and proof maps use `%SAUD_CODEX_DIR%` as a placeholder for it; the Hub sets it to the parent of the workspace when it is not set |
 | `SAUD_RECOMP_SOURCE` | Lifted sources for `redfix/fcg_redfix.py` |
 | `SAUD_LLVM_BIN`, `SAUD_RPCS3_DEV_FLASH` | Toolchain / reference paths for the audio tool and AI player |
+| `SAUD_HUB_CONFIG` | Alternative `hub_config.json` |
+| `SAUD_ELF`, `SAUD_HUB_DIR`, `SAUD_NAME_VERIFY_DIR` | Engine/tool inputs listed above |
 
-Per-game profiles (`*_profiles/*.json`) are examples from the author's own work; paths in them use
+Per-game profiles (`*_profiles/*.json`, `games/*/game_config.toml`) are examples from the author's own work; paths in them use
 `%USERPROFILE%` and must be adapted to your machine.
 
 ## License
 
-Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait).
-Dual-licensed: GNU AGPL-3.0-or-later (see `LICENSE`) or a separate commercial licence (see
-`COMMERCIAL-LICENSE.md`). Third-party notices (ps3recomp MIT) are in `NOTICE.md`.
+Dual-licensed: GNU AGPL-3.0-or-later (see `LICENSE`) or a separate commercial licence (see `COMMERCIAL-LICENSE.md`).
+Copyright (C) 2026 the repository owner (see NOTICE). Third-party notices (ps3recomp MIT) are in `NOTICE.md`; `capstone` (BSD) and
+Zword (Apache-2.0) are used as external programs/libraries and are not bundled.

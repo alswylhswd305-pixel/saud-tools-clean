@@ -5,14 +5,14 @@
   * procs()            read-only list of the work processes (logic reused from SAUD Live Monitor, Saud's own code):
                        Hub instances, Zword, AutoConverter / ppu_lifter, SAUD_PS3_*.exe / MyGameRecomp.exe (FPS from title),
                        Basalt, Hermes. Never kills, closes or changes a process.
-  * hermes_status()    read-only status of Hermes (سند): processes, RAM, uptime, model/backend from config.yaml (no keys).
+  * hermes_status()    read-only status of Hermes (Local AI): processes, RAM, uptime, model/backend from config.yaml (no keys).
   * hermes_ask()       one question to the EXISTING Hermes install through its documented one-shot CLI
                        (`hermes chat --query-file F -Q --source tool`), only when the Hermes gateway is running;
                        answer language is asked per request (simple Modern Standard Arabic). No Hermes file is edited.
   * play_*()           pre-launch checks + Play (newest PLAY_*.bat of the game; refuses when GAME_LOCK.txt is not free or
                        the game exe is already running).
   * LogTail            read-only tail of a game's play log: FPS, errors, func_XXXXXXXX hits, missing/unlinked functions.
-  * RunAll             one-button pipeline (AutoConverter-if-missing, funcmap v2.2, Zword, refresh, [سند review], [Play]).
+  * RunAll             one-button pipeline (AutoConverter-if-missing, funcmap v2.2, Zword, refresh, [Hermes review], [Play]).
 
 Writes only inside this Hub's hub_cache. [lock] Play takes a PER-GAME lock (hub_cache\\<game key>\\GAME_LOCK.txt, backup first);
 the shared GAME_LOCK.txt of the AutoConverter folder is only READ (honoured: Play refuses while it is held) and never written.
@@ -29,8 +29,24 @@ CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 BELOW_NORMAL = 0x00004000 if os.name == "nt" else 0
 NCPU = (psutil.cpu_count() if psutil else 1) or 1
 HERMES_DIR_DEFAULT = os.environ.get("SAUD_HERMES_DIR", "")
-MSA_INSTRUCTION = ("أجب بالعربية الفصحى البسيطة والواضحة، لا باللهجة الكويتية. اكتب الأرقام بالأرقام الإنجليزية (0-9). "
-                   "كن مختصرًا. لا تعدّل أي ملف ولا تحفظ أي ذاكرة؛ هذا سؤال للمراجعة فقط.")
+# Language of the prompt SAUD Sword sends to Hermes. Default: English (worldwide release).
+# To switch to the previous Arabic prompt, set HERMES_PROMPT_LANG = "ar" (or set the environment variable SAUD_HERMES_PROMPT_LANG=ar).
+HERMES_PROMPT_LANG = os.environ.get("SAUD_HERMES_PROMPT_LANG", "en").strip().lower()
+HERMES_PROMPTS = {
+    "en": {"instruction": ("Answer in clear, simple English. Write numbers with English digits (0-9). "
+                            "Be brief. Do not modify any file and do not save any memory; this is a review question only."),
+            "context": "Context from SAUD Sword (read-only):\n",
+            "question": "Question: ",
+            "review": "Review the results of this SAUD Sword run and suggest 3 brief next steps."},
+    "ar": {"instruction": ("\u0623\u062C\u0628 \u0628\u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u0627\u0644\u0641\u0635\u062D\u0649 \u0627\u0644\u0628\u0633\u064A\u0637\u0629 \u0648\u0627\u0644\u0648\u0627\u0636\u062D\u0629\u060C \u0644\u0627 \u0628\u0627\u0644\u0644\u0647\u062C\u0629 \u0627\u0644\u0643\u0648\u064A\u062A\u064A\u0629. \u0627\u0643\u062A\u0628 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0628\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629 (0-9). "
+                            "\u0643\u0646 \u0645\u062E\u062A\u0635\u0631\u064B\u0627. \u0644\u0627 \u062A\u0639\u062F\u0651\u0644 \u0623\u064A \u0645\u0644\u0641 \u0648\u0644\u0627 \u062A\u062D\u0641\u0638 \u0623\u064A \u0630\u0627\u0643\u0631\u0629\u061B \u0647\u0630\u0627 \u0633\u0624\u0627\u0644 \u0644\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0641\u0642\u0637."),
+            "context": "\u0633\u064A\u0627\u0642 \u0645\u0646 SAUD Sword (\u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u0641\u0642\u0637):\n",
+            "question": "\u0627\u0644\u0633\u0624\u0627\u0644: ",
+            "review": "\u0631\u0627\u062C\u0639 \u0646\u062A\u0627\u0626\u062C \u0647\u0630\u0627 \u0627\u0644\u062A\u0634\u063A\u064A\u0644 \u0644\u0623\u062F\u0627\u0629 SAUD Sword \u0648\u0627\u0642\u062A\u0631\u062D 3 \u062E\u0637\u0648\u0627\u062A \u062A\u0627\u0644\u064A\u0629 \u0645\u062E\u062A\u0635\u0631\u0629."},
+}
+_HP = HERMES_PROMPTS.get(HERMES_PROMPT_LANG) or HERMES_PROMPTS["en"]
+MSA_INSTRUCTION = _HP["instruction"]
+HERMES_REVIEW_QUESTION = _HP["review"]
 
 
 def now():
@@ -132,7 +148,8 @@ def classify(name, cmd):
             return "SAUD Sword"
         if re.search(r"sfauto\\tools\\saud_hub\\fcg_app\.pyw", c):
             return "SAUD Hub original"
-        return "SAUD Hub side" if "saud_strategic_trial" in c else "SAUD Hub original"
+        w = (os.environ.get("SAUD_WORK_DIR") or "").lower()
+        return "SAUD Hub side" if (w and w in c) else "SAUD Hub original"
     if n == "zword.exe" or (n in ("powershell.exe", "pwsh.exe") and "zword" in c):
         return "Zword"
     if "hub_autoconv_open.py" in c or "autoconv_gui" in c or "ppu_lifter" in n or "ppu_lifter" in c:
@@ -248,16 +265,16 @@ class HermesAsk:
     def ask(self, hc, question, context="", timeout=240, runner=subprocess.run):
         st = hermes_status(hc)
         if not st["running"]:
-            raise RuntimeError("Hermes (سند) is not running. SAUD Sword never starts Hermes itself; start it the usual way first.")
+            raise RuntimeError("Hermes (Local AI) is not running. SAUD Sword never starts Hermes itself; start it the usual way first.")
         exe = os.path.join(hermes_dir(hc), "src", ".venv", "Scripts", "hermes.exe")
         if not os.path.isfile(exe) and not hc.get("hermes_cmd"):
             raise RuntimeError("hermes.exe not found at " + exe)
         if not self.lock.acquire(blocking=False):
-            raise RuntimeError("a question to سند is already running")
+            raise RuntimeError("a question to Hermes is already running")
         try:
             qdir = os.path.join(guard_cache(hc), "hermes_q"); os.makedirs(qdir, exist_ok=True)
             qf = os.path.join(qdir, "q_%s.txt" % time.strftime("%Y%m%d_%H%M%S"))
-            body = MSA_INSTRUCTION + "\n\n" + (("سياق من SAUD Sword (للقراءة فقط):\n" + context[:6000] + "\n\n") if context else "") + "السؤال: " + question
+            body = MSA_INSTRUCTION + "\n\n" + ((_HP["context"] + context[:6000] + "\n\n") if context else "") + _HP["question"] + question
             with open(qf, "w", encoding="utf-8") as f:
                 f.write(body)
             cmd = list(hc.get("hermes_cmd") or [exe]) + ["--profile", "default", "chat", "--query-file", qf, "-Q", "--source", "tool",
@@ -561,7 +578,7 @@ STEP_DEFS = [("autoconverter", "Start AutoConverter (only if this game has no co
              ("zword", "Run Zword on the ELF copy and import functions + calls", True),
              ("refresh", "Refresh map counts, coverage/recount and pink rings", True),
              ("live", "Open the Live panel", True),
-             ("hermes", "Ask سند to review this run's results (Hermes must already be running)", False),
+             ("hermes", "Ask Hermes to review this run's results (Hermes must already be running)", False),
              ("play", "Play the newest build (GAME_LOCK + same env as PLAY_*.bat)", False)]
 
 
@@ -622,7 +639,8 @@ class RunAll:
         if has_out:
             return "skipped: converter output already present (%d lifted files)" % len(glob.glob(os.path.join(g["sources"], "*.c*")))
         import hub_core as HC
-        r = HC.launch_autoconverter(g, app.hc)
+        import hub_usersettings as US  # [settings_clean] backup pre-step + game folder + recent
+        r = US.before_convert(g, app.hc, HC.launch_autoconverter)
         return "AutoConverter window opened (separate program; converting is started there): %s" % (r.get("tip") or "")
 
     def _s_funcmap(self, app, g):
@@ -677,9 +695,9 @@ class RunAll:
 
     def _s_hermes(self, app, g):
         ctx = json.dumps({k: v for k, v in self.summary.items()}, ensure_ascii=False)[:5000]
-        r = HERMES.ask(app.hc, "راجع نتائج هذا التشغيل لأداة SAUD Sword واقترح 3 خطوات تالية مختصرة.", ctx)
+        r = HERMES.ask(app.hc, HERMES_REVIEW_QUESTION, ctx)
         self.summary["hermes"] = {"seconds": r["seconds"], "reply": r["reply"][:3000]}
-        return "سند replied in %s s" % r["seconds"]
+        return "Hermes replied in %s s" % r["seconds"]
 
     def _s_play(self, app, g):
         r = play(g, app.hc)

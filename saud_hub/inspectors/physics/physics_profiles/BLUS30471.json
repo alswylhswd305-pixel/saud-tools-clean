@@ -19,7 +19,7 @@
   "rpcs3": {
    "image": "rpcs3.exe",
    "base": "elf_signature",
-   "elf": "%USERPROFILE%\\Documents\\Codex\\2026-10-28\\task\\strikeforce_elf_probe\\EBOOT.elf"
+   "elf": "%SAUD_CODEX_DIR%\\2026-10-28\\task\\strikeforce_elf_probe\\EBOOT.elf"
   }
  },
  "states": {},

@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial
 """fcg_app.pyw (SAUD Hub copy) -- SAUD Hub: one window for every game: function map (First Connection Game),
 original vs converted coverage, file open / drag-and-drop, Part Switch, AutoConverter launch, history.
@@ -28,8 +28,9 @@ import fcg_engine as F  # noqa: E402
 import fcg_partswitch as PS  # noqa: E402  [partswitch] switch off one part at a time
 import hub_core as HC  # noqa: E402  [hub] games, coverage, detection, history, tools index
 import game_scanner as GS  # noqa: E402  [picker] finds every PS3 game on this PC (PARAM.SFO), names them
-import hub_unified as HU  # noqa: E402  [sword] Run All, Live panel, Play, سند/Hermes status, Live Game
-import hub_zword as HZ  # noqa: E402  [zword] run Zword on the game's ELF copy, import results, per-function info
+import hub_unified as HU  # noqa: E402  [sword] Run All, Live panel, Play, Hermes (Local AI) status, Live Game
+import hub_zword as HZ  # noqa: E402
+import hub_usersettings as US  # noqa: E402  [settings_clean] user Settings panel  [zword] run Zword on the game's ELF copy, import results, per-function info
 
 UI = os.path.join(HERE, "fcg_ui.html")
 LOG = os.path.join(HERE, "hub_app.log")
@@ -167,6 +168,10 @@ class App:
         self.ps = self._make_ps()
         self.live = {"file": "", "since": 0}
         HC.wj(os.path.join(self.hc["cache"], "hub_state.json"), {"game": g["key"]})
+        try:
+            US.remember(g.get("title_id") or g["key"], g.get("title") or g.get("label") or g["key"], g.get("title_id") or "", "title")
+        except Exception:
+            pass
         self.build_async()
         return {"ok": True, "game": g}
 
@@ -266,6 +271,8 @@ class App:
                     if not p:
                         p = filedialog.askopenfilename(parent=root, title="Add PS3 game: choose an .iso, .pkg or PARAM.SFO",
                                                        filetypes=[("PS3 game", "*.iso;*.pkg;PARAM.SFO"), ("All", "*.*")])
+                elif kind == "gamefolder":               # [settings_clean] Settings panel: where converted games are saved
+                    p = filedialog.askdirectory(parent=root, mustexist=True, title="Settings: folder where converted games are saved")
                 elif kind == "hits":
                     p = filedialog.askopenfilename(parent=root, title="Per-function hits file (saud_func_hits.txt)")
                 else:
@@ -487,6 +494,8 @@ def make_handler(app):
                     return self._send(200, html, "text/html")
                 if not self._authed(q):
                     return self._send(403, {"error": "bad token"})
+                if u.path == "/api/usersettings":        # [settings_clean]
+                    return self._send(200, US.public())
                 if u.path == "/api/ping":
                     app.last_ping = time.time(); app.pinged = True
                     return self._send(200, {"ok": True, "building": app.building})
@@ -661,7 +670,14 @@ def make_handler(app):
                 if u.path == "/api/hub/select":
                     return self._send(200, app.switch(body.get("game", "")))
                 if u.path == "/api/hub/select_title":           # [picker] by TITLE_ID; no converter data -> 400 with a clear message
-                    return self._send(200, app.pick_title(body.get("title_id", "")))
+                    tid = str(body.get("title_id", ""))
+                    try:                                        # [settings_clean] remember every selected game, map or not
+                        row = next((x for x in app.scan_games()["games"] if x["title_id"].lower() == tid.lower()), None)
+                        if row:
+                            US.remember(row["title_id"], row.get("title") or row.get("label") or tid, row["title_id"], "title")
+                    except Exception:
+                        pass
+                    return self._send(200, app.pick_title(tid))
                 if u.path == "/api/hub/pick":
                     return self._send(200, {"path": app.pick(body.get("kind", "file"), body.get("name", ""))})
                 if u.path == "/api/hub/drop_guess":                  # [hub gap 5] folders that hold the dropped name
@@ -687,7 +703,7 @@ def make_handler(app):
                     if body.get("title_id") and not body.get("game"):   # [generic] an original added with "Add PS3 game"
                         t = str(body["title_id"]).upper()
                         g = next((x for x in app.games if x["title_id"].upper() == t), None) or {"key": t, "title_id": t, "source_path": ""}
-                    return self._send(200, HC.launch_autoconverter(g, app.hc))
+                    return self._send(200, US.before_convert(g, app.hc, HC.launch_autoconverter))   # [settings_clean]
                 if u.path == "/api/hub/activity":
                     return self._send(200, HC.activity_for_shot(body["run_dir"], body.get("shot") or None, float(body.get("window", 30))))
                 if u.path == "/api/hub/live_file":
@@ -714,6 +730,8 @@ def make_handler(app):
                 if u.path == "/api/ps/stop":
                     app._ps().stop.set()
                     return self._send(200, {"ok": True})
+                if u.path == "/api/usersettings":        # [settings_clean] save the user settings
+                    return self._send(200, (US.update(body.get("backup_before_convert"), body.get("game_folder")), US.public())[1])
                 if u.path == "/api/quit":
                     threading.Thread(target=self.server.shutdown, daemon=True).start()
                     return self._send(200, {"ok": True})

@@ -2,10 +2,10 @@
 # Reads Ratchet session content read-only, writes: ratchet_codes.txt (FAR), ratchet_detail.txt (NEAR),
 # ratchet_codebook.txt (legend), ratchet_plain_index.log (plain-text indexed log, for comparison).
 import json, os, re, collections, datetime
-V5=os.environ.get('SAUD_TRIAL_DIR') or os.path.join(os.path.expanduser('~'), 'SAUD_Strategic_Trial')
+V5=os.environ.get('SAUD_TRIAL_DIR') or os.path.join(os.environ.get('SAUD_WORK_DIR') or os.path.expanduser('~'))
 V5=os.path.join(V5, 'v5_hermes')
 SES=V5+r'\sessions\20261209_232622_BCES00301'
-OUT=os.environ.get('SAUD_HERMES_MEMORY') or os.path.join(os.path.expanduser('~'), 'SAUD_Strategic_Trial', 'hermes_notes', 'memory')
+OUT=os.environ.get('SAUD_HERMES_MEMORY') or os.path.join(os.environ.get('SAUD_WORK_DIR') or os.path.expanduser('~'), 'hermes_notes', 'memory')
 KW=datetime.timezone(datetime.timedelta(hours=3))
 facts=[]   # dict: state,result,scene,src,v,p,date,text,source
 srcs={}    # evidence string -> S id

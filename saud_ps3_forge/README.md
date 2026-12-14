@@ -1,8 +1,6 @@
 # SAUD PS3 Forge 1.0.0
 
-Owner: Saud Hamad Alsuwailih (Kuwait).
-
-**License:** covered by the repository's AGPL-3.0-or-later license (root `LICENSE`) and the separate commercial license (`LICENSE-COMMERCIAL`). See also `LICENSE.md`. Copyright (C) 2026 Saud Hamad Alsuwailih (Kuwait).
+**License:** covered by the repository's AGPL-3.0-or-later license (root `LICENSE`) and the separate commercial license (`LICENSE-COMMERCIAL`). See also `LICENSE.md`. Copyright (C) 2026 the repository owner (see NOTICE)
 
 **Setup:** copy `config.example.toml` to `config.toml` and set your own paths (or set `SAUD_FORGE_DATA`, `CELLSCOPE_SRC`, `GHIDRA_HOME`, `JAVA_HOME`). Game files, funcmaps and ELF/EBOOT files are NOT included in this repository; you must supply your own legally obtained copies.
 
@@ -54,7 +52,17 @@ py -3.12 tests\run_tests.py                  # all selftests
 - `forge\context.py` shared read-only view (TOC per function, call graph, strings)
 - `forge\enrich.py` replaces FUN_/_opd_FUN_/DAT_ only with proven facts, adds header
 - `forge\bundle.py` per-function .json/.c/.md
-- `forge\mcp_server.py` stdio MCP server (7 tools)
+- `forge\mcp_server.py` stdio MCP server
+- `forge\ppcdis.py` compact PowerPC (PPU) text decoder (integer, branch, load/store forms)
+- `forge\rtti.py` C++ class names from the ELF's own RTTI and vtables
 - `forge\ghidra_mcp_proxy.py` optional read-only proxy (off)
 - `forge\cli.py` command line
 - `tests\` selftests (`run_tests.py`)
+
+## Added in release 20261213 (beside `forge\` and `tests\`)
+- `engine\` proof-rule modules cfg_p4..cfg_p10, runners run_p4..run_p10, probes, tests (`python run_tests.py`)
+- `tools\` fdis.py, classify_yellow.py, sha_originals.py, saud_name_verify.py
+- `analysis\` investigation scripts used in the passes
+- `portable_template\` the same pipeline for any game, driven by `games\<TITLE_ID>\game_config.toml`
+- `reports\` written pass reports
+See the repository README for run instructions.

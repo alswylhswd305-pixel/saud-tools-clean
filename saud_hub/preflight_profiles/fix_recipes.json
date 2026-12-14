@@ -1,5 +1,5 @@
 {
- "_copyright": "Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)",
+ "_copyright": "Copyright (C) 2026 the repository owner (see NOTICE)",
  "ver": "fixrecipes-1",
  "_note": "Per check: the deterministic step hub_preflight 'fixwarn' runs for a YELLOW check. A step may test, measure, rebuild a cache or list the real fix; it never changes a threshold, the exe, a bat or the lock. The colour after a step is ONLY what the real board says on a fresh re-check.",
  "checks": {
@@ -15,7 +15,7 @@
   "BLJM60313": {
    "owner_display": "Saud keeps 3840x2160 @ 144 Hz (asked 2026-12-05 and again 2026-12-08); do not switch the display mode",
    "spu_extra_lift_dirs": [
-    "%USERPROFILE%\\Documents\\Codex\\SAUD_PS3_AutoConverter_work\\BLJM60313\\audio_tool\\dspmod_20261208\\spu_B_lift"
+    "%SAUD_CODEX_DIR%\\SAUD_PS3_AutoConverter_work\\BLJM60313\\audio_tool\\dspmod_20261208\\spu_B_lift"
    ],
    "spu_extra_lift_notes": {"spu_B_lift": "Claude's [saud-modlayout] re-lift (read only); in the A/B exe B, not in the stable exe"},
    "register_capture_side_copy": "sfauto\\tools\\saud_hub\\spureplay\\regcap_20261208"

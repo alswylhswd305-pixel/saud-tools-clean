@@ -62,8 +62,8 @@ def make_world(d, lock_text="free 2026-12-07 22:06 (test)"):
             "env": {"FAKE_ROOT": root}}, "results_root": root, "results_dir": os.path.join(d, "results"), "lock_file": lock,
             "chat_file": chat, "process_prefix": "SAUD_PS3_", "shot_at_s": 104, "masks": [[0, 0, 0.14, 0.08]],
             "reference_dir": ref,
-            "parts": [{"id": "A", "name": "part A", "name_ar": "الجزء أ", "env": {"FAKE_A_OFF": "1"}},
-                      {"id": "B", "name": "part B", "name_ar": "الجزء ب", "env": {"FAKE_B_OFF": "1"}}],
+            "parts": [{"id": "A", "name": "part A", "name_ar": "Part A", "env": {"FAKE_A_OFF": "1"}},
+                      {"id": "B", "name": "part B", "name_ar": "Part B", "env": {"FAKE_B_OFF": "1"}}],
             "known_runs": {"baseline": {"tag": "base1"}, "A": {"tag": "a_off"}}}
     pp = os.path.join(d, "profile.json"); json.dump(prof, open(pp, "w", encoding="utf-8"), ensure_ascii=False)
     return pp
@@ -71,10 +71,10 @@ def make_world(d, lock_text="free 2026-12-07 22:06 (test)"):
 
 class TestArabic(unittest.TestCase):
     def test_shape(self):
-        self.assertEqual(PS.shape_arabic("سالم"), "\uFEE2\uFEDF\uFE8E\uFEB3")
-        self.assertEqual(PS.shape_arabic("لا"), "\uFEFB")
+        self.assertEqual(PS.shape_arabic("\u0633\u0627\u0644\u0645"), "\uFEE2\uFEDF\uFE8E\uFEB3")
+        self.assertEqual(PS.shape_arabic("\u0644\u0627"), "\uFEFB")
         self.assertEqual(PS.shape_arabic("abc"), "abc")
-        self.assertIn("19", PS.shape_arabic("الوحدة 19"))
+        self.assertIn("19", PS.shape_arabic("\u0627\u0644\u0648\u062D\u062F\u0629 19"))
 
 
 class TestPartSwitch(unittest.TestCase):

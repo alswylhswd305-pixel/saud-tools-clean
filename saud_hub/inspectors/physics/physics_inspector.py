@@ -484,15 +484,15 @@ def whole_run_physics(profile, per_run):
 
 # ------------------------------------------------------------------------------------------------ pictures
 def annotate(findings, shot, box_frac, out_png, annotations_file, caption_en, caption_ar, runner=subprocess.run):
-    """Red boxes with English + Arabic labels through annotate_shot.ps1 (unchanged). Returns the spec path."""
+    """Red boxes with English labels (title + detail) through annotate_shot.ps1 (unchanged). Returns the spec path."""
     from PIL import Image
     W, H = Image.open(shot).size
     x0, y0, x1, y1 = box_frac
     bad = [f for f in findings if f["class"] in ("render", "physics", "collision")]
     boxes = []
     for f in bad[:4] or findings[:1]:
-        lab = {"render": ("RENDER fault: ", "خطأ رسم: "), "physics": ("PHYSICS fault: ", "خطأ فيزياء: "),
-               "collision": ("COLLISION fault: ", "خطأ تصادم: ")}.get(f["class"], ("", ""))
+        lab = {"render": ("RENDER fault: ", "Render fault: "), "physics": ("PHYSICS fault: ", "Physics fault: "),
+               "collision": ("COLLISION fault: ", "Collision fault: ")}.get(f["class"], ("", ""))
         boxes.append({"x": int(x0 * W), "y": int(y0 * H), "w": int((x1 - x0) * W), "h": int((y1 - y0) * H),
                       "en": "%s%s %s" % (lab[0], f["kind"], f["metric"]), "ar": lab[1] + AR_KIND.get(f["kind"], f["kind"])})
     spec = {"in": shot, "out": out_png, "annotations_file": annotations_file, "caption_en": caption_en,
@@ -506,9 +506,9 @@ def annotate(findings, shot, box_frac, out_png, annotations_file, caption_en, ca
     return sp, getattr(r, "returncode", None), (getattr(r, "stderr", "") or "")[-400:]
 
 
-AR_KIND = {"water_state": "الماي ظاهر واللعبة تقول ناشف", "gravity": "الجاذبية", "ground_height": "ارتفاع الأرض",
-           "object_position": "مكان الشي", "movement": "الحركة", "physics_timing": "توقيت الفيزياء",
-           "water_level": "مستوى الماي", "buoyancy": "الطفو", "collision": "التصادم"}
+AR_KIND = {"water_state": "water visible while the game says dry", "gravity": "gravity", "ground_height": "ground height",
+           "object_position": "object position", "movement": "movement", "physics_timing": "physics timing",
+           "water_level": "water level", "buoyancy": "buoyancy", "collision": "collision"}
 
 
 def annotate_script():
@@ -748,7 +748,7 @@ def main(argv=None):
                     r = annotate(mine, s["shot"], s.get("box", st.get("box")), os.path.join(out, "%s_A1_annotated.png" % sid),
                                  os.path.join(out, "annotations.json"),
                                  "Physics Inspector %s %s: %s" % (prof["title_id"], sid, summarize(mine)),
-                                 "مفتش الفيزياء: %s" % st.get("label_ar", sid))
+                                 "Physics Inspector: %s" % st.get("label_ar", sid))
                     print("annotate:", r[1], r[2])
         print(json.dumps(payload["summary"])); print(p); return 0
     if a.cmd == "sample":

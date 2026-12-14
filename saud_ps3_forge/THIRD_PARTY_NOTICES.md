@@ -11,7 +11,7 @@ from their own install folders (paths set in `config.toml` (see `config.example.
 | Python `mcp` SDK | 1.30.0 | MIT | Anthropic, PBC | **Not used.** `forge/mcp_server.py` is pure Python standard library |
 
 The two Ghidra scripts in `forge/ghidra_scripts/` (`SaudDecompC.java`,
-`SaudJumpTables.java`) are original work by Saud Hamad Alsuwailih; they only
+`SaudJumpTables.java`) are original work by the repository owner; they only
 call the public Ghidra scripting API (Apache-2.0).
 
 ## MIT licence text (CellScope)

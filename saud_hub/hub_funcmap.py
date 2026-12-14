@@ -1,4 +1,4 @@
-# Copyright (C) 2026 Saud Hamad Alsuwailih (alswylhswd305-pixel)
+# Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later OR LicenseRef-SAUD-Commercial
 """hub_funcmap.py -- SAUD Function Identity + Match Map (part of SAUD Hub). Generic for any converted PS3 game.
 

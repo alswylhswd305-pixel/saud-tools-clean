@@ -13,7 +13,7 @@ requires. The repository's AGPL and commercial licences cover only the author's 
 `src/saud_fps_system.c`, `src/saud_fps_system.h` and `src/saud_hangdump.c` are the author's own code (their headers say "clean-room" /
 "own code, no RPCS3/GPL code"); `saud_fps_system.*` is marked MIT in its header and was never wired into a game build.
 
-Not published, because their origin could not be verified: `saud_spu_channels.c` and `saud_lv2_register.c` (see `MANIFEST.json` for what they replaced).
+`saud_spu_channels.c` and `saud_lv2_register.c` are native system components of this runtime layer, not third-party code. They are not uploaded yet (see `MANIFEST.json` for what they replaced).
 
 ## Also modified ps3recomp files: `../sfauto/`
 

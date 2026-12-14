@@ -1,0 +1,39 @@
+{
+ "pass7_green": 26153,
+ "pass8_green": 26606,
+ "pass8_states": {
+  "green": 26606,
+  "not_code": 5012,
+  "yellow": 358
+ },
+ "new_rows": 453,
+ "new_rows_w4": 453,
+ "same_new_set_as_w4": true,
+ "rule_differs_from_w4": [],
+ "lost_green": [],
+ "rows_changed_that_are_not_new": 0,
+ "changed_examples": [],
+ "new_rows_badly_labelled": [],
+ "new_rows_bad_label_count": 0,
+ "eh_tier_via": {
+  "callee": 448,
+  "og_cascade": 1,
+  "ehdead_edge": 4
+ },
+ "og_cascade_rows": {
+  "0x00647240": {
+   "rule": "wrapper",
+   "evidence": "13 words, the only call/jump out goes to 0x00639EF8 (p7_cascade)",
+   "targets": [
+    "0x00639EF8"
+   ],
+   "every_target_is_eh_tier": true
+  }
+ },
+ "pass7_and_w4_maps_unchanged": true,
+ "sha": {
+  "pass7": "D1AB04F2C7BF0F568F5EC4F8D00CFDE3A85DFC8816F0EBE7F7AA5B5789A64A43",
+  "w4": "9B28FD92330843418BF821DC093D7BFD64A7739F664EAD4C6C52E866E44417F1"
+ },
+ "pass8_map_sha": "E5F74C43DF88624C27A29CA007054E2754AD29509165DC88A4963D2BAD93DA20"
+}

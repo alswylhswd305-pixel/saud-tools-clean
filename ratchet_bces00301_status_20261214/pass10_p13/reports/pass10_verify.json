@@ -1,0 +1,29 @@
+{
+ "new_green": [
+  "0x005B0BD8",
+  "0x005B1754"
+ ],
+ "interior_label_pass9": 337,
+ "interior_label_pass10": 337,
+ "V1_other_rows_changed": [],
+ "V1_count": 0,
+ "pass9_green_changed_or_lost": [],
+ "regressions": 0,
+ "V2_bad": [],
+ "V3_eh_inheritance_missing": [],
+ "V3_eh_tier_without_byte_dependence": [],
+ "eh_dependent_new": [],
+ "V4_interior_set_differs": false,
+ "V4_interior_fields_differ": [],
+ "V4_bad": [],
+ "V5_p13_rows": [
+  "0x005B0BD8"
+ ],
+ "V5_word_not_zero_or_not_exec": [],
+ "V5_p13_dependents": [
+  "0x005B1754"
+ ],
+ "V5_dep_flag_missing": [],
+ "sections": 30,
+ "ok": true
+}

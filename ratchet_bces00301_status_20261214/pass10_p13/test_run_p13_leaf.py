@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
 # Read-only tests (Claude, 2026-12-14, pass 10) of run_p13.ill0_leaf on real rows of the pass-9 run-3 map copy in this
 # folder. Writes nothing (map SHA checked). Same env flags as the run, P13_ILL0=1:  py -3.12 -B test_run_p13_leaf.py
 import hashlib, os, sys, unittest

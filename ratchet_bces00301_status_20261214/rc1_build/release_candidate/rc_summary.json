@@ -1,0 +1,96 @@
+﻿{
+    "generated_local":  "2026-12-13 08:08:08",
+    "build":  {
+                  "compile_000":  "exit 0 at 7:57:21.40",
+                  "compile_002":  "exit 0 at 7:57:14.12",
+                  "link_log_tail":  "START  7:57:53.72 | EXIT 0  7:57:54.32 | ",
+                  "fallback_used":  false,
+                  "exe":  "<HOME>\\SAUD_Strategic_Trial\\release_candidate\\SAUD_PS3_BCES00301_rc1.exe",
+                  "exe_bytes":  139326464,
+                  "exe_sha256":  "75138C6A73B4D18EA5A0494C9E7F0F7E3C2A749837B1574B20A6B9575ECC67CA",
+                  "exe_time":  "2026-12-13 07:57:54"
+              },
+    "run":  {
+                "stopped_old":  [
+
+                                ],
+                "launch_time":  "07:58:05",
+                "restarts":  0,
+                "crashes":  [
+
+                            ],
+                "monitor_seconds":  602,
+                "title_fps_all":  {
+                                      "n":  284,
+                                      "avg":  79.22,
+                                      "min":  21.65,
+                                      "max":  83
+                                  },
+                "title_fps_after_30s":  {
+                                            "n":  270,
+                                            "avg":  79.07,
+                                            "min":  21.65,
+                                            "max":  82
+                                        },
+                "ws_mb":  {
+                              "n":  284,
+                              "avg":  1041.32,
+                              "min":  587.3,
+                              "max":  1084.8
+                          },
+                "priv_mb":  {
+                                "n":  284,
+                                "avg":  1809.24,
+                                "min":  1195.4,
+                                "max":  2098.2
+                            },
+                "gpu_pct":  {
+                                "n":  284,
+                                "avg":  6.56,
+                                "min":  0,
+                                "max":  33
+                            },
+                "vram_mib":  {
+                                 "n":  284,
+                                 "avg":  4863.41,
+                                 "min":  4432,
+                                 "max":  5083
+                             },
+                "not_responding_samples":  0,
+                "samples":  284,
+                "alive_at_end":  true,
+                "pid_at_end":  29048,
+                "last_title":  "SAUD rc1 release_candidate 4K uncapped - BCES00301 (sound) | FPS: 81.00 | batches: 81 | draws: 44 | 1280x720",
+                "log_pace":  [
+                                 "[D3D12] D3D12_VSYNC=0: tearing allowed",
+                                 "[D3D12] Depth buffer created (6144x6144 D24S8; window 1280x720, render scale x3, game colour target 3840x2160) [saud-t123-depth]",
+                                 "[sf-pace1801] FPS_CAP=0 -\u003e off",
+                                 "[D3D12] draw_arrays #384000 prim=8 first=0 count=44",
+                                 "[saud-fullscreen] default ON: SF_HIDPI=1 (borderless at monitor size)",
+                                 "[sf-rscale] render scale x3: guest 1280x720 rendered natively at 3840x2160 (SF_RENDER_SCALE)",
+                                 "[sf-hidpi] on (process per-monitor-v2): monitor 3840x2160 at (0,0); game 3840x2160 x1 -\u003e image 3840x2160 at (0,0)",
+                                 "[sf-sc1812] hit sf_hidpi_vs vs_5_0 0.10 ms (hits=1 misses=0)"
+                             ],
+                "log_shader_compile_lines":  103,
+                "log_shader_samples":  [
+                                           "[saud-fpsnap] batches=45568 records=2949274 compared=2949274 changed-before-execute=0 compiled-from-copy=2949274 arena-full=0",
+                                           "[saud-fpsnap] batches=46080 records=2972234 compared=2972234 changed-before-execute=0 compiled-from-copy=2972234 arena-full=0",
+                                           "[saud-fpsnap] batches=46592 records=2995266 compared=2995266 changed-before-execute=0 compiled-from-copy=2995266 arena-full=0",
+                                           "[saud-fpsnap] batches=47104 records=3018286 compared=3018286 changed-before-execute=0 compiled-from-copy=3018286 arena-full=0",
+                                           "[saud-fpsnap] batches=47616 records=3041338 compared=3041338 changed-before-execute=0 compiled-from-copy=3041338 arena-full=0"
+                                       ],
+                "log_error_lines":  4,
+                "log_error_samples":  [
+                                          "[cellSpurs] SetExceptionEventHandler(spurs=0x00DAEF00 handler=0x00000000)",
+                                          "[cellSpurs] SetExceptionEventHandler(spurs=0x00DAEF00 handler=0x00000001)",
+                                          "[cellSpurs] SetExceptionEventHandler(spurs=0x00DAEF00 handler=0x00000002)",
+                                          "[cellSpurs] SetExceptionEventHandler(spurs=0x00DAEF00 handler=0x00000003)"
+                                      ],
+                "audio_lines":  [
+                                    "[cellAvconfExt] AudioOutConfigure(audioOut=0) -\u003e ok",
+                                    "[cellAudio] Init()",
+                                    "[cellAudio] Mixing thread started",
+                                    "[cellAudio] PortOpen(nChannel=8, nBlock=8)"
+                                ]
+            }
+}

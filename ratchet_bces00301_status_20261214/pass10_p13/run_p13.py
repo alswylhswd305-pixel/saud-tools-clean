@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
 # SAUD pass-10 runner (run_p13) - Claude 2026-12-14 (Asia/Kuwait). = run_p12 (pass 9, run 3) + cfg_p13 P13_ILL0, base = the
 # pass-9 run-3 side map (read-only snapshot before the interior labels; regressions = any of its green rows changed).
 # Owner request (2026-12-14): attempt the 3 last yellow rows, proven methods only, no EH-dead tier for them. Run-3 header:

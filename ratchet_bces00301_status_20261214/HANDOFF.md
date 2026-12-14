@@ -1,7 +1,7 @@
 # Ratchet & Clank (BCES00301) rc1 PC port: handoff
 
 Status date: 2026-12-14 (Kuwait time, UTC+3). This is a working handoff, not a release. There is **no completion percentage** on purpose:
-function-map coverage (98.74% green, see `STATUS.md`) is **not** the share of the game that is playable.
+function-map coverage (98.75% green, see `STATUS.md`) is **not** the share of the game that is playable.
 
 ## 1. What the project is
 
@@ -17,7 +17,7 @@ and compare against. No RPCS3 or other GPL code is copied into anything here, an
   movies, audio, shaders or lifted game code.
 * Python 3.11+ (the Forge needs `tomllib`), the packages in `requirements.txt`, Windows as the primary platform.
 * RPCS3 installed separately, only as a reference to compare frames, audio and behaviour.
-* Your own save data (see `8, item 1: no save file is published).
+* Your own save data (see section 8, item 1: no save file is published).
 
 ## 3. Deliberately excluded (legal)
 
@@ -28,10 +28,7 @@ These are **not** in this repo and must never be committed:
 * The game itself, all extracted or upscaled assets, saves, and disassembly dumps of game code beyond short addresses and mnemonics in reports.
 * The private working log between the owner and the AI assistants: its plan is summarised in this file instead.
 
-**You must rebuild rc1 yourself from your own game copy.** **Known gap:** the exact rc1 rebuild recipe and sources currently exist only on the
-author's machine and are **not in this repository**. Nothing here is a complete, tested "build rc1" command list, and none is
-invented in this document. What the repo does give you is the analysis side (function map and proof engine, `6`). Recovering or
-rewriting the build recipe is the first task for anyone who wants a runnable rc1 (see `8, item 0).
+**You must rebuild rc1 yourself from your own game copy.** The author's real build scripts are published in `rc1_build/` and explained in **`BUILD_RC1.md`** (toolchain, the stages from the lifted project to the side link, the compile and link commands, the `SAUD_NO_WATER` switch, and the run-time environment of the measured rc1). **Known gaps** are listed there and in section 9: the lifted game code, the objects, the AutoConverter invocation, the `sfauto\fix*` sources and two runtime files are **not** in this repository, and the rebuild was never reproduced from this repository on a clean machine. Nothing is invented: where a step is missing it says so.
 
 ## 4. Safety rules (apply to every step)
 
@@ -46,10 +43,13 @@ rewriting the build recipe is the first task for anyone who wants a runnable rc1
 ## 5. Where things live
 
 * Pass reports (passes 1-7, EH-dead what-if run, water chain proof): `saud_ps3_forge/reports/`.
-* Proof-engine modules and runners (passes 4-10): `saud_ps3_forge/engine/`; tools: `saud_ps3_forge/tools/`.
+* Proof-engine modules and runners, passes 4-7: `saud_ps3_forge/engine/`; tools: `saud_ps3_forge/tools/`.
+* **Passes 8, 9 and 10** (since this update): `pass08_to_pass12/` (engine copies, runners, tests, reports; naming table in its README) and `pass10_p13/` (the P13_ILL0 rule, its tests, reports and verification scripts).
+* **Function-map results** (sanitized, review-only): `maps/`.
+* **How rc1 was built:** `BUILD_RC1.md`, with the author's scripts and small sources in `rc1_build/`.
 * Portable multi-game template: `saud_ps3_forge/portable_template/`.
-* This folder: `README.md` (English and Arabic), `STATUS.md` (numbers), `pass10_p13/` (draft rule files).
-* **Not in the repo yet:** pass 8-9 reports and the pass-9 runners/rules (`cfg_p12`, `run_p11`, `run_p12`). The pass 10 draft files in `pass10_p13/` import them, so they cannot run from this repo alone (known gap).
+* This folder: `README.md` (English and Arabic), `STATUS.md` (numbers), `BUILD_RC1.md`, `HANDOFF.md`.
+* **Not in the repo:** lifted game code, objects, exes, the shader cache, saves, game files, private chat logs (the plan and results from them are summarised in this file and in `STATUS.md`).
 
 ## 6. How to reach the function-map state
 
@@ -57,15 +57,15 @@ rewriting the build recipe is the first task for anyone who wants a runnable rc1
 2. Put your own decrypted EBOOT.elf and your own function map somewhere outside the repo. Record SHA-256 of both (`sha_originals.py`).
 3. Hub: `cd saud_hub && python fcg_engine.py stats`, then `python fcg_app.pyw` for the green/yellow/red board (copy `hub_config.example.json` to `hub_config.json` and set your paths).
 4. Forge (read-only analysis): `cd saud_ps3_forge`, copy `config.example.toml` to `config.toml`, then `python -m forge scan` and `python -m forge verify`.
-5. Proof engine: edit the path constants at the top of `run_p4.py` and `engine/og/` for your layout and run the passes in order on a **side copy** of the map. Each pass layers on the previous one.
+5. Proof engine: set the environment variables the runners read (`SAUD_WORK_DIR`, `SAUD_ELF`, `SAUD_HUB_DIR`, `SAUD_NAME_VERIFY_DIR`; see the top of each runner) for your layout and run the passes in order on a **side copy** of the map. Each pass layers on the previous one. Passes 8-10 are in `pass08_to_pass12/` and `pass10_p13/`; `pass08_to_pass12/engine/run_all_tests.py` runs all their unit tests (204 run, 0 failed, 6 skipped without a game).
 6. Classify what is still yellow with `tools/classify_yellow.py` and disassemble single functions with `tools/fdis.py` (needs `capstone`).
 
-The map reached this way is one input to rc1. Turning it into a running exe is the part that is a known gap (section 3).
+The map reached this way is one input to rc1. Turning it into a running exe is described in `BUILD_RC1.md`, with the gaps listed there and in section 9.
 
 ## 7. Current status and open items
 
-Numbers are in `STATUS.md`. Short version: pass 9 = 26964 functions, 26624 green (98.74%), 3 yellow, 0 red, 0 regressions. Pass 10 is a **draft**
-(new rule P13_ILL0, 12/12 unit tests, 2 rows gained in the 16:11 run, audit 1527 of 1527 identical): not reviewed by the owner.
+Numbers are in `STATUS.md`. Short version: **pass 10 (final, 2026-12-14 16:27)** = 26964 functions, **26626 green (98.75%)**, 337 interior labels, **1 yellow**, 0 red, 0 regressions; proven rows 1532 to 1534; independent verify ok; P13 tests 12/12; Forge self-tests 26/26 (push3 profile 22/26, the same 4 known map-pinned failures).
+Two of the three former yellow rows are now **green pending the owner's review, not final**: 0x005B0BD8 (rule `p13_ill0_plainleaf`, flag `p13_ill0_review`) and its dependent 0x005B1754 (`p13_cascade`, flag `p13_ill0_dep_review`). On real hardware the all-zero word at 0x005B0BDC most likely stops the thread, while the lifted copy runs on; the proof analyses the "handler continues" reading. 0x0062BE94 stays yellow.
 
 Open items, in this order:
 
@@ -74,7 +74,7 @@ Open items, in this order:
 3. **SPU code is still interpreted** (instruction by instruction). Static SPU recompilation has not started.
 4. **Audio output is unverified** (cellAudio reports READY; nobody has measured actual sound).
 5. **Movies are low-resolution assets.** AI upscaling is planned (Real-ESRGAN ncnn, BSD-3 licence); nothing is installed.
-6. **The yellow functions**: prove the 3 left (0x005B0BD8, 0x005B1754, 0x0062BE94) match original behaviour.
+6. **The yellow function and the two review rows**: 0x0062BE94 is still yellow; 0x005B0BD8 and 0x005B1754 are green only pending review (item 6 below).
 7. **Animation issues** reported by the owner: **not yet measured or diagnosed.** No capture, no numbers, no cause.
 
 ## 8. How to continue (step by step)
@@ -84,7 +84,7 @@ All the global rules in section 4 apply to every item.
 
 ### Item 0. Get a runnable rc1 (prerequisite, known gap)
 
-* **First action:** with your own game copy, reproduce the function map (section 6), then locate or rewrite the recomp-to-exe build step with ps3recomp-based tooling. The author's recipe is not in this repo; ask the repo owner for it or rebuild it from the ps3recomp documentation. Do not copy any binary from anyone.
+* **First action:** with your own game copy, reproduce the function map (section 6), then follow `BUILD_RC1.md` stage by stage with your own paths. Start with the gaps listed there: you need the AutoConverter output (the lifted project) for your game, the `sfauto\fix*` sources or your own replacements, and a ps3recomp checkout (MIT). Do not copy any binary from anyone.
 * **Verify:** the exe boots to the menu on your machine and the menu FPS is in the same range as the table in `STATUS.md` (around 81 FPS on the author's machine; yours will differ).
 * **Safety:** build into a new side folder; keep the exe and shader cache out of git (add them to `.gitignore` before you build).
 
@@ -119,12 +119,12 @@ All the global rules in section 4 apply to every item.
 * **Verify:** upscale the test clip into a side folder, compare it against the original side by side, and check playback timing and audio sync in rc1. Real-ESRGAN (ncnn build, BSD-3 licence) is the planned model; it is **not installed** and you must check its licence and model licences yourself.
 * **Safety:** upscaled movies are derived from game data: never commit them. The original movie files are never overwritten.
 
-### Item 6. The three yellow functions
+### Item 6. The yellow function and the two rows awaiting review
 
-* **0x005B0BD8:** it contains an all-zero word at 0x005B0BDC. On PowerPC that word is a guaranteed illegal instruction; the lifted copy no-ops it where the PS3 would fault. **First action:** read `pass10_p13/cfg_p13.py` (the P13_ILL0 rule and its stated reading A and B), review it critically, and check in an RPCS3 run whether the path is ever reached. **Verify:** 12/12 unit tests, audit of all existing greens identical, and a decision on what the PS3 handler does on that word.
-* **0x005B1754:** calls 0x005B0BD8, so it follows the answer for that row.
+* **0x005B0BD8 (green pending review):** it contains an all-zero word at 0x005B0BDC. On PowerPC that word is a guaranteed illegal instruction; the lifted copy no-ops it where the PS3 would most likely stop the thread. **First action:** read `pass10_p13/reports/PASS10_REPORT_20261214.md` section 2 and `pass10_p13/cfg_p13.py` (readings A and B), review critically, and check in an RPCS3 run whether the path is ever reached. **Verify:** 12/12 unit tests, audit of all 1527 existing side greens identical, and a decision on what the PS3 handler does on that word. If the decision is reading A, the row must be demoted again.
+* **0x005B1754 (green pending review):** calls 0x005B0BD8, so it follows the answer for that row (flag `p13_ill0_dep_review`).
 * **0x0062BE94:** a 12-case switch reached through function descriptors. The proof is missing that the jump-table index register r4 is zero-extended at 0x0062BF68. The descriptor at 0x0062BF48 is stored into a run-time handler table (by 0x0065AA6C) and removed by 0x0065A6F8, so its callers cannot be listed statically. **First action:** trace at run time (in RPCS3 or rc1) what values r4 takes when the handler is called. It probably stays yellow in static proof; say so honestly if it does.
-* **Safety:** work on a side copy of the map; a row turns green only with an exact proof, never by assumption; no green is granted automatically.
+* **Safety:** work on a side copy of the map; a row turns green only with an exact proof, never by assumption; no green is granted automatically. The two review rows must not be called final until the owner decides.
 
 ### Item 7. Animation issues (not yet measured or diagnosed)
 
@@ -134,8 +134,10 @@ All the global rules in section 4 apply to every item.
 
 ## 9. Known gaps (summary)
 
-* rc1 build recipe and sources are not in this repo.
-* Pass 8-9 reports and the pass-9 runner/rule files are not in this repo; pass 10 files here cannot run alone.
+* **rc1 rebuild:** the scripts are published (`rc1_build/`, `BUILD_RC1.md`) but not the lifted game code, objects, the AutoConverter invocation, the `sfauto\fix*` sources, `saud_spu_channels.c` and `saud_lv2_register.c`; exact CMake, Ninja and ps3recomp versions are not recorded; the rebuild was never reproduced from this repository.
+* The two review rows (0x005B0BD8, 0x005B1754) are green only pending the owner's review; 0x0062BE94 stays yellow because a memory data-flow proof (every indirect call that reaches 0x0062BF48 passes a zero-extended r3) does not exist in the engine.
+* The result maps in `maps/` are sanitized: the engine cannot be run from them; you need your own EBOOT and map.
+* 6 of the 204 unit tests and `test_run_p13_leaf` need the real ELF and the author's side map; they were run by the author (see `STATUS.md`), not in this repo's clean-machine run.
 * No save file for the ship scene (cannot be published).
 * No target FPS defined.
 * No measurements yet for audio, SPU, movies or animation.

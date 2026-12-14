@@ -1,0 +1,19 @@
+# green_new_pass9.txt: 18 rows (Claude, pass 9, 2026-12-14)
+0x002D7428  half 1  rule p12_tocswap_p12ts3  eh_tier False
+0x002DE598  half 1  rule p12_tocswap_p12ts3  eh_tier False
+0x005E001C  half 1  rule p12_cascade  eh_tier False
+0x005E1A8C  half 1  rule p12_cascade  eh_tier False
+0x005E26FC  half 1  rule p12_cascade  eh_tier False
+0x005EF9D0  half 1  rule p12c_tocswap  eh_tier False
+0x005F2B38  half 1  rule p12c_tocswap  eh_tier False
+0x006A15E8  half 2  rule p12_p12valloca_p12mrcopy  eh_tier False
+0x006A9220  half 2  rule p12_p12valloca  eh_tier False
+0x006A9448  half 2  rule p12_p12valloca_p12leafkeep  eh_tier False
+0x006C3B60  half 2  rule p12c_fallnoret  eh_tier False
+0x006C3D40  half 2  rule p12_p12trap  eh_tier False
+0x006C8070  half 2  rule p12_jtgen_sc_fallnoret_p6scflow_p12trap_p12mrcopy  eh_tier False
+0x006C9938  half 2  rule p12_sc_p12trap_p12mrcopy  eh_tier False
+0x006D1288  half 2  rule p12_tocswap_p3tocswap2_p12mrcopy_p12untr  eh_tier False
+0x0074A100  half 2  rule p12_cascade  eh_tier False
+0x0074BFB8  half 2  rule p12_noret_p12unref  eh_tier True
+0x00756110  half 2  rule p12_noret_p12unref  eh_tier True

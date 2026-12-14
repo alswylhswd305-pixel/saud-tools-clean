@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
 # One-off (Claude, 2026-12-14, pass 10): adds the P13_ILL0 plain-leaf step to run_p13.py. Backs run_p13.py up first to
 # run_p13.py.bak_20261214_pre_leaf (refuses to overwrite a backup), checks its SHA, every anchor must occur once.
 import hashlib, os, shutil

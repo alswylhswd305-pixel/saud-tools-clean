@@ -1,0 +1,186 @@
+{
+ "about": "SAUD runtime layer: the patched ps3recomp runtime objects linked into the Strikeforce STABLE build native_n22 (sfauto/fixN23_fpbuf/build/link.rsp), in front of ps3recomp_runtime.lib. Game-specific SPU objects (sfn1/sfn4/mixer gatefix) excluded. Originals untouched. 2026-12-02 SAUD Audio Tool: saud_cellAudio.obj replaces cellAudio.obj (kept, link false, as fallback).",
+ "snapshot": "2026-12-02T01:21:32",
+ "source_link": "sfauto/fixN23_fpbuf/build/link.rsp",
+ "objects": [
+  {
+   "obj": "ppu_sysprx.obj",
+   "source": "sfauto\\fixG2_lwcond2\\build\\ppu_sysprx.obj",
+   "replaces": "runtime/ppu/ppu_sysprx.cpp",
+   "kind": "exe_source",
+   "why": "lwcond/lwmutex (golden G2)",
+   "sha256": "b83008f2372b696065a9fdbbf9cce30f8d1373aa06bf2c1cb4971a07aaf5f5db",
+   "identical_to_source": true
+  },
+  {
+   "obj": "spu_channels.obj",
+   "source": "sfauto\\fixN19_spuentry\\build\\spu_channels.obj",
+   "replaces": "runtime/spu/spu_channels.c",
+   "kind": "lib",
+   "why": "SPU channels, SMC/entry handling (n19)",
+   "sha256": "0dfb78f789f4b7a5432e5430bb2888c23752fc26593ed63f072b7c81dae36fe7",
+   "identical_to_source": true,
+   "link": false,
+   "fallback_for": "saud_spu_channels.obj",
+   "note": "kept on disk as the fallback (2026-12-03, SPU event queues); set link true and saud_spu_channels.obj link false to go back"
+  },
+  {
+   "obj": "saud_spu_channels.obj",
+   "source": "runtime_layer\\src\\saud_spu_channels.c (copy of sfauto\\fixN19_spuentry\\src\\spu_channels.c + SAUD change: spu_stop offers stop 0x110/0x111 to g_saud_spu_lv2_stop_hook; build: runtime_layer\\build_saud_spuq.ps1)",
+   "replaces": "runtime/spu/spu_channels.c",
+   "kind": "lib",
+   "why": "SPU channels n19 + lv2 SPU-thread receive_event/tryreceive_event resume (2026-12-03) + [saud-profile] 2026-12-03 16:19: SAUD Profile, per-SPU-task calls / exec time / wait time to SAUD_PROFILE_FILE with SAUD_PROFILE=1 (off by default) + [saud-spudump] 2026-12-03 (T-113): SAUD_SPU_DUMP_DIR captures the local store at each new SPU interpreter hand-off (off by default) + [saud-spurecomp]: SAUD_SPU_RECOMP_OFF=1 registers no lifted streamed SPU code region (A/B switch), first verifications logged + [saud-dmarsx] 2026-12-03 21:05 (diagnostic, SAUD_DMA_RSX=1, log-only): SPU DMA into / out of RSX local memory surfaces counted",
+   "sha256": "86aab51908ed926935fa65db37dd7f3c0781449867bb67459f26769f3e0def42",
+   "identical_to_source": false,
+   "added": "2026-12-03T01:07:20"
+  },
+  {
+   "obj": "cellSpurs.obj",
+   "source": "sfauto\\fix1797\\build\\cellSpurs.obj",
+   "replaces": "libs/spurs/cellSpurs.c",
+   "kind": "lib",
+   "why": "SPURS kernel/taskset fixes (1797)",
+   "sha256": "d07aebac08728a729b19fe80662d3320a403e60b160cae7bc72b18461b9a6a0f",
+   "identical_to_source": true
+  },
+  {
+   "obj": "spu_workload.obj",
+   "source": "sfauto\\fix1797\\build\\spu_workload.obj",
+   "replaces": "runtime/spu/spu_workload.c",
+   "kind": "lib",
+   "why": "SPU workload dispatch (1797)",
+   "sha256": "ce08fcebfe67cc633f6ab229f6c15046e09ca0a46989c7bffdf7daf862e373ad",
+   "identical_to_source": true
+  },
+  {
+   "obj": "cellGcmSys.obj",
+   "source": "sfauto\\fixN13_flipcatch\\build\\cellGcmSys.obj",
+   "replaces": "libs/video/cellGcmSys.c",
+   "kind": "lib",
+   "why": "GCM flip handling (n13)",
+   "sha256": "1e77282df624f448211dc72952891c04aceea428af785adfd638d1cf4f556c21",
+   "identical_to_source": true
+  },
+  {
+   "obj": "saud_cellAudio.obj",
+   "source": "runtime_layer\\src\\saud_cellAudio.c (copy of sfauto\\fixAudioFollow\\src\\cellAudio.c + SAUD changes; build: runtime_layer\\build_saud_cellAudio.ps1)",
+   "replaces": "libs/audio/cellAudio.c",
+   "kind": "lib",
+   "why": "SAUD Audio Tool 2026-12-02: AudioFollow + mixpace1805 + timer1805 (unchanged, same env switches) + sf-1814 queue cap (SF_AUDIOLAT1814_OFF=1 = old 60 ms buffer) + one notify slot per key (SAUD_NOTIFY_DEDUP_OFF=1 = old) + [saud-audio] measurement (AUDIO_RATE) + [saud-movietap] host movie tap, only while the port output is silent during a movie (SAUD_MOVIE_TAP=0 = observe only)",
+   "sha256": "8dfe89200c6f786f9bce428ac6466a515250addbc4bf8d28852b247a54acbccd",
+   "identical_to_source": false,
+   "added": "2026-12-02T17:39:43"
+  },
+  {
+   "obj": "cellAudio.obj",
+   "source": "sfauto\\fixAudioFollow\\build\\cellAudio.obj",
+   "replaces": "libs/audio/cellAudio.c",
+   "kind": "lib",
+   "why": "audio device follow (AudioFollow)",
+   "sha256": "453ae99167510ab4e5148ab7109928e94c545a39f75aeb44e79221a020f190bd",
+   "identical_to_source": true,
+   "link": false,
+   "fallback_for": "saud_cellAudio.obj",
+   "note": "kept on disk as the fallback (2026-12-02, SAUD Audio Tool); set link true and saud_cellAudio.obj link false to go back"
+  },
+  {
+   "obj": "cellAtrac.obj",
+   "source": "sfauto\\fixG1_voicedefault\\build\\cellAtrac.obj",
+   "replaces": "libs/codec/cellAtrac.c",
+   "kind": "lib",
+   "why": "ATRAC streaming/voice (golden G1)",
+   "sha256": "6edc1011162d7f9f818f069c57dfce2dc97d5e7ba888836972d7a3ab63e8a807",
+   "identical_to_source": true
+  },
+  {
+   "obj": "rsx_commands.obj",
+   "source": "runtime_layer\\src\\saud_rsx_commands.c (copy of sfauto\\fix1806\\src\\rsx_commands.c + SAUD change [saud-immdraw]; build: runtime_layer\\build_saud_immdraw.ps1)",
+   "replaces": "libs/video/rsx_commands.c",
+   "kind": "lib",
+   "why": "RSX command fixes (1806) + [saud-immdraw] 2026-12-03 21:20: SET_VERTEX_DATA2F/3F/1F/4UB_M decoded; inside BEGIN/END the written elements form immediate vertex streams that are drawn at BEGIN_END(0) when the BEGIN/END held no DRAW_ARRAYS / DRAW_INDEX_ARRAY (full-screen composite passes) (SAUD_IMM_DRAW_OFF=1 = old)",
+   "sha256": "2dd25dfb4a4c929b98854ef1508587d979e1bfff7a3a5ce40682146a74da6e1a",
+   "identical_to_source": false,
+   "changed": "2026-12-03T21:20:13 [saud-immdraw]; previous object kept as rsx_commands.obj.bak_20261203_immdraw_20261203-212013"
+  },
+  {
+   "obj": "rsx_vp_decompiler.obj",
+   "source": "sfauto\\fix1799_combo\\build\\rsx_vp_decompiler.obj",
+   "replaces": "libs/video/rsx_vp_decompiler.c",
+   "kind": "lib",
+   "why": "vertex program decompiler (1799)",
+   "sha256": "57f45b0de189768c79a47bc084b701cfc0f3f85023b3b6e2a9b5614766b30820",
+   "identical_to_source": true
+  },
+  {
+   "obj": "rsx_d3d12_backend.obj",
+   "source": "sfauto\\fixN60_async_pso\\build\\rsx_d3d12_backend.obj (src: fixN23_fpbuf + [sf-async])",
+   "replaces": "libs/video/rsx_d3d12_backend.c",
+   "kind": "lib",
+   "why": "D3D12 backend as in stable n22 + [sf-async] background shader/PSO compilation (PS3_ASYNC_SHADERS=0 = n22 behaviour)",
+   "sha256": "6c044146850cbb7dc69338261de613c9252090e1fbb8a96b86da7ae67741398d",
+   "identical_to_source": true,
+   "changed": "2026-12-02T22:22:30 [sf-async] N60; previous object kept as rsx_d3d12_backend.obj.bak_20261202_pre_async_shader",
+   "link": false,
+   "fallback_for": "saud_rsx_d3d12_backend.obj",
+   "note": "kept on disk as the fallback (2026-12-03, render targets keyed by offset + size + format); set link true and saud_rsx_d3d12_backend.obj link false to go back"
+  },
+  {
+   "obj": "saud_rsx_d3d12_backend.obj",
+   "source": "runtime_layer\\src\\saud_rsx_d3d12_backend.c (copy of sfauto\\fixN60_async_pso\\src\\rsx_d3d12_backend.c + SAUD change [saud-rtalias]; build: runtime_layer\\build_saud_rsx.ps1)",
+   "replaces": "libs/video/rsx_d3d12_backend.c",
+   "kind": "lib",
+   "why": "D3D12 backend n60 (stable n22 + [sf-async]) + [saud-rtalias] 2026-12-03: offscreen render targets keyed by (offset, width, height, format) instead of offset alone. A guest address reused for targets of different sizes inside one frame (inFamous 0x01AB8000 1280x720/1280x180/512x288) no longer recreates one slot per size every batch (GPU wait each time) and no longer renders every pass into the last-created size; textures bind the slot whose size matches the sampled texture (SAUD_RT_ALIAS_OFF=1 = old) + [saud-dbalias] 2026-12-03 16:19: depth buffers keyed by (offset, width, height, depth format) like the colour targets (SAUD_DB_ALIAS_OFF=1 = old one slot per offset, 6-slot pool) + [saud-disptex] 2026-12-03 17:26: a display buffer sampled as a texture after a display draw of the same frame binds an in-frame backbuffer copy made in op order (SAUD_DISP_TEX_OFF=1 = old binding: previous frame's end-of-frame copy or guest memory) + [saud-fpsnap] 2026-12-03 17:47: fragment program bytes copied at draw-record time and compiled from the copy (a guest ring may overwrite them before the batch executes) (SAUD_FP_SNAP_OFF=1 = old: read guest memory at execute time) + [saud-capbatch] 2026-12-03 20:58 (diagnostic, RSX_CAP only): every batch of a captured frame, small passes, compiled vertex programs + [saud-immdraw] 2026-12-03 21:20: hook g_saud_imm_draw records immediate-mode BEGIN/END draws (vertex fetch reads the immediate streams) (SAUD_IMM_DRAW_OFF=1 = old) + T-116 2026-12-03 22:38: [saud-zclr] a guest depth clear also clears every other depth slot of its zeta offset (the display-target clear of the scene depth 0x01010000 never reached the scene's own depth slot, so after a camera cut every G-buffer draw failed the depth test: black intro shots) (SAUD_ZCLR_ALIAS_OFF=1 = old) + [saud-texcache]/[saud-texslots] guest-texture lookup index, once-per-frame checksum, 1024 slots (SAUD_TEXCACHE_OFF=1 = old 256-slot path) + [saud-winfit] windowed client keeps the game aspect inside the monitor work area (SAUD_WINFIT_OFF=1 = old) + diagnostics [saud-texperf] (PERF=1), [saud-opcap] (SAUD_OPCAP_FP), [saud-opcap-rt] (SAUD_OPCAP_RT), [saud-capfp]/[saud-capclr] (RSX_CAP only), [saud-zlog] (SAUD_ZLOG) + T-120 2026-12-03: [saud-srvcache] per-batch memo of the per-draw texture unit resolution (same unit state in the same SRV-table generation reuses the resolved slot; SAUD_SRVCACHE_OFF=1 = old) + [saud-vtxopt] vertex arrays in main memory take the planned fast fetch path (one address resolve per 1 MB page, staged attribute template) and a repeated fragment program snapshot reuses its copy (SAUD_VTXOPT_OFF=1 = old) + diagnostics [saud-t120prof] (PERF=1; SAUD_T120PROF=0 off, SAUD_T120PROBE=1 repeat probe; the record body is now vp_record_cb_impl behind the vp_record_cb timing wrapper) + T-121 2026-12-03: [saud-vtxpack] indexed-triangle runs write compact vertex records (16 bytes per enabled attribute array plus one 256-byte constant template per run; VP pipelines read ATTRi from input slot i; constant slots bound with stride-0 views; SAUD_VTXPACK_OFF=1 = old 256-byte layout) + [saud-cbwc] the per-draw constant slot is built without reading the write-combined upload heap back (SAUD_CBWC_OFF=1 = old); SAUD_T121_OFF=1 turns both off + T-122 2026-12-04: [saud-t122-b1] SCREEN_AS_TEX stands in only for 4-channel colour formats (0x85/0x9E/0x9A/0x9B), so a display-sized B8 Bink Y plane is sampled as guest data (SAUD_SCRTEX_ANYFMT=1 = old) + [saud-t122-c2] B8 honours TEXTURE_CONTROL1 (SAUD_B8_REMAP_OFF=1 = old 0x1000) + [saud-t122-c3] render-target textures honour TEXTURE_CONTROL1 (SAUD_RT_REMAP_OFF=1 = old) + [saud-t122-c1] every texture bind recorded, zero size clears the unit, 0x82/0x83/0x84/0x97/0x9D/0x9E/0x9B uploaded, other formats a null SRV instead of the previous texture (SAUD_TEX_C1_OFF=1 = old); SAUD_T122_OFF=1 turns all four off + T-122 HDR 2026-12-04: [saud-t122-hdr] depth-as-colour conversion (ds_convert) only when the guest wrote the aliasing depth surface after the colour target; the backend's own first-bind depth clear is not a write (SAUD_HDR_FIX_OFF=1 = old) + [saud-t122-fb] a draw whose fragment program fetches from its own colour target reads a scratch copy taken just before the draw instead of an SRV of a resource in RENDER_TARGET state (SAUD_FBCOPY_OFF=1 = old) + SAUD_HDR_DBG=<lines> diagnostic of how sampled surfaces resolve + T-124 2026-12-04: [saud-t124-reuse] an indexed-triangle call whose 128-bit key (fetch plan, constant template, packed/classic choice, index bytes and the raw guest bytes of every enabled array over the index span) matches an earlier call of the same batch reuses that call's vertex records and indices instead of decoding again, and consecutive hits that replay consecutive calls of one earlier run extend one draw record ([saud-t124-merge]) (SAUD_T124_OFF=1 or SAUD_T124_REUSE_OFF=1 = old) + [saud-t124prof] log-only vertex-path profile (SAUD_T124PROF=1, 2 = with the repeat table; needs PERF=1) + T-123 rc18 2026-12-04: [saud-t123-t124def] T-124 reuse cache OFF by default (SAUD_T124_REUSE_ON=1 = opt in) + [saud-t123-depth] depth log prints the real allocated size + [saud-t123-af] SF_ANISO=2..16 anisotropic override (live, part of the sampler key) + [saud-t123-aa] SF_AA=1 FXAA-style edge AA in the SF_HIDPI present pass + [saud-t123-shot] F12 internal render-target screenshot (BMP, SAUD_SHOT_DIR) + [saud-t123-menu] F10 English settings overlay (render resolution, display mode, aniso, AA, VSync, screenshot, save, exit game, close; SAUD_MENU_OFF=1 = off) + [saud-t123-ini] saud_settings.ini (environment wins; SAUD_SETTINGS_OFF=1 ignores it) + T-125 2026-12-04: [saud-t125] Save Slots overlay (F9, or F10 -> Save slots; six square tiles: SLOT 1 the game's own save folder, SLOT 2 AUTOSAVE, SLOT 3-6 snapshots; keyboard and XInput; snapshots live in the sibling folder saves_slots, nothing is deleted, the live save is backed up before a load) + silent background AUTOSAVE mirror on a worker thread with a small AUTOSAVE indicator + F10 FPS cap row (Unlimited (0), 30, 60, 120, 144; FPS_CAP in saud_settings.ini) (SAUD_SAVEMENU_OPEN=1 opens the slots overlay for tests) + T-126 2026-12-04: [saud-t126] live Display mode (Windowed <-> Borderless Fullscreen from F10 and Alt+Enter: window style and position changed on the window thread, swap chain ResizeBuffers at a GPU-idle safe point, image scaled to fit) + swap chain always tearing-capable so VSync is live + [saud-t126-hud] on-screen FPS counter (top-left, measured present rate, default on, SAUD_FPS_HUD, F10 row FPS counter) + SAUD_DISPLAY_MODE and SAUD_FPS_HUD saved by F10 Save + T-127 2026-12-04: [saud-t127] HDR10 output (IDXGIOutput6::GetDesc1 detection of Windows HDR, R10G10B10A2 swap chain with ST.2084/Rec.2020 colour space, PQ encode pass after the overlays, paper white = Windows SDR white level, peak capped to the screen's MaxLuminance, SDR fallback when Windows HDR is off; SAUD_HDR10, F10 row HDR10) + [saud-t127-fg] D3D12 frame generation (separate presenting thread, block-matching motion search + motion-compensated interpolation, game speed untouched, HUD shows OUT and GAME fps separately; SAUD_FG_TARGET 0/60/120/144, F10 row Frame Gen, live) | T-128 2026-12-04: SSE4.1 packed vertex decode ([saud-t128-vf], SAUD_T128_VF_OFF=1 = scalar)",
+   "sha256": "d2099465d5edad5383e540fb78a81bca6cb86a476e60c7c37b3b06e7a9cc9302",
+   "identical_to_source": false,
+   "added": "2026-12-03T15:39:10",
+   "changed": "2026-12-04 T-127 (build runtime_layer\\build_saud_t127.ps1 -Main; previous objects kept as saud_rsx_d3d12_backend.obj.bak_20261204_<HHMMSS>_pre_t127)"
+  },
+  {
+   "obj": "sf_pso_library.obj",
+   "source": "sfauto\\fixN60_async_pso\\build\\sf_pso_library.obj (src: fixG7_psolib + thread safety)",
+   "replaces": null,
+   "kind": "new",
+   "why": "PSO/shader cache library used by the backend, thread-safe for the [sf-async] workers",
+   "sha256": "6f10b847ed5b7d0795a5da97a2ec22cd061cc16d238388ed3a66da77198c5fd6",
+   "identical_to_source": true,
+   "changed": "2026-12-02T22:22:30 [sf-async] N60; previous object kept as sf_pso_library.obj.bak_20261202_pre_async_shader"
+  },
+  {
+   "obj": "cellPad.obj",
+   "source": "sfauto\\fixN21_sdl3pad\\build\\cellPad.obj",
+   "replaces": "libs/input/cellPad.c",
+   "kind": "lib",
+   "why": "cellPad with SDL3 pads, XInput fallback (n21)",
+   "sha256": "95894e3bd7653cd5f5d285586245abbaee508e6109a3d23b4d384f50e36c883f",
+   "identical_to_source": true
+  },
+  {
+   "obj": "saud_lv2_register.obj",
+   "source": "runtime_layer\\src\\saud_lv2_register.c (copy of ps3recomp\\runtime\\syscalls\\lv2_register.c + SAUD changes 1-2; build: runtime_layer\\build_saud_spuq.ps1)",
+   "replaces": "runtime/syscalls/lv2_register.c",
+   "kind": "lib",
+   "why": "SPU thread slot fix 2026-12-03: group_start/join/destroy visit all 8 thread slots, not only 0..num-1 (a title may initialize its thread at spu_num >= group size; inFamous RADG5 num=1 index=5 never started) + 2026-12-03 SPU event queues: sys_spu_thread_bind_queue/unbind_queue table, stop 0x110/0x111 receive_event/tryreceive_event service (g_saud_spu_lv2_stop_hook), 250 ms wait on a full queue for SPU user events (SAUD_SPU_RECV_EVENT_OFF=1 = old)",
+   "sha256": "ecf5136b8611c49d557ff51a7ff68261adaca628b05815bece8013fcd67db7d4",
+   "identical_to_source": false,
+   "added": "2026-12-03T00:27:06",
+   "changed": "2026-12-03T01:07:20"
+  }
+ ],
+ "changed_20261203_spuq": "SPU event queues: saud_spu_channels.obj replaces spu_channels.obj (kept, link false); saud_lv2_register.obj rebuilt",
+ "changed_20261203_rtalias": "render targets: saud_rsx_d3d12_backend.obj replaces rsx_d3d12_backend.obj (kept, link false)",
+ "changed_20261203_dbprof": "saud_rsx_d3d12_backend.obj rebuilt with [saud-dbalias]; saud_spu_channels.obj rebuilt with [saud-profile]; build: runtime_layer\\build_saud_dbprof.ps1",
+ "changed_20261203_spurecomp": "saud_spu_channels.obj rebuilt with [saud-spudump] and [saud-spurecomp]; build: runtime_layer\\build_saud_spurecomp.ps1; the 21 WWS job modules of NPUA80480 are lifted by saud.spu_wws_jobmods into NPUA80480\\project\\spu (jobmods_register.c)",
+ "changed_20261203_disptex": "saud_rsx_d3d12_backend.obj rebuilt with [saud-disptex]; build: runtime_layer\\build_saud_disptex.ps1",
+ "changed_20261203_fpsnap": "saud_rsx_d3d12_backend.obj rebuilt with [saud-fpsnap] (on top of [saud-disptex]); build: runtime_layer\\build_saud_fpsnap.ps1",
+ "changed_20261203_t115": "T-115: saud_rsx_d3d12_backend.obj ([saud-capbatch] + [saud-immdraw]), rsx_commands.obj (now built from runtime_layer\\src\\saud_rsx_commands.c, [saud-immdraw]), saud_spu_channels.obj ([saud-dmarsx]); builds: runtime_layer\\build_saud_t115.ps1, build_saud_spurecomp.ps1 -Tag t115dmarsx, build_saud_immdraw.ps1",
+ "changed_20261203_t116": "T-116: saud_rsx_d3d12_backend.obj ([saud-zclr], [saud-texcache], [saud-texslots], [saud-winfit], diagnostics); build: runtime_layer\\build_saud_t116.ps1",
+ "changed_20261203_t120": "T-120: saud_rsx_d3d12_backend.obj ([saud-srvcache], [saud-vtxopt], diagnostics); build: runtime_layer\\build_saud_t120.ps1",
+ "changed_20261203_t121": "T-121: saud_rsx_d3d12_backend.obj ([saud-vtxpack], [saud-cbwc]); build: runtime_layer\\build_saud_t121.ps1",
+ "changed_20261204_t122": "T-122: saud_rsx_d3d12_backend.obj ([saud-t122-b1/c1/c2/c3]); build: runtime_layer\\build_saud_t122.ps1",
+ "changed_20261204_t122hdr": "T-122 HDR: saud_rsx_d3d12_backend.obj ([saud-t122-hdr], [saud-t122-fb]); build: runtime_layer\\build_saud_t122hdr.ps1; tests: tests\\test_runtime_t122_hdr.py",
+ "changed_20261204_t124": "T-124: saud_rsx_d3d12_backend.obj ([saud-t124-reuse], [saud-t124-merge], [saud-t124prof]); build: runtime_layer\\build_saud_t124.ps1; tests: tests\\test_runtime_t124.py",
+ "changed_20261204_t123rc18": "T-123 Batch 2: saud_rsx_d3d12_backend.obj ([saud-t123-t124def], [saud-t123-depth], [saud-t123-af], [saud-t123-aa], [saud-t123-shot], [saud-t123-menu], [saud-t123-ini]); patch: patches_20261204\\t123rc18\\patch_t123_rc18.py; build: runtime_layer\\build_saud_t123rc18.ps1; tests: tests\\test_runtime_t123_rc18.py",
+ "changed_20261204_t125": "T-125: saud_rsx_d3d12_backend.obj ([saud-t125] Save Slots overlay, AUTOSAVE mirror, FPS cap row); build: runtime_layer\\build_saud_t125.ps1; tests: tests\\test_runtime_t125.py",
+ "changed_20261204_t126": "T-126: saud_rsx_d3d12_backend.obj ([saud-t126] live display mode + [saud-t126-hud] FPS counter); build: runtime_layer\\build_saud_t126.ps1; tests: tests\\test_runtime_t126.py",
+ "changed_20261204_t127": "T-127: saud_rsx_d3d12_backend.obj ([saud-t127] HDR10 + [saud-t127-fg] frame generation); build: runtime_layer\\build_saud_t127.ps1; tests: tests\\test_runtime_t127.py"
+}

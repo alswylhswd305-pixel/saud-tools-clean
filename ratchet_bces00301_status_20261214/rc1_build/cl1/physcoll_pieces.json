@@ -1,0 +1,27 @@
+{
+ "comment": "The 20 code pieces the PhysColl SPU job (job module EA 0x998D00, image 219) loads with one MFC GET each. Source: run cl1h1 (SAUD_SPU_DUMP_DIR), cl1/spudump_cl1h1/*.txt 'get ea ... lsa ... size' lines; the bytes of every capture equal EBOOT.elf. canon = an LS address the piece was seen at (the first 9 were seen at this one address only; the last 11 at 61 different addresses in 105 s). Input of cl1/tools/lift_reloc_pieces.py.",
+ "prefix": "physpc",
+ "image_base": 221,
+ "pieces": [
+  {"ea": "0x8CDE80", "size": "0x1A0",  "canon": "0x19FB0"},
+  {"ea": "0x8CE080", "size": "0x420",  "canon": "0x1A150"},
+  {"ea": "0x8CE500", "size": "0x3C0",  "canon": "0x1A570"},
+  {"ea": "0x8CE900", "size": "0xBC0",  "canon": "0x1A930"},
+  {"ea": "0x8CF500", "size": "0x910",  "canon": "0x1B4F0"},
+  {"ea": "0x8CFE80", "size": "0x36E0", "canon": "0x1BE00"},
+  {"ea": "0x8D3580", "size": "0x6E0",  "canon": "0x1E420"},
+  {"ea": "0x8D3C80", "size": "0x1380", "canon": "0x1EB00"},
+  {"ea": "0x8D5000", "size": "0x30C0", "canon": "0x1B360"},
+  {"ea": "0x8D8100", "size": "0x850",  "canon": "0x1A7D0"},
+  {"ea": "0x8D8980", "size": "0x5B0",  "canon": "0x1B020"},
+  {"ea": "0x8DA800", "size": "0x550",  "canon": "0x1B5D0"},
+  {"ea": "0x8D8F80", "size": "0xA20",  "canon": "0x1BB20"},
+  {"ea": "0x8DAE00", "size": "0xB80",  "canon": "0x1C540"},
+  {"ea": "0x8DB980", "size": "0x8C0",  "canon": "0x1D0C0"},
+  {"ea": "0x8D9A00", "size": "0xDF0",  "canon": "0x1D980"},
+  {"ea": "0x8DAD80", "size": "0x10",   "canon": "0x1E770"},
+  {"ea": "0x8DC280", "size": "0x10",   "canon": "0x1E780"},
+  {"ea": "0x8DC300", "size": "0x10",   "canon": "0x1E790"},
+  {"ea": "0x8DC380", "size": "0x10",   "canon": "0x1E7A0"}
+ ]
+}

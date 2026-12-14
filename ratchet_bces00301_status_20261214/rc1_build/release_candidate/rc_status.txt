@@ -1,0 +1,4 @@
+07:57:52 orchestrator start
+07:57:52 compiles ok, linking
+07:57:54 exe ready sha256 75138C6A73B4D18EA5A0494C9E7F0F7E3C2A749837B1574B20A6B9575ECC67CA
+08:08:08 DONE summary written

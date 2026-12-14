@@ -1,5 +1,5 @@
 # Overnight green (side copies only) - STATUS
-Updated 2026-12-14 16:16:40 (Asia/Kuwait, UTC+3). Originals are never written; greens only in <game>\funcmap_result_SIDE.json.
+Updated 2026-12-14 16:20:26 (Asia/Kuwait, UTC+3). Originals are never written; greens only in <game>\funcmap_result_SIDE.json.
 
 ## BCES00301_c7ac8b
 Start: green 25966 / yellow 998 / red 0 (total 26964)
@@ -145,4 +145,10 @@ Now:   green 26626 / yellow 338 / red 0  (+660 green)
 | 136 | p12r2_veneer | 0 | 26626 | 338 | 2026-12-14 16:16:26 | 7.0 |
 | 137 | p12r2_nid | 0 | 26626 | 338 | 2026-12-14 16:16:33 | 7.0 |
 | 138 | p12r2_libsig | 0 | 26626 | 338 | 2026-12-14 16:16:40 | 7.0 |
+| 139 | p12r3_cfg | 0 | 26626 | 338 | 2026-12-14 16:19:46 | 7.6 |
+| 140 | p12r3_wrap | 0 | 26626 | 338 | 2026-12-14 16:19:54 | 7.9 |
+| 141 | p12r3_reach | 0 | 26626 | 338 | 2026-12-14 16:20:02 | 8.1 |
+| 142 | p12r3_veneer | 0 | 26626 | 338 | 2026-12-14 16:20:10 | 7.9 |
+| 143 | p12r3_nid | 0 | 26626 | 338 | 2026-12-14 16:20:18 | 7.8 |
+| 144 | p12r3_libsig | 0 | 26626 | 338 | 2026-12-14 16:20:26 | 7.8 |
 

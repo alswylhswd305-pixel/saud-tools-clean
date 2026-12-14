@@ -1,0 +1,42 @@
+{
+ "stubs": [
+  {
+   "bit": 1,
+   "addr": "0x001B5100",
+   "file": "ppu_recomp_000.cpp",
+   "what": "platform_set_water implementation (called by Lua binder 0x1DC370)"
+  },
+  {
+   "bit": 2,
+   "addr": "0x001C4188",
+   "file": "ppu_recomp_000.cpp",
+   "what": "hero_force_underwater_fx implementation (called by Lua binder 0x1EB6A0)"
+  },
+  {
+   "bit": 4,
+   "addr": "0x004B0AA0",
+   "file": "ppu_recomp_002.cpp",
+   "what": "WaterUpdate marker/wait routine (called by 0x371EE0)"
+  },
+  {
+   "bit": 8,
+   "addr": "0x004EE1D8",
+   "file": "ppu_recomp_002.cpp",
+   "what": "igCaustics marker/wait routine (called by 0x371EE0)"
+  }
+ ],
+ "sources": {
+  "ppu_recomp_000.cpp": {
+   "src": "<HOME>\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\cl1\\hits_src\\ppu_recomp_000.cpp",
+   "sha256": "b1aad2a544e4c5f555afe62d51e7e262e501d7a98a20712bcfdbe3cf553fbd2a",
+   "bytes": 36888200,
+   "rc_copy": "<HOME>\\SAUD_Strategic_Trial\\release_candidate\\src\\ppu_recomp_000.cpp"
+  },
+  "ppu_recomp_002.cpp": {
+   "src": "<HOME>\\Documents\\Codex\\ps3recomp-v020-test\\SAUD_Universal_Recomp\\BCES00301\\cl1\\hits_src\\ppu_recomp_002.cpp",
+   "sha256": "cf6f1db5601094dc4d40af6768eb206b65d72da297a9c5d9d6552a62e6364c7a",
+   "bytes": 36426604,
+   "rc_copy": "<HOME>\\SAUD_Strategic_Trial\\release_candidate\\src\\ppu_recomp_002.cpp"
+  }
+ }
+}

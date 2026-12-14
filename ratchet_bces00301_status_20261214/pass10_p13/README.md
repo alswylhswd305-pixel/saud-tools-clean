@@ -1,21 +1,21 @@
-# pass10_p13: DRAFT files for pass 10 (rule P13_ILL0)
+# pass10_p13: pass 10 (rule P13_ILL0), final state of 2026-12-14 16:27
 
-Draft, **not reviewed by the owner**. Snapshot copied on 2026-12-14 around 16:18 Kuwait time while the work was still running.
+Pass 10 was finalised at 16:27 (Kuwait time, UTC+3). **The two new greens are "green pending the owner's review", not final**:
+both carry review flags in the map (`p13_ill0_review`, `p13_ill0_dep_review`), because on real hardware the likely outcome of the all-zero word is that the thread stops there, while the lifted copy runs on.
 
-| File | What it is |
+| File or folder | What it is |
 |---|---|
-| `cfg_p13.py` | The P13_ILL0 rule module (an all-zero word is a guaranteed-illegal instruction on PowerPC; two readings A and B are explained at the top) |
-| `test_cfg_p13.py` | Unit tests for the rule (12/12 passed in the author's run) |
-| `test_run_p13_leaf.py` | Test for the plain-leaf path of the runner |
-| `smoke_p13.py` | Read-only smoke test on the three yellow rows |
-| `run_p13.py` | The pass 10 runner |
-| `make_run_p13.py`, `patch_run_p13_leaf.py` | One-off patch scripts that produced run_p13 from the pass 9 runner (each asserts its anchor occurs exactly once) |
-| `run_p13_stdout.txt` | Console output of the run (see `../STATUS.md`) |
-| `STATUS.md` | The proof engine's own status file at 16:16:40 |
+| `cfg_p13.py` | the P13_ILL0 rule (readings A and B are explained at the top) |
+| `test_cfg_p13.py` | unit tests of the rule, 12/12 in the author's run (2 real-ELF tests skip without `SAUD_ELF`) |
+| `test_run_p13_leaf.py` | the plain-leaf test on real rows, 5/5 in the author's run (needs the author's side map) |
+| `smoke_p13.py` | read-only smoke test on the yellow rows |
+| `run_p13.py` | the pass 10 runner |
+| `make_run_p13.py`, `patch_run_p13_leaf.py` | one-off scripts that produced `run_p13.py` (each asserts its anchor appears exactly once) |
+| `run_p13_stdout.txt` | console output of the final run (906 s, 3 rounds, finished 16:20:28) |
+| `STATUS.md` | the proof engine's own status file, 16:20:26 |
+| `reports/` | `PASS10_REPORT_20261214.md` (the full report: method, tests, the reason 0x0062BE94 stays yellow) and its lists, verify result and SHA list |
+| `scripts/` | `lists_pass10.py`, `pass10_verify.py` (independent verification), `point_forge_pass10.py`, `sha_list_pass10.py` |
 
-Notes:
+How to run them: the pass 10 runner imports the pass 8 and 9 modules, which are now in `../pass08_to_pass12/engine/`. Use `../pass08_to_pass12/engine/assemble_pass10.py` to combine them (see that folder's README). The final map is in `../maps/`.
 
-* These files import `cfg_p12`, `run_p11` and the pass 8-9 side map, which are **not in this repo yet**, so they cannot be run from this repo alone (known gap).
-* The tests and smoke test expect your own decrypted EBOOT side copy; the path in `test_cfg_p13.py` is a placeholder (`<HOME>`) you must change.
-* Edits made only for publishing: personal paths replaced by `<HOME>`, Windows line endings converted to Unix, and two comment lines that quoted a private chat were reworded. Nothing else differs from the working files.
-* Nothing here contains game data; mnemonics and addresses only.
+Final numbers are in `../STATUS.md`. Edits made only for publishing: personal paths became `<HOME>` or environment variables, an SPDX header was added, Windows line endings became Unix, and comment lines that quoted a private chat were reworded. Nothing here contains game data; mnemonics and addresses only.

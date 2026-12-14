@@ -1,0 +1,3 @@
+# green_new_pass10.txt: 2 lines (Claude, pass 10, 2026-12-14)
+0x005B0BD8  half 1  rule p13_ill0_plainleaf  eh_tier False  proof_pass 10
+0x005B1754  half 1  rule p13_cascade  eh_tier False  proof_pass 10

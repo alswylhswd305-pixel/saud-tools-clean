@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
 # Read-only smoke test (Claude, 2026-12-14, pass 10): pass-10 rules (run-3 rules + P13_ILL0) on the 3 last yellow rows of
 # the pass-9 run-3 map copy in this folder, with P13_ILL0 on and off. Writes nothing.
 # Usage (same env flags as the run, P13_ILL0=1): py -3.12 -B smoke_p13.py

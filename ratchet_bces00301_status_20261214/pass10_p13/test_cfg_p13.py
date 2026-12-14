@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
 # Tests + negative / mutation controls for cfg_p13 (P13_ILL0). In-memory only; reads the side ELF copy read-only;
 # writes nothing.   python -B test_cfg_p13.py
 import os, struct, sys, unittest
@@ -21,7 +23,7 @@ TOC = 0x28000
 BASE = 0x10000
 CALLEE = 0x20000
 NOP, BLR, SYNC, ZERO = 0x60000000, 0x4E800020, 0x7C0004AC, 0x00000000
-ELF = r"<HOME>\SAUD_Strategic_Trial\saud_ps3_forge\side_4tool_json_stage_20261213\EBOOT_side_copy.elf"
+ELF = os.environ.get("SAUD_ELF", "")   # your own decrypted EBOOT.elf; the real-row checks are skipped without it
 
 
 def b(pc, t, link=False):
@@ -126,6 +128,7 @@ class Ill0(unittest.TestCase):
             ill0(True)
 
 
+@unittest.skipUnless(ELF and os.path.exists(ELF), "needs your own decrypted EBOOT.elf (env SAUD_ELF); skipped")
 class RealRow(unittest.TestCase):
     """0x005B0BD8 from the side ELF copy (read-only): sync ; .long 0 ; blr, row end 0x005B0BE4, TOC from its OPD."""
     @classmethod

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
 # SAUD P13 rule (pass 10; Claude, 2026-12-14 Asia/Kuwait). Original code. In-memory only: Saud's overnight_cfg5.py on
 # disk is never changed. Loaded AFTER cfg_p12: it takes the P6+P7+P12 patched source text of Saud's core (cfg_p12._src),
 # changes the one line that refuses a zero word, compiles it again and wraps pass 2 once more. Every other check of

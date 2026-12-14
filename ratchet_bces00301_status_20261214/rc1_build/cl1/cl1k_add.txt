@@ -1,0 +1,8 @@
+# --add-list for side exe cl1k = cl1j + NV4097 vertex data base offset/index 0x1738/0x173C (Claude, 2026-12-07).
+# Paths are relative to cl1\.
+#   build_side.bat cl1k --add-list cl1i_add.txt --add-list physcoll_pieces\side_add.txt --add-list cl1k_add.txt --drop rl_objs\saud_spu_channels.obj --drop rl_objs\rsx_commands.obj
+# BCES00301-only copy of the RSX command source (replaces rl_objs\rsx_commands.obj). Made by
+# tools\make_rsx_commands_copy.py from runtime_layer\src\saud_rsx_commands.c + 6 marked lines; the handling itself is
+# src\saud_rsx_vbase.inc (kill switch SAUD_VBASE_OFF=1). Third field = the -I folder Salem's inf2\wws1\build_rl_objs.ps1
+# puts in front for this file (rsx_census_hook.inc lives there).
+src\saud_rsx_commands_bces00301.c@libs\video\rsx_commands.c@..\..\..\sfauto\fix1806\src

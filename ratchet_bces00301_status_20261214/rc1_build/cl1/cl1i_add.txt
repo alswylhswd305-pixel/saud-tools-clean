@@ -1,0 +1,11 @@
+# --add-list for side exe cl1i = cl1g + the PhysColl code pieces (Claude, 2026-12-07). Paths are relative to cl1\.
+#   build_side.bat cl1i --add-list cl1i_add.txt --add-list physcoll_pieces\side_add.txt --drop rl_objs\saud_spu_channels.obj
+# cl1d: level-load freeze fix (BCES00301-only copy of sys_cond.c)
+src\sys_cond_bces00301.c@runtime\syscalls\sys_cond.c
+# cl1g: SPU job module EA 0x990A00 as image 220
+jobmod_extra\jobmod_de8b3563bf61_e7A70\spu_recomp.c@spu\jobmod_aed7fd041414_eDEA0\spu_recomp.c
+jobmod_extra\jobmod_extra_register_220.c@spu\jobmods_register.c
+# cl1i: BCES00301-only copy of the SPU runtime source with the piece table (replaces rl_objs\saud_spu_channels.obj).
+# Third field = the -I folders Salem's inf2\wws1\build_rl_objs.ps1 puts in front for this file, plus the shared
+# file's own folder first (a quoted #include looks there before any -I).
+src\saud_spu_channels_bces00301.c@runtime\spu\spu_channels.c@..\..\runtime_layer\src;..\..\..\sfauto\fixN19_spuentry\src;..\..\..\sfauto\fixN1_native\src;..\..\..\sfauto\fix1797\src;..\..\..\ps3recomp\runtime\spu

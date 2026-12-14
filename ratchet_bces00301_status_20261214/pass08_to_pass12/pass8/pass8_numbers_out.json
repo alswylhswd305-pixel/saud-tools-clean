@@ -1,0 +1,415 @@
+{
+ "summary": {
+  "mode": "PASS8",
+  "secs": 602,
+  "stop_reason": "2 consecutive rounds with 0 new greens",
+  "start": {
+   "green": 26153,
+   "yellow": 811,
+   "not_code": 5012
+  },
+  "final": {
+   "green": 26606,
+   "yellow": 358,
+   "red": 0,
+   "not_code": 5012,
+   "total": 26964,
+   "green_pct": 98.6723
+  },
+  "delta_green": 453,
+  "delta_green_split_yellows": 453,
+  "by_final_rule": {
+   "p7_cascade": 341,
+   "p7c_noret": 78,
+   "p7c_tocswap": 11,
+   "p7c_tocswap_noret": 7,
+   "p7c_jtgen_noret_p6toc2_p8jtmulti_p8jtnv": 1,
+   "p7c_jtgen_noret_p6toc2_p8jtnv": 2,
+   "p7c_jtgen_p6toc2_p8jtnv": 1,
+   "og_wrapper": 1,
+   "p7c_tocswap_p3tocswap2": 3,
+   "p7c_jtgen_p6toc2_p8jtsym8_p9zx_p9argzx": 1,
+   "p7c_cpptrail_noret": 2,
+   "p7c_fallnoret": 1,
+   "p7_tocswap_p7ehdead": 1,
+   "p7_noret_p7ehdead": 2,
+   "p7_p7ehdead": 1
+  },
+  "ehdead_rows": [
+   "0x007147E0",
+   "0x00714C20",
+   "0x00714E60",
+   "0x007150A8"
+  ],
+  "depends_on_ehdead": 452,
+  "og_cascade_rows_dependence_checked_after_run": [
+   "0x00647240"
+  ],
+  "eh_tier_via": {
+   "callee": 448,
+   "og_cascade": 1,
+   "ehdead_edge": 4
+  },
+  "new_rows_not_eh_dependent": [],
+  "tagged_og_eh_tier": 1,
+  "regressions": 0,
+  "stuck_by_stage": {
+   "cfg_reader1": 142,
+   "start_check": 171,
+   "dependency": 13,
+   "boundary": 32
+  },
+  "untouched": true
+ },
+ "pass7": {
+  "half1": {
+   "total": 936,
+   "classified": 677,
+   "classified_pct": 72.33,
+   "classified_without_eh_tier": 677,
+   "classified_without_eh_tier_pct": 72.33,
+   "proven": 670,
+   "proven_pct": 71.58,
+   "proven_standard": 670,
+   "proven_standard_pct": 71.58,
+   "proven_eh_tier": 0,
+   "proven_eh_tier_pct": 0.0,
+   "proven_whatif": 0,
+   "proven_by_pass": {
+    "1": 176,
+    "2": 380,
+    "3": 86,
+    "5": 7,
+    "6": 16,
+    "7": 4,
+    "og_cascade": 1
+   },
+   "remaining": 259
+  },
+  "half2": {
+   "total": 936,
+   "classified": 397,
+   "classified_pct": 42.41,
+   "classified_without_eh_tier": 397,
+   "classified_without_eh_tier_pct": 42.41,
+   "proven": 391,
+   "proven_pct": 41.77,
+   "proven_standard": 391,
+   "proven_standard_pct": 41.77,
+   "proven_eh_tier": 0,
+   "proven_eh_tier_pct": 0.0,
+   "proven_whatif": 0,
+   "proven_by_pass": {
+    "1": 290,
+    "2": 24,
+    "3": 43,
+    "4": 7,
+    "5": 14,
+    "6": 2,
+    "7": 7,
+    "og_cascade": 4
+   },
+   "remaining": 539
+  },
+  "all": {
+   "total": 1872,
+   "classified": 1074,
+   "classified_pct": 57.37,
+   "classified_without_eh_tier": 1074,
+   "classified_without_eh_tier_pct": 57.37,
+   "proven": 1061,
+   "proven_pct": 56.68,
+   "proven_standard": 1061,
+   "proven_standard_pct": 56.68,
+   "proven_eh_tier": 0,
+   "proven_eh_tier_pct": 0.0,
+   "proven_whatif": 0,
+   "proven_by_pass": {
+    "1": 466,
+    "2": 404,
+    "3": 129,
+    "4": 7,
+    "5": 21,
+    "6": 18,
+    "7": 11,
+    "og_cascade": 5
+   },
+   "remaining": 798
+  }
+ },
+ "pass8": {
+  "half1": {
+   "total": 936,
+   "classified": 677,
+   "classified_pct": 72.33,
+   "classified_without_eh_tier": 677,
+   "classified_without_eh_tier_pct": 72.33,
+   "proven": 670,
+   "proven_pct": 71.58,
+   "proven_standard": 670,
+   "proven_standard_pct": 71.58,
+   "proven_eh_tier": 0,
+   "proven_eh_tier_pct": 0.0,
+   "proven_whatif": 0,
+   "proven_by_pass": {
+    "1": 176,
+    "2": 380,
+    "3": 86,
+    "5": 7,
+    "6": 16,
+    "7": 4,
+    "og_cascade": 1
+   },
+   "remaining": 259
+  },
+  "half2": {
+   "total": 936,
+   "classified": 850,
+   "classified_pct": 90.81,
+   "classified_without_eh_tier": 397,
+   "classified_without_eh_tier_pct": 42.41,
+   "proven": 844,
+   "proven_pct": 90.17,
+   "proven_standard": 391,
+   "proven_standard_pct": 41.77,
+   "proven_eh_tier": 453,
+   "proven_eh_tier_pct": 48.4,
+   "proven_whatif": 0,
+   "proven_by_pass": {
+    "1": 290,
+    "2": 24,
+    "3": 43,
+    "4": 7,
+    "5": 14,
+    "6": 2,
+    "7": 7,
+    "8": 453,
+    "og_cascade": 4
+   },
+   "remaining": 86
+  },
+  "all": {
+   "total": 1872,
+   "classified": 1527,
+   "classified_pct": 81.57,
+   "classified_without_eh_tier": 1074,
+   "classified_without_eh_tier_pct": 57.37,
+   "proven": 1514,
+   "proven_pct": 80.88,
+   "proven_standard": 1061,
+   "proven_standard_pct": 56.68,
+   "proven_eh_tier": 453,
+   "proven_eh_tier_pct": 24.2,
+   "proven_whatif": 0,
+   "proven_by_pass": {
+    "1": 466,
+    "2": 404,
+    "3": 129,
+    "4": 7,
+    "5": 21,
+    "6": 18,
+    "7": 11,
+    "8": 453,
+    "og_cascade": 5
+   },
+   "remaining": 345
+  }
+ },
+ "w4": {
+  "half1": {
+   "total": 936,
+   "classified": 677,
+   "classified_pct": 72.33,
+   "classified_without_eh_tier": 677,
+   "classified_without_eh_tier_pct": 72.33,
+   "proven": 670,
+   "proven_pct": 71.58,
+   "proven_standard": 670,
+   "proven_standard_pct": 71.58,
+   "proven_eh_tier": 0,
+   "proven_eh_tier_pct": 0.0,
+   "proven_whatif": 0,
+   "proven_by_pass": {
+    "1": 176,
+    "2": 380,
+    "3": 86,
+    "5": 7,
+    "6": 16,
+    "7": 4,
+    "og_cascade": 1
+   },
+   "remaining": 259
+  },
+  "half2": {
+   "total": 936,
+   "classified": 850,
+   "classified_pct": 90.81,
+   "classified_without_eh_tier": 397,
+   "classified_without_eh_tier_pct": 42.41,
+   "proven": 844,
+   "proven_pct": 90.17,
+   "proven_standard": 391,
+   "proven_standard_pct": 41.77,
+   "proven_eh_tier": 0,
+   "proven_eh_tier_pct": 0.0,
+   "proven_whatif": 453,
+   "proven_by_pass": {
+    "1": 290,
+    "2": 24,
+    "3": 43,
+    "4": 7,
+    "5": 14,
+    "6": 2,
+    "7": 7,
+    "og_cascade": 4,
+    "whatif_W4": 453
+   },
+   "remaining": 86
+  },
+  "all": {
+   "total": 1872,
+   "classified": 1527,
+   "classified_pct": 81.57,
+   "classified_without_eh_tier": 1074,
+   "classified_without_eh_tier_pct": 57.37,
+   "proven": 1514,
+   "proven_pct": 80.88,
+   "proven_standard": 1061,
+   "proven_standard_pct": 56.68,
+   "proven_eh_tier": 0,
+   "proven_eh_tier_pct": 0.0,
+   "proven_whatif": 453,
+   "proven_by_pass": {
+    "1": 466,
+    "2": 404,
+    "3": 129,
+    "4": 7,
+    "5": 21,
+    "6": 18,
+    "7": 11,
+    "og_cascade": 5,
+    "whatif_W4": 453
+   },
+   "remaining": 345
+  }
+ },
+ "new_vs_pass7": 453,
+ "lost_vs_pass7": [],
+ "new_rows_all_eh_tier": true,
+ "standard_rows_unchanged": true,
+ "same_proven_set_as_w4": true,
+ "same_rules_as_w4": true,
+ "eh_tier_via_split": {
+  "callee": 448,
+  "og_cascade": 1,
+  "ehdead_edge": 4
+ },
+ "eh_rooted_in_pass7": 448,
+ "eh_rooted_now_proven": 448,
+ "eh_rooted_still_yellow": 0,
+ "new_not_eh_rooted": [
+  "0x00647240",
+  "0x00710250",
+  "0x00714C20",
+  "0x00714E60",
+  "0x007150A8"
+ ],
+ "interior_labels_proven": [],
+ "interior_labels_left": 305,
+ "left_total": 358,
+ "left_not_interior_label": 53,
+ "left_not_label_by_half": {
+  "1": 9,
+  "2": 44
+ },
+ "left_not_label_by_reason": {
+  "start_check: no direct b/bl or OPD reference": 19,
+  "cfg_reader1: unreached non-padding word inside the body at 0x00775FD8": 5,
+  "cfg_reader1: unreached non-padding word inside the body at 0x00775C80": 3,
+  "cfg_reader1: unreached non-padding word inside the body at 0x00775FE8": 3,
+  "dependency: waits on 1 unproven target(s): 0x006C3D40": 2,
+  "cfg_reader1: return at 0x00775EBC without the original LR / balanced stack": 2,
+  "cfg_reader1: r2 written at 0x002D7B34 in a function with a jump table": 1,
+  "cfg_reader1: r2 written at 0x002DE800 in a function with a jump table": 1,
+  "cfg_reader1: unreadable/zero word at 0x005B0BDC": 1,
+  "dependency: waits on 1 unproven target(s): 0x005B0BD8": 1,
+  "dependency: waits on 1 unproven target(s): 0x005E26FC": 1,
+  "dependency: waits on 1 unproven target(s): 0x005E1A8C": 1,
+  "dependency: waits on 1 unproven target(s): 0x005F2B38": 1,
+  "dependency: waits on 1 unproven target(s): 0x0074A100": 1,
+  "cfg_reader1: jt9: r4 is not zero-extended at the branch 0x0062BF68 in 0x0062BF48": 1,
+  "cfg_reader1: jump out at 0x006966CC without the original LR / balanced stack": 1,
+  "cfg_reader1: unsupported write to r1 at 0x006A16B0": 1,
+  "cfg_reader1: unsupported write to r1 at 0x006A9280": 1,
+  "cfg_reader1: unsupported write to r1 at 0x006A953C": 1,
+  "cfg_reader1: path leaves the map body at 0x006C3C1C": 1
+ },
+ "x0066BBC0": {
+  "proven": true,
+  "eh_tier": true,
+  "rule": "p7c_jtgen_p6toc2_p8jtsym8_p9zx_p9argzx",
+  "final_state": null
+ },
+ "top_root_blockers": [
+  [
+   "0x006C3D40",
+   7,
+   "cfg_reader1 path leaves the map body at 0x006C3FB8"
+  ],
+  [
+   "0x00413C5C",
+   6,
+   "start_check no direct b/bl or OPD reference"
+  ],
+  [
+   "0x00415240",
+   2,
+   "start_check no direct b/bl or OPD reference"
+  ],
+  [
+   "0x0041540C",
+   2,
+   "start_check no direct b/bl or OPD reference"
+  ],
+  [
+   "0x005B0BD8",
+   2,
+   "cfg_reader1 unreadable/zero word at 0x005B0BDC"
+  ],
+  [
+   "0x00018214",
+   1,
+   "cfg_reader1 return at 0x000182F0 without the original LR / balanced stack"
+  ],
+  [
+   "0x0001889C",
+   1,
+   "cfg_reader1 return at 0x000189E8 without the original LR / balanced stack"
+  ],
+  [
+   "0x0005091C",
+   1,
+   "cfg_reader1 return at 0x00050CF0 without the original LR / balanced stack"
+  ],
+  [
+   "0x0006CC90",
+   1,
+   "cfg_reader1 path leaves the map body at 0x00072C90"
+  ],
+  [
+   "0x0007DED0",
+   1,
+   "cfg_reader1 return at 0x0007DF40 without the original LR / balanced stack"
+  ],
+  [
+   "0x000D9998",
+   1,
+   "cfg_reader1 return at 0x000D99F0 without the original LR / balanced stack"
+  ],
+  [
+   "0x000D9A0C",
+   1,
+   "cfg_reader1 unreached non-padding word inside the body at 0x000D9B78"
+  ]
+ ]
+}

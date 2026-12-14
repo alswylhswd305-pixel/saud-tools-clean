@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# See LICENSE, NOTICE and COMMERCIAL-LICENSE.md in the repository root.
 # One-off (Claude, 2026-12-14, pass 10): writes run_p13.py = run_p12.py (pass-9 run 3, copied unchanged into this engine,
 # SHA checked) + P13_ILL0, with base = the pass-9 run-3 map (read-only snapshot taken before the interior labels were
 # applied). Every anchor must occur exactly once; run_p12.py itself is not changed. Refuses to overwrite run_p13.py.

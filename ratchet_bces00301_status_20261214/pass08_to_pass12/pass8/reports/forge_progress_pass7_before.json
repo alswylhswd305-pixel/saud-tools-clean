@@ -1,0 +1,36 @@
+{
+ "half1": {
+  "total": 936,
+  "classified": 677,
+  "classified_pct": 72.33,
+  "proven_ready_green": 670,
+  "proven_pct": 71.58,
+  "inferred_only": 1,
+  "remaining": 259,
+  "baseline_classified": 26,
+  "baseline_proven": 0
+ },
+ "half2": {
+  "total": 936,
+  "classified": 397,
+  "classified_pct": 42.41,
+  "proven_ready_green": 391,
+  "proven_pct": 41.77,
+  "inferred_only": 20,
+  "remaining": 539,
+  "baseline_classified": 14,
+  "baseline_proven": 3
+ },
+ "all": {
+  "total": 1872,
+  "classified": 1074,
+  "classified_pct": 57.37,
+  "proven_ready_green": 1061,
+  "proven_pct": 56.68,
+  "remaining": 798,
+  "inferred_only": 21,
+  "baseline_classified": 40,
+  "baseline_proven": 3,
+  "baseline_source": "side_split_20261213/salem_out/water_particle_yellow_analysis.json"
+ }
+}

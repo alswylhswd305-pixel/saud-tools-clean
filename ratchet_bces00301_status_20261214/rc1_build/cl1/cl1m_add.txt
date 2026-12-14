@@ -1,0 +1,40 @@
+# --add-list for side exe cl1m = cl1l with ONE change: the RSX copy includes src\saud_rsx_skipfp_list.inc, so
+# SAUD_SKIP_FP may name up to 8 fragment programs (Claude, 2026-12-08; Level 3 opened by Saud 13:45).
+# One value behaves exactly like cl1l (tools\test_skipfp_list.py compiles both and compares). Everything else = cl1l_add.txt.
+# RSX copy: tools\make_rsx_commands_copy.py --skipfp --skipfp-inc saud_rsx_skipfp_list.inc --out ..\src\saud_rsx_commands_bces00301_m.c
+# Build (the 31 hit-counter objects of cl1l are linked as they are):
+#   build_side.bat cl1m --jobs 16 --reuse-from cl1l --add-list cl1i_add.txt --add-list physcoll_pieces\side_add.txt
+#     --add-list cl1m_add.txt --drop rl_objs\saud_spu_channels.obj --drop rl_objs\rsx_commands.obj --drop ppu_recomp_000.cpp.obj ... 030
+src\saud_rsx_commands_bces00301_m.c@libs\video\rsx_commands.c@..\..\..\sfauto\fix1806\src
+src\saud_func_hits.c@runtime\syscalls\sys_cond.c
+hits_src\ppu_recomp_000.cpp@recompiled\ppu_recomp_000.cpp@src
+hits_src\ppu_recomp_001.cpp@recompiled\ppu_recomp_001.cpp@src
+hits_src\ppu_recomp_002.cpp@recompiled\ppu_recomp_002.cpp@src
+hits_src\ppu_recomp_003.cpp@recompiled\ppu_recomp_003.cpp@src
+hits_src\ppu_recomp_004.cpp@recompiled\ppu_recomp_004.cpp@src
+hits_src\ppu_recomp_005.cpp@recompiled\ppu_recomp_005.cpp@src
+hits_src\ppu_recomp_006.cpp@recompiled\ppu_recomp_006.cpp@src
+hits_src\ppu_recomp_007.cpp@recompiled\ppu_recomp_007.cpp@src
+hits_src\ppu_recomp_008.cpp@recompiled\ppu_recomp_008.cpp@src
+hits_src\ppu_recomp_009.cpp@recompiled\ppu_recomp_009.cpp@src
+hits_src\ppu_recomp_010.cpp@recompiled\ppu_recomp_010.cpp@src
+hits_src\ppu_recomp_011.cpp@recompiled\ppu_recomp_011.cpp@src
+hits_src\ppu_recomp_012.cpp@recompiled\ppu_recomp_012.cpp@src
+hits_src\ppu_recomp_013.cpp@recompiled\ppu_recomp_013.cpp@src
+hits_src\ppu_recomp_014.cpp@recompiled\ppu_recomp_014.cpp@src
+hits_src\ppu_recomp_015.cpp@recompiled\ppu_recomp_015.cpp@src
+hits_src\ppu_recomp_016.cpp@recompiled\ppu_recomp_016.cpp@src
+hits_src\ppu_recomp_017.cpp@recompiled\ppu_recomp_017.cpp@src
+hits_src\ppu_recomp_018.cpp@recompiled\ppu_recomp_018.cpp@src
+hits_src\ppu_recomp_019.cpp@recompiled\ppu_recomp_019.cpp@src
+hits_src\ppu_recomp_020.cpp@recompiled\ppu_recomp_020.cpp@src
+hits_src\ppu_recomp_021.cpp@recompiled\ppu_recomp_021.cpp@src
+hits_src\ppu_recomp_022.cpp@recompiled\ppu_recomp_022.cpp@src
+hits_src\ppu_recomp_023.cpp@recompiled\ppu_recomp_023.cpp@src
+hits_src\ppu_recomp_024.cpp@recompiled\ppu_recomp_024.cpp@src
+hits_src\ppu_recomp_025.cpp@recompiled\ppu_recomp_025.cpp@src
+hits_src\ppu_recomp_026.cpp@recompiled\ppu_recomp_026.cpp@src
+hits_src\ppu_recomp_027.cpp@recompiled\ppu_recomp_027.cpp@src
+hits_src\ppu_recomp_028.cpp@recompiled\ppu_recomp_028.cpp@src
+hits_src\ppu_recomp_029.cpp@recompiled\ppu_recomp_029.cpp@src
+hits_src\ppu_recomp_030.cpp@recompiled\ppu_recomp_030.cpp@src

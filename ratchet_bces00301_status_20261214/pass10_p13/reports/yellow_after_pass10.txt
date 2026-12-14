@@ -1,0 +1,2 @@
+# yellow_after_pass10.txt: 1 lines (Claude, pass 10, 2026-12-14)
+0x0062BE94  half 2  stage cfg_reader1  reason: jt9: r4 is not zero-extended at the branch 0x0062BF68 in 0x0062BF48

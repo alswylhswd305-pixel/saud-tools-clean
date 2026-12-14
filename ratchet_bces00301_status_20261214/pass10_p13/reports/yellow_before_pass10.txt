@@ -1,0 +1,4 @@
+# yellow_before_pass10.txt: 3 lines (Claude, pass 10, 2026-12-14)
+0x005B0BD8  half 1  stage cfg_reader1  reason: unreadable/zero word at 0x005B0BDC
+0x005B1754  half 1  stage dependency  reason: waits on 1 unproven target(s): 0x005B0BD8
+0x0062BE94  half 2  stage cfg_reader1  reason: jt9: r4 is not zero-extended at the branch 0x0062BF68 in 0x0062BF48

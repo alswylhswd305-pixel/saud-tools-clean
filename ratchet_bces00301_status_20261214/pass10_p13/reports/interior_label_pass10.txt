@@ -1,0 +1,2 @@
+# interior_label_pass10.txt: 1 lines (Claude, pass 10, 2026-12-14)
+interior_label rows: pass 9 337, pass 10 337, same set: True (list: pass9\reports\interior_label_pass9.txt)

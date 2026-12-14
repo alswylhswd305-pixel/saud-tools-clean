@@ -49,3 +49,13 @@ Reading the numbers: 1872 is the size of the proof view (rows that were yellow a
 * One game thread at 100% of a core; the other threads 23-62%; GPU 3D load 36%; 28 CPU cores.
 * No frame caps: D3D12_VSYNC=0, FPS_CAP=0 (the environment is in `BUILD_RC1.md`).
 * Not yet done: any function-level profile of the saturated thread. Nothing has been changed for performance yet.
+
+## Proposals of 2026-12-14 16:47: PROPOSED, NOT APPLIED, NOT TESTED
+
+* Summary: `CLAUDE_FINDINGS_20261214_1647.md`. Patch script for the water proposal: `proposed_20261214/apply_bc_patch.py`.
+* Water: the sea surface is blended with a constant blend colour that is never set (method 0x031C not handled, `OMSetBlendFactor` never called), so the sea covers 267,990 of 675,840 px (39.7%). The 2026-12-08 analysis was wrong: draw 10049 is the floor tiles.
+* Audio: rc1 is near silent (RMS -44.6 dBFS); the silence is already in the game's port data; the upstream cause is not found.
+* Movies: 45 Bink 1 files; only `s11_works_rt` is a real movie.
+* Performance (menu state): two threads at 99%, mostly waiting in `sys_timer_usleep`; an in-stage sample is needed.
+* SPU: most SPU code already runs lifted; only 64 self-modifying-code sites use the interpreter. A plan is written; the first part is not built.
+* Progress clip: `video/` (its pass 10 card says "draft, under review"; two rows are pending the owner's review).

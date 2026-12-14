@@ -47,6 +47,8 @@ These are **not** in this repo and must never be committed:
 * **Passes 8, 9 and 10** (since this update): `pass08_to_pass12/` (engine copies, runners, tests, reports; naming table in its README) and `pass10_p13/` (the P13_ILL0 rule, its tests, reports and verification scripts).
 * **Function-map results** (sanitized, review-only): `maps/`.
 * **How rc1 was built:** `BUILD_RC1.md`, with the author's scripts and small sources in `rc1_build/`.
+* **Proposals of 2026-12-14 16:47 (PROPOSED, NOT APPLIED, NOT TESTED):** `CLAUDE_FINDINGS_20261214_1647.md` and `proposed_20261214/`.
+* **Progress clip:** `video/`.
 * Portable multi-game template: `saud_ps3_forge/portable_template/`.
 * This folder: `README.md` (English and Arabic), `STATUS.md` (numbers), `BUILD_RC1.md`, `HANDOFF.md`.
 * **Not in the repo:** lifted game code, objects, exes, the shader cache, saves, game files, private chat logs (the plan and results from them are summarised in this file and in `STATUS.md`).
@@ -71,7 +73,7 @@ Open items, in this order:
 
 1. **Water** inside/under the ship renders wrong. Next step: frame capture of rc1 versus RPCS3 at the same spot, never skipping draws.
 2. **Performance**: one game thread sits at 100% of a core while the GPU is at 36%. In-stage FPS is 31-44. Sample the hot thread before changing anything.
-3. **SPU code is still interpreted** (instruction by instruction). Static SPU recompilation has not started.
+3. **SPU:** most SPU code already runs as lifted native code; only 64 self-modifying-code sites go to the interpreter (see `CLAUDE_FINDINGS_20261214_1647.md`, section 5). A plan for lifting those sites is written; the first part is not built.
 4. **Audio output is unverified** (cellAudio reports READY; nobody has measured actual sound).
 5. **Movies are low-resolution assets.** AI upscaling is planned (Real-ESRGAN ncnn, BSD-3 licence); nothing is installed.
 6. **The yellow function and the two review rows**: 0x0062BE94 is still yellow; 0x005B0BD8 and 0x005B1754 are green only pending review (item 6 below).
@@ -101,7 +103,7 @@ All the global rules in section 4 apply to every item.
 * **Verify:** same scene, same settings, before and after: frame time and thread loads. A target FPS is not defined in this repo; agree one first. Also confirm the picture is unchanged (frame diff).
 * **Safety:** no frame-rate caps are the baseline (D3D12_VSYNC=0, FPS_CAP=0 in the measured runs). Do not reduce draws, resolution or effects to buy speed. Map hot addresses back to function-map rows before touching any code.
 
-### Item 3. SPU (still interpreted)
+### Item 3. SPU (mostly lifted; the self-modifying-code sites still go to the interpreter)
 
 * **First action:** write a design note first: which SPU programs run (list them with a counter from the interpreter), their sizes, and which one is hottest. Pick one small SPU program for a first measured slice.
 * **Verify:** replay compare, native result versus interpreter result on the same inputs, bit for bit (the repo has an SPU replay compare in `saud_hub/hub_spureplay.py`). Then measure time per call, native versus interpreted.
@@ -141,3 +143,4 @@ All the global rules in section 4 apply to every item.
 * No save file for the ship scene (cannot be published).
 * No target FPS defined.
 * No measurements yet for audio, SPU, movies or animation.
+* The items in `CLAUDE_FINDINGS_20261214_1647.md` are proposals only: not applied and not tested. Two questions there are open for the owner (the installed ffmpeg is a GPL build; whether the Real-ESRGAN approval of 2026-11-30 covers Ratchet).

@@ -38,6 +38,9 @@ function-map coverage is not the share of the game that is playable.
 The owner has reported animation problems in rc1. They have **not been measured or diagnosed**: no captures, no numbers, no cause. The first step is to
 get the exact symptom list from the owner (see `HANDOFF.md`, item 7).
 
+### Proposals of 2026-12-14 16:47: PROPOSED, NOT APPLIED, NOT TESTED
+A summary of the latest analysis (water cause and proposed fix, audio, movies, performance, SPU plan) is in `CLAUDE_FINDINGS_20261214_1647.md`; the water patch script is in `proposed_20261214/`. None of it is applied or tested. A progress clip with English narration is in `video/`.
+
 ### Known gaps
 See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects, AutoConverter invocation, `sfauto` sources and two runtime files are not published; exact tool versions are partly unrecorded; no save file; no target FPS; no measurements for audio, SPU, movies or animation.
 
@@ -49,6 +52,9 @@ See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects, A
 * `pass10_p13/`: pass 10 rule, tests, runner, final reports and verification scripts.
 * `maps/`: the sanitized function maps (passes 9 and 10).
 * `rc1_build/`: the author's build scripts and small sources.
+* `CLAUDE_FINDINGS_20261214_1647.md`: proposals of 16:47 (proposed, not applied, not tested).
+* `proposed_20261214/`: the patch script of the water proposal.
+* `video/`: progress clip with English narration.
 
 ---
 
@@ -88,6 +94,9 @@ See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects, A
 أبلغ المالك عن مشاكل في الحركة داخل rc1. هذه المشاكل **لم تُقَس ولم تُشخَّص**: لا توجد لقطات ولا أرقام ولا سبب معروف. الخطوة الأولى هي الحصول من المالك على قائمة الأعراض بدقة
 (انظر `HANDOFF.md`، البند 7).
 
+### مقترحات 2026-12-14 الساعة 16:47: مقترحة ولم تُطبَّق ولم تُختبر
+ملخص أحدث التحليلات (سبب مشكلة الماء والإصلاح المقترح، والصوت، والفيديو، والأداء، وخطة SPU) موجود في `CLAUDE_FINDINGS_20261214_1647.md`، وسكربت إصلاح الماء في `proposed_20261214/`. لم يُطبَّق أي منها ولم يُختبر. ويوجد مقطع تقدم بتعليق صوتي إنجليزي في `video/`.
+
 ### الثغرات المعروفة
 انظر `HANDOFF.md` القسم 9 و`BUILD_RC1.md` القسم 8: كود اللعبة المترجم وملفات الكائنات واستدعاء المحوّل الآلي (AutoConverter) ومصادر `sfauto` وملفان من طبقة التشغيل غير منشورة؛ بعض إصدارات الأدوات غير مسجلة؛ لا يوجد ملف حفظ؛ لا يوجد هدف محدد لعدد الإطارات؛ ولا قياسات للصوت وSPU والفيديوهات والحركة.
 
@@ -99,3 +108,6 @@ See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects, A
 * `pass10_p13/`: قاعدة المرور 10 واختباراتها والمشغّل والتقارير النهائية وسكربتات التحقق.
 * `maps/`: خرائط الدوال المنظفة (المرورين 9 و10).
 * `rc1_build/`: سكربتات البناء الخاصة بالمؤلف ومصادر صغيرة.
+* `CLAUDE_FINDINGS_20261214_1647.md`: مقترحات الساعة 16:47 (مقترحة ولم تُطبَّق ولم تُختبر).
+* `proposed_20261214/`: سكربت الإصلاح المقترح للماء.
+* `video/`: مقطع التقدم بتعليق صوتي إنجليزي.

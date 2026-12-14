@@ -58,4 +58,5 @@ Reading the numbers: 1872 is the size of the proof view (rows that were yellow a
 * Movies: 45 Bink 1 files; only `s11_works_rt` is a real movie.
 * Performance (menu state): two threads at 99%, mostly waiting in `sys_timer_usleep`; an in-stage sample is needed.
 * SPU: most SPU code already runs lifted; only 64 self-modifying-code sites use the interpreter. A plan is written; the first part is not built.
+* Water fix screenshots (fix ON / fix OFF, automated side-build runs, about 98 s after launch): `screenshots/water_fix_20261214/`. Not yet compared with RPCS3.
 * Progress clip: `video/` (its pass 10 card says "draft, under review"; two rows are pending the owner's review).

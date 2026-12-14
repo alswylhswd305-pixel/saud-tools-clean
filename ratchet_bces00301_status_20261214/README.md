@@ -54,6 +54,7 @@ See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects an
 * `rc1_build/`: the author's build scripts and small sources, plus `autoconv/` (AutoConverter package), `sfauto/` (fix sources) and `TOOLCHAIN_VERSIONS.md`.
 * `CLAUDE_FINDINGS_20261214_1647.md`: findings of 16:47 (water: side-build fix, see above; other items proposed, not applied, not tested).
 * `proposed_20261214/`: the patch script and the two diffs of the water fix (side build).
+* `screenshots/water_fix_20261214/`: before/after screenshots of the water fix from automated side-build runs (not yet compared with RPCS3).
 * `video/`: progress clip with English narration.
 
 ---
@@ -110,4 +111,5 @@ See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects an
 * `rc1_build/`: سكربتات البناء الخاصة بالمؤلف ومصادر صغيرة.
 * `CLAUDE_FINDINGS_20261214_1647.md`: نتائج الساعة 16:47 (الماء: إصلاح في نسخة جانبية كما سبق؛ والبنود الأخرى مقترحة ولم تُطبَّق ولم تُختبر).
 * `proposed_20261214/`: سكربت إصلاح الماء وملفّا الفروقات (نسخة جانبية).
+* `screenshots/water_fix_20261214/`: لقطات قبل إصلاح الماء وبعده من تشغيلات آلية لنسخة جانبية (لم تتم المقارنة مع RPCS3 بعد).
 * `video/`: مقطع التقدم بتعليق صوتي إنجليزي.

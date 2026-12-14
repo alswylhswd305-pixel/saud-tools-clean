@@ -1,0 +1,24 @@
+--- src/saud_rsx_commands_bces00301_m_bc.c.bak_20261214_pre_bc	2026-12-08 13:52:16.082744000 +0300
++++ src/saud_rsx_commands_bces00301_m_bc.c	2026-12-14 16:52:50.663257500 +0300
+@@ -974,6 +974,21 @@
+         state->blend_dirty = 1;
+         return 0;
+     }
++    /* [saud-blendcolor 2026-12-14] NV4097_SET_BLEND_COLOR (0x031C) and SET_BLEND_COLOR2 (0x037C): the constant
++     * that the CONSTANT_COLOR / CONSTANT_ALPHA blend factors (0x8001..0x8004) multiply by. This file dropped both,
++     * so D3D12 blended with its default factor 1 and the sea surface (BCES00301 ship deck, RenderDoc eid 23662,
++     * src CONSTANT_COLOR / dst ONE_MINUS_CONSTANT_COLOR) replaced the deck. The value is kept outside rsx_state
++     * like the sf-1805 registers; the backend copies it into each draw record. No return: anything that ran for
++     * this method before still runs. Method numbers: ps3recomp rsx_commands.h / rsx_draw_engine.c (MIT). */
++    if (method == 0x031C || method == 0x037C) {
++        extern volatile unsigned g_saud_bc_color, g_saud_bc_color2, g_saud_bc_writes;
++        volatile unsigned* r = method == 0x031C ? &g_saud_bc_color : &g_saud_bc_color2;
++        { static int _n = 0;
++          if (*r != data && _n < 48) { _n++;
++              fprintf(stderr, "[saud-blendcolor] m=0x%04X = 0x%08X (surface fmt 0x%X)\n", method, data, state->surface_format); } }
++        *r = data;
++        g_saud_bc_writes++;
++    }
+ 
+     /* Depth */
+     if (method == NV4097_SET_DEPTH_TEST_ENABLE) {

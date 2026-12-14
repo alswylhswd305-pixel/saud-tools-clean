@@ -27,7 +27,7 @@ function-map coverage is not the share of the game that is playable.
 * **Measured performance (from logs):** menu about 81 FPS; in stage 31-37 FPS at 823-1380 draws per frame; one sample at 44.24 FPS (22.61 ms average frame).
 
 ### What remains, in order
-1. **Water** inside/under the ship renders wrong. Next: capture one frame of rc1 and one of RPCS3 at the same spot and compare draw by draw.
+1. **Water** inside/under the ship: fix applied in a side build; water gone per Saud's play test at 16:57; slight residual glow remains; not yet verified against RPCS3. Next: compare the side build with RPCS3 at the same spot.
 2. **Performance is below target.** One game thread is at 100% of a core while the GPU is at 36%. Profile that thread first; change nothing before the top-function list exists.
 3. **SPU code is still interpreted.** Static SPU recompilation has not started.
 4. **Audio is unverified.** cellAudio reports READY, but nobody has measured real sound output.
@@ -38,11 +38,11 @@ function-map coverage is not the share of the game that is playable.
 The owner has reported animation problems in rc1. They have **not been measured or diagnosed**: no captures, no numbers, no cause. The first step is to
 get the exact symptom list from the owner (see `HANDOFF.md`, item 7).
 
-### Proposals of 2026-12-14 16:47: PROPOSED, NOT APPLIED, NOT TESTED
-A summary of the latest analysis (water cause and proposed fix, audio, movies, performance, SPU plan) is in `CLAUDE_FINDINGS_20261214_1647.md`; the water patch script is in `proposed_20261214/`. None of it is applied or tested. A progress clip with English narration is in `video/`.
+### Findings of 2026-12-14 16:47
+A summary of the latest analysis (water, audio, movies, performance, SPU plan) is in `CLAUDE_FINDINGS_20261214_1647.md`; the water patch script and the two fix diffs are in `proposed_20261214/`. Audio, movies, performance and SPU are **proposed, not applied, not tested**. Water: fix applied in a side build; water gone per Saud's play test at 16:57; slight residual glow remains; not yet verified against RPCS3. A progress clip with English narration is in `video/`.
 
 ### Known gaps
-See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects, AutoConverter invocation, `sfauto` sources and two runtime files are not published; exact tool versions are partly unrecorded; no save file; no target FPS; no measurements for audio, SPU, movies or animation.
+See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects and two runtime files are not published; the AutoConverter package, the `sfauto` sources and the toolchain versions are now in `rc1_build/`; no save file; no target FPS; no measurements for audio, SPU, movies or animation.
 
 ### Files in this folder
 * `HANDOFF.md`: how to continue, item by item, with safety rules.
@@ -51,9 +51,9 @@ See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects, A
 * `pass08_to_pass12/`: the proof engine for passes 8-9 (and the base of pass 10), tests, reports.
 * `pass10_p13/`: pass 10 rule, tests, runner, final reports and verification scripts.
 * `maps/`: the sanitized function maps (passes 9 and 10).
-* `rc1_build/`: the author's build scripts and small sources.
-* `CLAUDE_FINDINGS_20261214_1647.md`: proposals of 16:47 (proposed, not applied, not tested).
-* `proposed_20261214/`: the patch script of the water proposal.
+* `rc1_build/`: the author's build scripts and small sources, plus `autoconv/` (AutoConverter package), `sfauto/` (fix sources) and `TOOLCHAIN_VERSIONS.md`.
+* `CLAUDE_FINDINGS_20261214_1647.md`: findings of 16:47 (water: side-build fix, see above; other items proposed, not applied, not tested).
+* `proposed_20261214/`: the patch script and the two diffs of the water fix (side build).
 * `video/`: progress clip with English narration.
 
 ---
@@ -83,7 +83,7 @@ See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects, A
 * **الأداء المقيس (من السجلات):** القائمة حوالي 81 إطارًا في الثانية؛ داخل المرحلة من 31 إلى 37 إطارًا في الثانية مع 823 إلى 1380 أمر رسم في الإطار؛ وعينة واحدة بلغت 44.24 إطارًا في الثانية (متوسط الإطار 22.61 ملي ثانية).
 
 ### ما تبقى بالترتيب
-1. **الماء** داخل السفينة وتحتها يظهر بشكل خاطئ. الخطوة التالية: التقط إطارًا واحدًا من rc1 وإطارًا من RPCS3 في المكان نفسه وقارن أوامر الرسم واحدًا واحدًا.
+1. **الماء** داخل السفينة وتحتها: طُبِّق الإصلاح في نسخة جانبية؛ واختفت مشكلة الماء حسب تجربة سعود في اللعب الساعة 16:57؛ وبقي توهج خفيف؛ ولم تتم المقارنة مع RPCS3 بعد. الخطوة التالية: قارن النسخة الجانبية مع RPCS3 في المكان نفسه.
 2. **الأداء أقل من المطلوب.** خيط واحد في اللعبة يعمل بنسبة 100% من نواة، بينما كرت الرسوميات عند 36%. حلل هذا الخيط أولًا، ولا تغير شيئًا قبل أن تكتب قائمة أكثر الدوال استهلاكًا للوقت.
 3. **كود SPU ما زال يُنفَّذ بالتفسير.** لم تبدأ الترجمة الساكنة لـ SPU.
 4. **الصوت غير مؤكد.** الواجهة cellAudio تعلن أنها جاهزة، لكن لم يقس أحد خروج صوت فعلي.
@@ -94,11 +94,11 @@ See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects, A
 أبلغ المالك عن مشاكل في الحركة داخل rc1. هذه المشاكل **لم تُقَس ولم تُشخَّص**: لا توجد لقطات ولا أرقام ولا سبب معروف. الخطوة الأولى هي الحصول من المالك على قائمة الأعراض بدقة
 (انظر `HANDOFF.md`، البند 7).
 
-### مقترحات 2026-12-14 الساعة 16:47: مقترحة ولم تُطبَّق ولم تُختبر
-ملخص أحدث التحليلات (سبب مشكلة الماء والإصلاح المقترح، والصوت، والفيديو، والأداء، وخطة SPU) موجود في `CLAUDE_FINDINGS_20261214_1647.md`، وسكربت إصلاح الماء في `proposed_20261214/`. لم يُطبَّق أي منها ولم يُختبر. ويوجد مقطع تقدم بتعليق صوتي إنجليزي في `video/`.
+### نتائج التحليل بتاريخ 2026-12-14 الساعة 16:47
+ملخص أحدث التحليلات (الماء، والصوت، والفيديو، والأداء، وخطة SPU) موجود في `CLAUDE_FINDINGS_20261214_1647.md`، وسكربت إصلاح الماء وملفّا الفروقات في `proposed_20261214/`. بنود الصوت والفيديو والأداء وSPU **مقترحة ولم تُطبَّق ولم تُختبر**. أما الماء: طُبِّق الإصلاح في نسخة جانبية؛ واختفت مشكلة الماء حسب تجربة سعود في اللعب الساعة 16:57؛ وبقي توهج خفيف؛ ولم تتم المقارنة مع RPCS3 بعد. ويوجد مقطع تقدم بتعليق صوتي إنجليزي في `video/`.
 
 ### الثغرات المعروفة
-انظر `HANDOFF.md` القسم 9 و`BUILD_RC1.md` القسم 8: كود اللعبة المترجم وملفات الكائنات واستدعاء المحوّل الآلي (AutoConverter) ومصادر `sfauto` وملفان من طبقة التشغيل غير منشورة؛ بعض إصدارات الأدوات غير مسجلة؛ لا يوجد ملف حفظ؛ لا يوجد هدف محدد لعدد الإطارات؛ ولا قياسات للصوت وSPU والفيديوهات والحركة.
+انظر `HANDOFF.md` القسم 9 و`BUILD_RC1.md` القسم 8: كود اللعبة المترجم وملفات الكائنات وملفان من طبقة التشغيل غير منشورة؛ أما حزمة المحوّل الآلي (AutoConverter) ومصادر `sfauto` وإصدارات الأدوات فأصبحت الآن في `rc1_build/`؛ لا يوجد ملف حفظ؛ لا يوجد هدف محدد لعدد الإطارات؛ ولا قياسات للصوت وSPU والفيديوهات والحركة.
 
 ### ملفات هذا المجلد
 * `HANDOFF.md`: كيف تكمل العمل بندًا بندًا مع قواعد السلامة (بالإنجليزية).
@@ -108,6 +108,6 @@ See `HANDOFF.md` section 9 and `BUILD_RC1.md` section 8: lifted code, objects, A
 * `pass10_p13/`: قاعدة المرور 10 واختباراتها والمشغّل والتقارير النهائية وسكربتات التحقق.
 * `maps/`: خرائط الدوال المنظفة (المرورين 9 و10).
 * `rc1_build/`: سكربتات البناء الخاصة بالمؤلف ومصادر صغيرة.
-* `CLAUDE_FINDINGS_20261214_1647.md`: مقترحات الساعة 16:47 (مقترحة ولم تُطبَّق ولم تُختبر).
-* `proposed_20261214/`: سكربت الإصلاح المقترح للماء.
+* `CLAUDE_FINDINGS_20261214_1647.md`: نتائج الساعة 16:47 (الماء: إصلاح في نسخة جانبية كما سبق؛ والبنود الأخرى مقترحة ولم تُطبَّق ولم تُختبر).
+* `proposed_20261214/`: سكربت إصلاح الماء وملفّا الفروقات (نسخة جانبية).
 * `video/`: مقطع التقدم بتعليق صوتي إنجليزي.

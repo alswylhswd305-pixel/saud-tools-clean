@@ -1,0 +1,117 @@
+--- src/saud_rsx_d3d12_backend_bc.c.bak_20261214_pre_bc	2026-12-04 15:48:40.905981900 +0300
++++ src/saud_rsx_d3d12_backend_bc.c	2026-12-14 16:52:50.663257500 +0300
+@@ -555,6 +555,9 @@
+     float cmin, cmax;
+     u32   winofs, shwin, texcc2d;
+     u32   fpk1803;      /* extra FP pipeline key: texcc 2D bits + WPOS window convention */
++    /* [saud-blendcolor] the blend constant at record time; bc_use = this draw's blend uses it */
++    int   bc_use;
++    float bc_k[4];
+ } D3D12DrawRecord;
+ /* An indexed run (upload_tris_vp_ix) may take the next batch; cleared with the records. */
+ static int s_ix_run_valid;
+@@ -5778,6 +5781,25 @@
+     return k;
+ }
+ 
++/* [saud-blendcolor 2026-12-14] The RSX blend constant (SET_BLEND_COLOR 0x031C, SET_BLEND_COLOR2 0x037C), written
++ * by the commands layer. gl_blend_factor_d3d maps CONSTANT_COLOR/ALPHA to D3D12_BLEND_(INV_)BLEND_FACTOR, but
++ * nothing ever set the D3D12 blend factor, so those draws blended with the default 1 (BCES00301: the sea surface
++ * replaced the ship deck). Unpack as ps3recomp's own draw engine does (rsx_draw_engine.c, MIT): A8R8G8B8 in
++ * BLEND_COLOR; on a 16-bit-float target R,G in BLEND_COLOR and B,A in BLEND_COLOR2, 16 bits a channel.
++ * SAUD_BLENDCOLOR_OFF=1 = old behaviour (no OMSetBlendFactor call at all). */
++volatile unsigned g_saud_bc_color = 0, g_saud_bc_color2 = 0, g_saud_bc_writes = 0;
++static unsigned long long s_saud_bc_draws = 0, s_saud_bc_fp16 = 0, s_saud_bc_alpha_only = 0;
++static int saud_bc_on(void)
++{
++    static int v = -1;
++    if (v < 0) {
++        const char* e = getenv("SAUD_BLENDCOLOR_OFF");
++        v = !(e && e[0] == '1');
++        fprintf(stderr, "[saud-blendcolor] %s (SAUD_BLENDCOLOR_OFF=%s)\n", v ? "ON" : "OFF", e ? e : "unset");
++    }
++    return v;
++}
++static int saud_bc_is_const(u32 f) { f &= 0xFFFFu; return f >= 0x8001u && f <= 0x8004u; }
+ static u32 rsx_blend_key(const rsx_state* st, int enable)
+ {
+     { static int _bd = -1; if (_bd < 0) _bd = getenv("BLENDDBG") ? 1 : 0;
+@@ -7878,6 +7900,46 @@
+     default:   return DXGI_FORMAT_R8G8B8A8_UNORM;
+     }
+ }
++/* [saud-blendcolor] called at record time, after blend_key, rt_off and rt_fmt are set. */
++static void saud_bc_record(D3D12DrawRecord* dr, const rsx_state* st)
++{
++    dr->bc_use = 0;
++    if (!saud_bc_on() || !st || !dr->blend_key) return;
++    const u32 sf = st->blend_sfactor, df = st->blend_dfactor;
++    if (!(saud_bc_is_const(sf) || saud_bc_is_const(df) || saud_bc_is_const(sf >> 16) || saud_bc_is_const(df >> 16)))
++        return;
++    const u32 c = g_saud_bc_color, c2 = g_saud_bc_color2;
++    float k[4];
++    const int fp16 = dr->rt_off && rsx_surface_dxgi(dr->rt_fmt) == DXGI_FORMAT_R16G16B16A16_FLOAT;
++    if (fp16) {
++        k[0] = (float)(c & 0xFFFFu) / 65535.0f;  k[1] = (float)(c >> 16) / 65535.0f;
++        k[2] = (float)(c2 & 0xFFFFu) / 65535.0f; k[3] = (float)(c2 >> 16) / 65535.0f;
++        s_saud_bc_fp16++;
++    } else {
++        k[0] = (float)((c >> 16) & 0xFFu) / 255.0f; k[1] = (float)((c >> 8) & 0xFFu) / 255.0f;
++        k[2] = (float)(c & 0xFFu) / 255.0f;         k[3] = (float)(c >> 24) / 255.0f;
++    }
++    /* Colour factors CONSTANT_ALPHA (0x8003/0x8004) with no CONSTANT_COLOR in the colour pair: D3D12 has one
++     * factor vector and gl_blend_factor_d3d maps both to BLEND_FACTOR, so give its RGB the constant's alpha. */
++    {
++        const u32 cs = sf & 0xFFFFu, cd = df & 0xFFFFu;
++        const int ca = cs == 0x8003u || cs == 0x8004u || cd == 0x8003u || cd == 0x8004u;
++        const int cc = cs == 0x8001u || cs == 0x8002u || cd == 0x8001u || cd == 0x8002u;
++        if (ca && !cc) { k[0] = k[1] = k[2] = k[3]; s_saud_bc_alpha_only++; }
++    }
++    memcpy(dr->bc_k, k, sizeof k);
++    dr->bc_use = 1;
++    s_saud_bc_draws++;
++    { static u32 seen[24]; static int ns = 0;
++      const u32 key = dr->fp_addr ^ (c * 2654435761u) ^ (c2 << 7) ^ ((u32)fp16 << 31);
++      int f = 0; for (int i = 0; i < ns; i++) if (seen[i] == key) f = 1;
++      if (!f && ns < 24) { seen[ns++] = key;
++          fprintf(stderr, "[saud-blendcolor] draw fp=0x%08X sf=0x%08X df=0x%08X bk=0x%X rt=0x%X fmt=0x%X c=0x%08X c2=0x%08X"
++                          " -> k=(%.4f %.4f %.4f %.4f)%s (draws so far %llu, fp16 %llu, alpha-only %llu, writes %u)\n",
++                  dr->fp_addr, sf, df, dr->blend_key, dr->rt_off, dr->rt_fmt, c, c2, k[0], k[1], k[2], k[3],
++                  fp16 ? " fp16" : "", s_saud_bc_draws, s_saud_bc_fp16, s_saud_bc_alpha_only, g_saud_bc_writes); } }
++}
++
+ 
+ /* Guest buffers whose pixels are produced by the CPU (the HLE movie player
+  * writes each decoded frame into the buffers the game's graphics adapter
+@@ -10929,6 +10991,7 @@
+                 s_d3d.cmd_list->lpVtbl->SetPipelineState(s_d3d.cmd_list,
+                                                          dpso ? dpso : vpso);
+                 s_d3d.cmd_list->lpVtbl->OMSetStencilRef(s_d3d.cmd_list, dr->stencil_ref & 0xFFu);
++                if (dr->bc_use) s_d3d.cmd_list->lpVtbl->OMSetBlendFactor(s_d3d.cmd_list, dr->bc_k);   /* [saud-blendcolor] */
+                 if (cur_z >= 0 && (dr->zs_key & (2u | (1u << 5)))) { s_d3d.off_ds[cur_z].gen++; s_ds_wseq[cur_z] = ++s_wseq; }
+                 /* Per-draw viewport: the guest rect when sane, else the
+                  * full target. Scissor tracks the same rect. */
+@@ -14053,6 +14116,7 @@
+                                 dr->blend, dr->blend_key, 10); } }
+                 dr->rt_off = current_rt_off(&dr->rt_w, &dr->rt_h, dr->rt_mrt); rec_zeta(dr);
+                 dr->rt_fmt = s_d3d.current_rsx_state ? s_d3d.current_rsx_state->surface_format : 0;
++                saud_bc_record(dr, s_d3d.current_rsx_state);   /* [saud-blendcolor] */
+                 if (s_d3d.current_rsx_state) {
+                     dr->vp_x = s_d3d.current_rsx_state->viewport_x;
+                     dr->vp_y = s_d3d.current_rsx_state->viewport_y;
+@@ -14185,6 +14249,7 @@
+             dr->blend_key = rsx_blend_key(s_d3d.current_rsx_state, dr->blend);
+             dr->rt_off = current_rt_off(&dr->rt_w, &dr->rt_h, dr->rt_mrt); rec_zeta(dr);
+             dr->rt_fmt = s_d3d.current_rsx_state ? s_d3d.current_rsx_state->surface_format : 0;
++            saud_bc_record(dr, s_d3d.current_rsx_state);   /* [saud-blendcolor] */
+             if (s_d3d.current_rsx_state) {
+                 dr->vp_x = s_d3d.current_rsx_state->viewport_x;
+                 dr->vp_y = s_d3d.current_rsx_state->viewport_y;
+@@ -14404,6 +14469,7 @@
+         dr->blend_key = rsx_blend_key(s_d3d.current_rsx_state, dr->blend);
+         dr->rt_off = current_rt_off(&dr->rt_w, &dr->rt_h, dr->rt_mrt); rec_zeta(dr);
+         dr->rt_fmt = s_d3d.current_rsx_state ? s_d3d.current_rsx_state->surface_format : 0;
++        saud_bc_record(dr, s_d3d.current_rsx_state);   /* [saud-blendcolor] */
+         if (s_d3d.current_rsx_state) {
+             dr->vp_x = s_d3d.current_rsx_state->viewport_x;
+             dr->vp_y = s_d3d.current_rsx_state->viewport_y;

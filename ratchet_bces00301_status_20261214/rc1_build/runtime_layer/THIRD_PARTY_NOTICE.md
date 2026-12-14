@@ -15,6 +15,25 @@ requires. The repository's AGPL and commercial licences cover only the author's 
 
 Not published, because their origin could not be verified: `saud_spu_channels.c` and `saud_lv2_register.c` (see `MANIFEST.json` for what they replaced).
 
+## Also modified ps3recomp files: `../sfauto/`
+
+The files in `../sfauto/` are modified copies of ps3recomp files too, except the three marked as the author's own code. They keep their original
+header comments and stay under the MIT licence below.
+
+| File here | Derived from (ps3recomp) |
+|---|---|
+| `../sfauto/fixG2_lwcond2/src/ppu_sysprx.cpp` | `runtime/ppu/ppu_sysprx.cpp` |
+| `../sfauto/fix1797/src/cellSpurs.c` | `libs/spurs/cellSpurs.c` |
+| `../sfauto/fix1797/src/spu_workload.c` | `runtime/spu/spu_workload.c` |
+| `../sfauto/fixN13_flipcatch/src/cellGcmSys.c` | `libs/video/cellGcmSys.c` |
+| `../sfauto/fixG1_voicedefault/src/cellAtrac.c` | `libs/codec/cellAtrac.c` |
+| `../sfauto/fix1806/src/rsx_commands.c` | `libs/video/rsx_commands.c` |
+| `../sfauto/fix1799_combo/src/rsx_vp_decompiler.c`, `.h` | `libs/video/rsx_vp_decompiler.c`, `.h` |
+| `../sfauto/fixN21_sdl3pad/src/cellPad.c` | `libs/input/cellPad.c` |
+
+The author's own code in `../sfauto/`: `fixG2_lwcond2/src/ppu_lwcond_1801.inc`, `fixN60_async_pso/src/sf_pso_library.c`, `sf_pso_library.h`.
+The two `rsx_census_hook.inc` copies are a log-only census written for this project (no upstream file).
+
 ## ps3recomp licence text
 
 MIT License

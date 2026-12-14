@@ -1,7 +1,8 @@
 # Findings and proposals of 2026-12-14 16:47 (Kuwait time, UTC+3)
 
-> **PROPOSED, NOT APPLIED, NOT TESTED.** Everything in this file is a finding or a proposal from the analysis work of 2026-12-14 16:47.
-> Nothing described here has been applied to rc1, and no fix has been tested. This is a summary written in our own words; the working conversation itself is not published.
+> **Status (updated after 16:57):** sections 2 to 5 are **PROPOSED, NOT APPLIED, NOT TESTED**.
+> Section 1 (water): **fix applied in a side build; water gone per Saud's play test at 16:57; slight residual glow remains; not yet verified against RPCS3.**
+> Nothing described here has been applied to rc1 itself. This is a summary written in our own words; the working conversation itself is not published.
 
 All live measurements below were taken while rc1 was in its **menu** state (about 81 FPS, 44-46 draws), not in a stage. rc1 itself, its sandbox, the game files and the sources were not changed.
 
@@ -21,7 +22,12 @@ All live measurements below were taken while rc1 was in its **menu** state (abou
   2. Call `OMSetBlendFactor` with that colour when a draw uses a constant blend factor.
   3. Add `SAUD_BLENDCOLOR_OFF=1` to switch back to today's behaviour in the same binary (A-B-A test).
   4. First log the real 0x031C values: the game's blend colour has not been read yet, so the original look (a faint wet sheen or no visible sea) is not known.
-* **Later side build (after 16:47):** a side folder on the author's machine holds a patch script for this proposal, `proposed_20261214/apply_bc_patch.py` (see below), and two side executables were linked at 16:53. No test result of that side build is known here, so it stays "not tested".
+* **Side build (after 16:47):** the patch script `proposed_20261214/apply_bc_patch.py` was applied to side copies of the two runtime sources, and two side executables (fix on, fix off) were linked at 16:53. rc1 itself was not changed.
+* **Status: fix applied in a side build; water gone per Saud's play test at 16:57; slight residual glow remains; not yet verified against RPCS3.**
+  * The side build logs show the fix switched on (`[saud-blendcolor] ON`) and the blend colour written by method 0x031C.
+  * A side-by-side comparison of the side build with the fix on and off (runs between 16:56 and 17:01) shows a clear picture change on the deck from about 92 s on. That comparison has no RPCS3 reference frame, so it does not show that the result matches the original game.
+  * The slight remaining glow/bloom-like effect is still open.
+* The fix as a diff: `proposed_20261214/commands_bc.diff` (commands layer: store 0x031C and 0x037C) and `proposed_20261214/backend_bc.diff` (backend: record the constant per draw and call `OMSetBlendFactor`).
 
 ## 2. Audio
 
@@ -57,14 +63,15 @@ All live measurements below were taken while rc1 was in its **menu** state (abou
 
 | File | What |
 |---|---|
-| `proposed_20261214/apply_bc_patch.py` | The patch script for the water proposal (section 1). It edits only side copies of two runtime sources, backs them up first, and refuses to write if an anchor is not found exactly once. **PROPOSED, NOT APPLIED, NOT TESTED.** Only change for publishing: its folder path became relative to the script, and an SPDX header was added. |
-| not included | The two side executables, objects and linker maps of the later side build (binaries), the patched full copies of the runtime sources (large copies; the script shows the change), frame captures, screenshots and the audio recording (game data), and the reports themselves (summarised here). |
+| `proposed_20261214/apply_bc_patch.py` | The patch script for the water fix (section 1). It edits only side copies of two runtime sources, backs them up first, and refuses to write if an anchor is not found exactly once. Applied in a side build (see section 1). Only change for publishing: its folder path became relative to the script, and an SPDX header was added. |
+| `proposed_20261214/commands_bc.diff`, `proposed_20261214/backend_bc.diff` | The change the script makes, as unified diffs (15 and 65 added lines). Added in the following update. They contain only the blend-colour host code and a few context lines of the runtime sources, which are modified MIT ps3recomp files already published in `rc1_build/runtime_layer/src/`. No game code. |
+| not included | The two side executables, objects and linker maps of the later side build (binaries), the patched full copies of the runtime sources (large copies; the diffs show the change), frame captures, screenshots and the audio recording (game data), and the reports themselves (summarised here). |
 
 ## العربية (ملخص قصير)
 
-**كل ما في هذا الملف مقترحات ونتائج تحليل، لم تُطبَّق ولم تُختبر.**
+**البنود 2 إلى 5 مقترحات لم تُطبَّق ولم تُختبر. أما الماء (البند 1): طُبِّق الإصلاح في نسخة جانبية، واختفت مشكلة الماء حسب تجربة سعود في اللعب الساعة 16:57، وبقي توهج خفيف، ولم تتم المقارنة مع RPCS3 بعد.**
 
-* **الماء:** السبب أن سطح البحر يُمزج بعامل لون ثابت، لكن طبقة D3D12 لا تضبط هذا العامل أبدًا، ولا يوجد معالج للأمر 0x031C، فيصبح العامل 1 ويغطي البحر 267,990 من 675,840 بكسل (39.7%). تحليل 2026-12-08 كان خاطئًا: الرسم 10049 هو بلاط الأرضية وليس الماء. الإصلاح المقترح في نسخة جانبية فقط.
+* **الماء:** السبب أن سطح البحر يُمزج بعامل لون ثابت، لكن طبقة D3D12 لا تضبط هذا العامل أبدًا، ولا يوجد معالج للأمر 0x031C، فيصبح العامل 1 ويغطي البحر 267,990 من 675,840 بكسل (39.7%). تحليل 2026-12-08 كان خاطئًا: الرسم 10049 هو بلاط الأرضية وليس الماء. طُبِّق الإصلاح في نسخة جانبية، واختفت مشكلة الماء حسب تجربة اللعب الساعة 16:57، مع بقاء توهج خفيف، ولم يُتحقق منه مقابل RPCS3 بعد.
 * **الصوت:** rc1 شبه صامت (RMS ‏-44.6 dBFS)، والصمت موجود أصلًا في بيانات منفذ الصوت التي تكتبها اللعبة. السبب الأصلي لم يُعثر عليه بعد.
 * **الفيديو:** 45 ملف Bink 1، وواحد فقط منها مشهد حقيقي هو `s11_works_rt`. المقترح طبقة عرض 4K على الجهاز المضيف.
 * **الأداء:** خيطان عند 99%، ومعظمهما انتظار داخل `sys_timer_usleep` في القائمة. يلزم قياس داخل المرحلة.

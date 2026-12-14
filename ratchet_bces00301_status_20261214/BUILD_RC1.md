@@ -26,22 +26,22 @@ beyond that switch. With `SAUD_NO_WATER=0` the behaviour equals g18471.
 |---|---|
 | Visual Studio 2022 Build Tools | `vcvars64.bat` from `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools`; MSVC 14.44.35207 and Windows SDK 10.0.26100.0 (the versions the author's installation had) |
 | Compiler and linker | `clang-cl.exe` and `lld-link.exe` from the portable LLVM **clang+llvm-23.1.4-x86_64-pc-windows-msvc** |
-| CMake and Ninja | a bundled CMake and Ninja (the scripts put them on `PATH`; exact versions: **gap**) |
-| Python | 3.12 (`Python312`) |
-| ps3recomp | an unpacked MIT-licensed checkout named "ps3recomp-v020-test" (`-DPS3RECOMP_DIR`). **Gap:** the exact commit is not recorded. |
+| CMake and Ninja | a bundled CMake 4.4.4 and Ninja 1.13.2.git.kitware.jobserver-pipe-1 (the scripts put them on `PATH`; versions read from the wws1 CMake cache and `--version`, see `rc1_build/TOOLCHAIN_VERSIONS.md`) |
+| Python | 3.12.10 (`Python312`) |
+| ps3recomp | an MIT-licensed git checkout named "ps3recomp" inside "ps3recomp-v020-test" (`-DPS3RECOMP_DIR`): HEAD `e85647a33ce5f9391788f0e3f52ab395a7fe6a89` (`v0.20.0-2-ge85647a`), with 120 locally modified entries, including `tools/ppu_lifter.py` and `tools/spu_lifter.py` (see `rc1_build/TOOLCHAIN_VERSIONS.md`). |
 
 ## 3. Layers, from the bottom up
 
 **Stage A. Base project (not published).** The SAUD AutoConverter lifts the EBOOT into `BCES00301\project\recompiled\ppu_recomp_NNN.cpp`
 (lifted game code: **excluded**) and writes a CMake project. The published copy of that project is `rc1_build/inf2_wws1/project/`
 (`CMakeLists.txt`, `main.cpp`, the HLE `.inc` files, `saud_runtime_layer.cmake`).
-**Gap:** the AutoConverter's invocation (`autoconv.py`) is not in this repository.
+The AutoConverter package and the commands it ran for BCES00301 are now in `rc1_build/autoconv/` (see its README). The lifter itself is ps3recomp's `ppu_lifter.py`, which is not copied here.
 
 **Stage B. Runtime-layer objects.** `rc1_build/inf2_wws1/build_rl_objs.ps1` compiles the patched runtime sources into `rl_objs` with the flags
 and includes of the original ninja rules, as listed in `rc1_build/runtime_layer/MANIFEST.json`. The sources published are in
 `rc1_build/runtime_layer/src/`. **Gap:** the script also compiles sources from the author's `sfauto\fix*\src` folders (for example
 `fixG2_lwcond2`, `fix1797`, `fixN60_async_pso`) and from two runtime files that are not published for provenance reasons
-(`saud_spu_channels.c`, `saud_lv2_register.c`). Those are not here.
+(`saud_spu_channels.c`, `saud_lv2_register.c`). The `sfauto\fix*` sources are now in `rc1_build/sfauto/` (see its README). `saud_spu_channels.c` and `saud_lv2_register.c` are still not published.
 
 **Stage C. Full build tree (wws1).** `rc1_build/inf2_wws1/build_wws1.bat`: vcvars64, then
 `cmake -S <inf2\wws1\project> -B <inf2\wws1\bld> -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl
@@ -85,7 +85,7 @@ A bit mask read once from the environment (decimal or `0x` form; unset or 0 = or
 | 4 | `0x004B0AA0` `WaterUpdate` marker/wait routine (called by 0x371EE0) |
 | 8 | `0x004EE1D8` `igCaustics` marker/wait routine (called by 0x371EE0) |
 
-rc1 is run with `SAUD_NO_WATER=0` ("faithful to the original game"). The water bug itself is still open (HANDOFF item 1).
+rc1 is run with `SAUD_NO_WATER=0` ("faithful to the original game"). This switch is not the water fix. A later blend-colour fix was applied in a side build: water gone per the owner's play test at 16:57 on 2026-12-14; slight residual glow remains; not yet verified against RPCS3 (see `CLAUDE_FINDINGS_20261214_1647.md`, section 1).
 
 ## 5. Run-time environment of the measured rc1 (`PLAY_release_candidate.bat`)
 
@@ -125,9 +125,9 @@ The exe is started in the sandbox folder with the path of your own `EBOOT.elf` a
 
 ## 8. Gaps (honest list)
 
-1. The AutoConverter (`autoconv.py`) invocation and the lifter itself: not in this repository.
-2. The `sfauto\fix*` sources and the two excluded runtime files needed by `build_rl_objs.ps1`.
+1. The AutoConverter package and its BCES00301 commands are now in `rc1_build/autoconv/`, but the package was not run from this repository. Still missing: the lifter itself (ps3recomp `tools/ppu_lifter.py`, MIT, not copied) and its local modifications in the author's checkout, the runtime layer and HLE pack folders the converter expects as siblings, and the lifted output (game code, never published).
+2. The `sfauto\fix*` sources needed by `build_rl_objs.ps1` are now in `rc1_build/sfauto/`. Still missing: `saud_spu_channels.c` and `saud_lv2_register.c` (origin not verified), the LGPL ATRAC3 decoder that `cellAtrac.c` includes, and SDL3.
 3. The `g18471` base objects: only the link recipe and the object list are here, not the compile of every object (stage C/D give the method).
-4. The exact CMake, Ninja and ps3recomp commit; the exact MSVC and SDK versions are only what the author's installation had.
+4. Toolchain versions are now recorded in `rc1_build/TOOLCHAIN_VERSIONS.md` (CMake 4.4.4, Ninja 1.13.2, ps3recomp `e85647a`, LLVM 23.1.4, MSVC 14.44.35207, SDK 10.0.26100.0, Python 3.12.10). Still open: the 120 local modifications of the author's ps3recomp checkout are not published.
 5. The PS3 game layout (`PS3_VFS_ROOT`) and the SPU image folder.
 6. The rebuild was never reproduced on a clean machine.

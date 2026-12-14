@@ -28,7 +28,7 @@ These are **not** in this repo and must never be committed:
 * The game itself, all extracted or upscaled assets, saves, and disassembly dumps of game code beyond short addresses and mnemonics in reports.
 * The private working log between the owner and the AI assistants: its plan is summarised in this file instead.
 
-**You must rebuild rc1 yourself from your own game copy.** The author's real build scripts are published in `rc1_build/` and explained in **`BUILD_RC1.md`** (toolchain, the stages from the lifted project to the side link, the compile and link commands, the `SAUD_NO_WATER` switch, and the run-time environment of the measured rc1). **Known gaps** are listed there and in section 9: the lifted game code, the objects, the AutoConverter invocation, the `sfauto\fix*` sources and two runtime files are **not** in this repository, and the rebuild was never reproduced from this repository on a clean machine. Nothing is invented: where a step is missing it says so.
+**You must rebuild rc1 yourself from your own game copy.** The author's real build scripts are published in `rc1_build/` and explained in **`BUILD_RC1.md`** (toolchain, the stages from the lifted project to the side link, the compile and link commands, the `SAUD_NO_WATER` switch, and the run-time environment of the measured rc1). **Known gaps** are listed there and in section 9: the lifted game code, the objects, two runtime files are **not** in this repository (the AutoConverter package, the `sfauto\fix*` sources and the toolchain versions were added later, see section 9), and the rebuild was never reproduced from this repository on a clean machine. Nothing is invented: where a step is missing it says so.
 
 ## 4. Safety rules (apply to every step)
 
@@ -47,7 +47,8 @@ These are **not** in this repo and must never be committed:
 * **Passes 8, 9 and 10** (since this update): `pass08_to_pass12/` (engine copies, runners, tests, reports; naming table in its README) and `pass10_p13/` (the P13_ILL0 rule, its tests, reports and verification scripts).
 * **Function-map results** (sanitized, review-only): `maps/`.
 * **How rc1 was built:** `BUILD_RC1.md`, with the author's scripts and small sources in `rc1_build/`.
-* **Proposals of 2026-12-14 16:47 (PROPOSED, NOT APPLIED, NOT TESTED):** `CLAUDE_FINDINGS_20261214_1647.md` and `proposed_20261214/`.
+* **Findings of 2026-12-14 16:47:** `CLAUDE_FINDINGS_20261214_1647.md` and `proposed_20261214/`. Sections 2-5 are proposals (not applied, not tested). Water (section 1): fix applied in a side build; water gone per Saud's play test at 16:57; slight residual glow remains; not yet verified against RPCS3.
+* **Converter, sfauto sources, toolchain:** `rc1_build/autoconv/`, `rc1_build/sfauto/`, `rc1_build/TOOLCHAIN_VERSIONS.md`.
 * **Progress clip:** `video/`.
 * Portable multi-game template: `saud_ps3_forge/portable_template/`.
 * This folder: `README.md` (English and Arabic), `STATUS.md` (numbers), `BUILD_RC1.md`, `HANDOFF.md`.
@@ -71,7 +72,7 @@ Two of the three former yellow rows are now **green pending the owner's review, 
 
 Open items, in this order:
 
-1. **Water** inside/under the ship renders wrong. Next step: frame capture of rc1 versus RPCS3 at the same spot, never skipping draws.
+1. **Water** inside/under the ship: fix applied in a side build; water gone per Saud's play test at 16:57; slight residual glow remains; not yet verified against RPCS3. The cause found and the fix are in `CLAUDE_FINDINGS_20261214_1647.md`, section 1. Next step: compare the side build with RPCS3 at the same spot, and look at the residual glow. Never skip draws.
 2. **Performance**: one game thread sits at 100% of a core while the GPU is at 36%. In-stage FPS is 31-44. Sample the hot thread before changing anything.
 3. **SPU:** most SPU code already runs as lifted native code; only 64 self-modifying-code sites go to the interpreter (see `CLAUDE_FINDINGS_20261214_1647.md`, section 5). A plan for lifting those sites is written; the first part is not built.
 4. **Audio output is unverified** (cellAudio reports READY; nobody has measured actual sound).
@@ -92,6 +93,7 @@ All the global rules in section 4 apply to every item.
 
 ### Item 1. Water inside/under the ship
 
+* **Status (2026-12-14, after 16:57):** fix applied in a side build; water gone per Saud's play test at 16:57; slight residual glow remains; not yet verified against RPCS3. The side build uses the blend-colour change in `proposed_20261214/` (patch script and two diffs). Use the side build, not plain rc1, for the comparison below.
 * **Scene access (honest note):** **no save file is published.** Save data is game/user data and cannot ship in this repo. You must reach the ship scene in your own copy of the game, or create your own save there, in both rc1 and RPCS3.
 * **First action:** stand at the same spot and camera angle in rc1 and RPCS3 and capture one frame in each with a frame-capture tool (for example RenderDoc, MIT licence; check the licence yourself before installing). Save captures to a side folder.
 * **Verify:** per water draw, compare in both captures: draw count and order, shaders, depth values, blend state, texture sampling. The existing water-boundary A/B script (`saud_hub/fcg_waterboundary.py`) and the proof in `saud_ps3_forge/reports/WATER_CHAIN_PROOF.md` show what has already been established. After a fix, re-capture and diff again; frames must match the RPCS3 reference as closely as you can measure, with a before/after image pair.
@@ -136,11 +138,11 @@ All the global rules in section 4 apply to every item.
 
 ## 9. Known gaps (summary)
 
-* **rc1 rebuild:** the scripts are published (`rc1_build/`, `BUILD_RC1.md`) but not the lifted game code, objects, the AutoConverter invocation, the `sfauto\fix*` sources, `saud_spu_channels.c` and `saud_lv2_register.c`; exact CMake, Ninja and ps3recomp versions are not recorded; the rebuild was never reproduced from this repository.
+* **rc1 rebuild:** the scripts are published (`rc1_build/`, `BUILD_RC1.md`). The AutoConverter package (`rc1_build/autoconv/`), the `sfauto\fix*` sources (`rc1_build/sfauto/`) and the toolchain versions (`rc1_build/TOOLCHAIN_VERSIONS.md`) are now published too. Still missing: the lifted game code, the objects, `saud_spu_channels.c`, `saud_lv2_register.c`, the ps3recomp lifter and the local changes in the author's ps3recomp checkout. The rebuild was never reproduced from this repository.
 * The two review rows (0x005B0BD8, 0x005B1754) are green only pending the owner's review; 0x0062BE94 stays yellow because a memory data-flow proof (every indirect call that reaches 0x0062BF48 passes a zero-extended r3) does not exist in the engine.
 * The result maps in `maps/` are sanitized: the engine cannot be run from them; you need your own EBOOT and map.
 * 6 of the 204 unit tests and `test_run_p13_leaf` need the real ELF and the author's side map; they were run by the author (see `STATUS.md`), not in this repo's clean-machine run.
 * No save file for the ship scene (cannot be published).
 * No target FPS defined.
 * No measurements yet for audio, SPU, movies or animation.
-* The items in `CLAUDE_FINDINGS_20261214_1647.md` are proposals only: not applied and not tested. Two questions there are open for the owner (the installed ffmpeg is a GPL build; whether the Real-ESRGAN approval of 2026-11-30 covers Ratchet).
+* The items in sections 2-5 of `CLAUDE_FINDINGS_20261214_1647.md` are proposals only: not applied and not tested. The water fix (section 1) was fix applied in a side build; water gone per Saud's play test at 16:57; slight residual glow remains; not yet verified against RPCS3. Two questions there are open for the owner (the installed ffmpeg is a GPL build; whether the Real-ESRGAN approval of 2026-11-30 covers Ratchet).

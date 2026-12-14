@@ -12,6 +12,8 @@ experiments and the Hermes memory scripts. They are built to work next to
 No game files, firmware, keys or lifted game code are included. You must supply your own legally obtained game files.
 No RPCS3 or other GPL code is included.
 
+Ratchet & Clank BCES00301 PC-port status and handoff for new contributors: [ratchet_bces00301_status_20261214/HANDOFF.md](ratchet_bces00301_status_20261214/HANDOFF.md)
+
 ## What each tool does
 
 | Tool | Folder | What it does |

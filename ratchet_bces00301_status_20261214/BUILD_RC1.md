@@ -40,8 +40,7 @@ The AutoConverter package and the commands it ran for BCES00301 are now in `rc1_
 **Stage B. Runtime-layer objects.** `rc1_build/inf2_wws1/build_rl_objs.ps1` compiles the patched runtime sources into `rl_objs` with the flags
 and includes of the original ninja rules, as listed in `rc1_build/runtime_layer/MANIFEST.json`. The sources published are in
 `rc1_build/runtime_layer/src/`. **Gap:** the script also compiles sources from the author's `sfauto\fix*\src` folders (for example
-`fixG2_lwcond2`, `fix1797`, `fixN60_async_pso`) and from two native runtime-layer files written for this project
-(`saud_spu_channels.c`, `saud_lv2_register.c`). The `sfauto\fix*` sources are now in `rc1_build/sfauto/` (see its README). `saud_spu_channels.c` and `saud_lv2_register.c` are part of the native runtime layer; they are not uploaded yet.
+`fixG2_lwcond2`, `fix1797`, `fixN60_async_pso`) and from two runtime files (`saud_spu_channels.c`, `saud_lv2_register.c`), which are modified copies of ps3recomp (MIT, (c) Ned Heller / sp00nznet) `runtime/spu/spu_channels.c` and `runtime/syscalls/lv2_register.c`, with SAUD changes. The `sfauto\fix*` sources are now in `rc1_build/sfauto/` (see its README). `saud_spu_channels.c` and `saud_lv2_register.c` are not uploaded yet.
 
 **Stage C. Full build tree (wws1).** `rc1_build/inf2_wws1/build_wws1.bat`: vcvars64, then
 `cmake -S <inf2\wws1\project> -B <inf2\wws1\bld> -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl
@@ -126,7 +125,7 @@ The exe is started in the sandbox folder with the path of your own `EBOOT.elf` a
 ## 8. Gaps (honest list)
 
 1. The AutoConverter package and its BCES00301 commands are now in `rc1_build/autoconv/`, but the package was not run from this repository. Still missing: the lifter itself (ps3recomp `tools/ppu_lifter.py`, MIT, not copied) and its local modifications in the author's checkout, the runtime layer and HLE pack folders the converter expects as siblings, and the lifted output (game code, never published).
-2. The `sfauto\fix*` sources needed by `build_rl_objs.ps1` are now in `rc1_build/sfauto/`. Still missing: `saud_spu_channels.c` and `saud_lv2_register.c` (native runtime-layer files, not uploaded yet), the LGPL ATRAC3 decoder that `cellAtrac.c` includes, and SDL3.
+2. The `sfauto\fix*` sources needed by `build_rl_objs.ps1` are now in `rc1_build/sfauto/`. Still missing: `saud_spu_channels.c` and `saud_lv2_register.c` (modified ps3recomp files under MIT, not uploaded yet), the LGPL ATRAC3 decoder that `cellAtrac.c` includes, and SDL3.
 3. The `g18471` base objects: only the link recipe and the object list are here, not the compile of every object (stage C/D give the method).
 4. Toolchain versions are now recorded in `rc1_build/TOOLCHAIN_VERSIONS.md` (CMake 4.4.4, Ninja 1.13.2, ps3recomp `e85647a`, LLVM 23.1.4, MSVC 14.44.35207, SDK 10.0.26100.0, Python 3.12.10). Still open: the 120 local modifications of the author's ps3recomp checkout are not published.
 5. The PS3 game layout (`PS3_VFS_ROOT`) and the SPU image folder.

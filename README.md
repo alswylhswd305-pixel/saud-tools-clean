@@ -135,6 +135,19 @@ signaller (`wait_graph.json` + `wait_graph.md`).
 python -m forge wait-graph --elf EBOOT.elf --funcmap funcmap_result.json [--spu extra_spu.elf] [--toc 0x...]
 ```
 
+### Static RSX inventory (`python -m forge rsx-inventory`)
+
+A read-only ELF scanner for GCM command-buffer method words (NV4097: static command lists in data, and headers built with
+`lis/ori` in code), render-target formats (`SET_SURFACE_FORMAT`), texture formats (`SET_TEXTURE_FORMAT` /
+`SET_TEXTURE_OFFSET`), `cellGcm*` call sites (proven funcmap names) and embedded Cg vertex/fragment programs
+(`sce_vp_rsx` / `sce_fp_rsx`), each with its virtual and file address. It compares what it finds with a backend support list
+(JSON or TOML; example `saud_ps3_forge/forge/data/rsx_backend_supported.example.toml`, edit it to match your backend) and
+lists every unsupported format with the exact sites (`rsx_inventory.json` + `rsx_inventory.md`).
+
+```bash
+python -m forge rsx-inventory --elf EBOOT.elf --supported my_backend.toml [--funcmap funcmap_result.json]
+```
+
 ### Portable template (any game)
 
 ```bash

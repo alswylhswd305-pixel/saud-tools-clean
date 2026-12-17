@@ -61,3 +61,15 @@ def _wait(p, args):
         return
     from . import wait_graph
     return wait_graph.run(args.elf, args.funcmap, args.spu, args.out, args.toc)
+
+
+@command("rsx-inventory", "static RSX inventory: GCM method words, texture/render-target formats, Cg shaders, backend gaps")
+def _rsx(p, args):
+    if p is not None:
+        p.add_argument("--elf", required=True, help="your own decrypted PPU ELF (read-only)")
+        p.add_argument("--supported", help="backend support list (JSON or TOML); default forge/data/rsx_backend_supported.example.toml")
+        p.add_argument("--funcmap", help="optional funcmap (green cellGcm* names -> call sites)")
+        p.add_argument("--out", help="output folder (default runs/<ts>_rsx_inventory)")
+        return
+    from . import rsx_inventory
+    return rsx_inventory.run(args.elf, args.supported, args.funcmap, args.out)

@@ -1,0 +1,12 @@
+# Example RSX backend support list for python -m forge rsx-inventory (schema v1).
+# Copyright (C) 2026 Saud Hamad Alsuwaileh - SPDX-License-Identifier: AGPL-3.0-or-later
+# EDIT THIS to match what YOUR ps3recomp graphics backend really implements. These values are an example only,
+# not a statement about any ps3recomp version. Names are the format names printed by rsx-inventory.
+schema = 1
+
+[supported]
+texture_formats = ["B8", "A1R5G5B5", "A4R4G4B4", "R5G6B5", "A8R8G8B8", "COMPRESSED_DXT1", "COMPRESSED_DXT23",
+                   "COMPRESSED_DXT45", "G8B8", "DEPTH24_D8", "DEPTH16", "X32_FLOAT", "D8R8G8B8"]
+surface_color_formats = ["R5G6B5", "X8R8G8B8_Z8R8G8B8", "X8R8G8B8_O8R8G8B8", "A8R8G8B8", "B8", "A8B8G8R8"]
+surface_depth_formats = ["Z16", "Z24S8"]
+shader_profiles = ["sce_vp_rsx", "sce_fp_rsx"]

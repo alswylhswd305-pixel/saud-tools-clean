@@ -89,3 +89,13 @@ system = 'sysutil|sys_process|game_process|prx|\btime\b|system_time|callback'
 # detail   = 'printf(fmt, ...) to stdout'
 # category = 'libc_runtime'
 
+# v1.0 static tools (python -m forge game-report). All optional: '' = not used (rsx_supported '' = bundled example list).
+[static_tools]
+proof_records = ''   # unified proof records json (else game-report runs python -m forge proof on the yellow rows)
+hle_handlers  = ''   # NIDs that have an HLE handler (json list/dict or one per line) for audit-lifted
+exports       = ''   # NIDs this game's own PRX modules export (audit-lifted SELF_STUB_CALL)
+spu_images    = ''   # one extra SPU ELF / raw SPU image for wait-graph (embedded SPU ELFs are found automatically)
+rsx_supported = ''   # backend support list (json/toml) for rsx-inventory
+lift_snippets = ''   # lifted C with /* @insn 0xWORD */ markers for lift-check
+proof_level   = ''   # 'p4' .. 'p9' (default p9)
+toc           = ''   # TOC base, e.g. '0x00028000' (default: from the ELF entry descriptor)

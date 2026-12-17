@@ -2,9 +2,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """v1.0 static subcommands (no emulator, no config.toml needed): each reads only the files you name, guards them by
 SHA-256, and writes only into a fresh output folder (default <forge_root>/runs/<timestamp>_<tool>/)."""
-import json, sys
+import json, os, sys
 
 COMMANDS = {}
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)          # the unified proof engine package (saud_ps3_forge/proof)
 
 
 def command(name, help_):
@@ -88,3 +91,31 @@ def _lift(p, args):
         return
     from . import lift_check
     return lift_check.run(args.snippets, args.trials, args.seed, args.backend, args.cc, args.prelude, args.out)
+
+
+@command("proof", "unified pass 4-9 proof engine on every yellow funcmap row (recorded control-flow proofs, cascade, no auto-green)")
+def _proof(p, args):
+    if p is not None:
+        p.add_argument("--elf", required=True, help="your own decrypted PPU ELF (read-only)")
+        p.add_argument("--funcmap", required=True, help="funcmap_result_*.json (read-only)")
+        p.add_argument("--level", type=int, default=9, choices=range(4, 10), help="highest pass of the rule chain (4..9, default 9)")
+        p.add_argument("--toc", type=lambda x: int(x, 0), help="TOC base (default: from the ELF entry descriptor)")
+        p.add_argument("--limit", type=int, help="only the first N yellow rows")
+        p.add_argument("--out", help="output folder (default runs/<ts>_proof_pN)")
+        return
+    from proof import runner
+    return runner.run(args.elf, args.funcmap, args.level, args.toc, args.out, args.limit)
+
+
+@command("game-report", "run every static tool from one games/<TITLE_ID>/game_config.toml and report exact counts")
+def _report(p, args):
+    if p is not None:
+        p.add_argument("--config", dest="game_config", required=True, help="games/<TITLE_ID>/game_config.toml")
+        g = p.add_mutually_exclusive_group()
+        g.add_argument("--dry-run", action="store_true", help="read-only: validate the config and list the inputs each tool would use")
+        g.add_argument("--synthetic", action="store_true", help="run every tool on an invented fixture set (no game files)")
+        p.add_argument("--backend", choices=("auto", "cc", "eval"), default="auto", help="lift-check backend")
+        p.add_argument("--out", help="output folder (default runs/<ts>_game_report_<TITLE_ID>)")
+        return
+    from . import game_report
+    return game_report.run(args.game_config, args.out, args.dry_run, args.synthetic, args.backend)

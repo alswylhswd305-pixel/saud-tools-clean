@@ -52,8 +52,11 @@ SCHEMA = {
     "notes":     ((), ("sjlj_header",)),
     # tools the og_portable modules import: hub_dir has hub_funcmap.py, name_verify_dir has saud_name_verify.py, verified_tables = json or ""
     "hub_tools": (("hub_dir", "name_verify_dir", "verified_tables"), ()),
+    # v1.0 static tools (python -m forge game-report): all optional, '' = not used / bundled default
+    "static_tools": (("proof_records", "hle_handlers", "exports", "spu_images", "rsx_supported", "lift_snippets"),
+                     ("proof_level", "toc")),
 }
-OPTIONAL_SECTIONS = {"notes", "ghidra", "hub_tools", "p4", "p5", "p6"}
+OPTIONAL_SECTIONS = {"notes", "ghidra", "hub_tools", "p4", "p5", "p6", "static_tools"}
 # what each runner needs to be non-empty ("section.key")
 NEEDS = {
     "og": ["hub_tools.hub_dir", "hub_tools.name_verify_dir"],   # needed only by runners/og_portable/*

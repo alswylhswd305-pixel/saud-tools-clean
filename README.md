@@ -176,6 +176,24 @@ python -B runners/run_pipeline.py --config games/BLES00000/game_config.toml --st
 `README_TEMPLATE.md` describes the template in detail. `tests/verify_template.py` is the author's local verification: it needs the
 real game files listed in the configs, so it is not part of the test suite below.
 
+### Portable across games (`python -m forge game-report`)
+
+Every v1.0 tool runs from one `games/<TITLE_ID>/game_config.toml` with no game-specific path in code. Inputs: `paths.elf`, the
+funcmap (`funcmaps.push3_map` -> `original_map` -> `paths.funcmap`), `paths.recompiled_cpp_dir` and the optional
+`[static_tools]` section (`proof_records`, `hle_handlers`, `exports`, `spu_images`, `rsx_supported`, `lift_snippets`,
+`proof_level`, `toc`). `python -m forge proof` runs the unified engine on every yellow row (callees must be proven too;
+no auto-green). The report gives exact counts (proven, rejected-with-reason and unresolved yellow functions, audit findings by
+rule, wait cycles and unmatched waits, RSX gaps, lift-check mismatches) and never a single "percent complete" number.
+`--dry-run` only checks the config and lists missing inputs; `--synthetic` runs every tool on invented fixtures. The four
+shipped configs (`BCES00301`, `BLUS30471`, `BLJM60313`, `NPUA80480`) are checked by `tests/test_game_report.py`.
+
+```bash
+cd saud_ps3_forge
+python -m forge game-report --config portable_template/games/BLUS30471/game_config.toml --dry-run
+python -m forge game-report --config portable_template/games/BLUS30471/game_config.toml            # your own files
+python -m forge game-report --config portable_template/games/BLUS30471/game_config.toml --synthetic
+```
+
 ### Radar and Audio Tool
 
 ```bash

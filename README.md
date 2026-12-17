@@ -82,6 +82,20 @@ The runners read paths from constants at the top of `run_p4.py` and `engine/og/`
 each is `os.path.expandvars(r"%USERPROFILE%\...")`, so edit them to your layout). `SAUD_ELF` names your own decrypted EBOOT.elf for
 `tools/fdis.py`; `SAUD_HUB_DIR` and `SAUD_NAME_VERIFY_DIR` default to this repo's `saud_hub/` and `saud_ps3_forge/tools/`.
 
+### Unified proof engine (`saud_ps3_forge/proof/`)
+
+One interface over passes 4-10: `proof.p4` .. `proof.p10` are numbered rule modules that share `RulePass.run_pass(state, ctx)`
+and return `ProofRecord`s (`pass`, `rule`, `addr`, `end`, `state`, `rules_fired`, `evidence`, `reason`). A function is `green`
+only when the pass returned a complete recorded proof; every other function stays `yellow` with the exact rejection reason.
+These are deterministic, recorded control-flow verification proofs read from ELF bytes, not machine-checked mathematical
+proofs (no Coq / Isabelle). The rule code stays in `engine/cfg_p4`..`cfg_p10` and the runners `run_p4`..`run_p10` are unchanged,
+so old scripts, tests and reports reproduce identically. `proof/tests/test_proof_unified.py` replays every call the old engine
+tests make through the unified engine and requires identical results (green/yellow, reason and raw proof data).
+
+```bash
+cd saud_ps3_forge && python -m unittest discover -s proof/tests -t .
+```
+
 ### Portable template (any game)
 
 ```bash
@@ -111,6 +125,7 @@ All tests use invented or synthetic data. Run them from the folder shown.
 cd saud_hub && python -m pytest -q                     # Hub, Sword, physics fixture, game watch
 cd saud_ps3_forge && python -m pytest -q tests         # Forge selftests
 cd saud_ps3_forge/engine && python run_tests.py        # engine passes 4-10, one process per file
+cd saud_ps3_forge && python -m unittest discover -s proof/tests -t .   # unified proof engine
 cd radar && python -m pytest -q
 ```
 

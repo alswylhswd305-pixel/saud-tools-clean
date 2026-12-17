@@ -148,6 +148,21 @@ lists every unsupported format with the exact sites (`rsx_inventory.json` + `rsx
 python -m forge rsx-inventory --elf EBOOT.elf --supported my_backend.toml [--funcmap funcmap_result.json]
 ```
 
+### Per-instruction PPU lift checker (`python -m forge lift-check`)
+
+A clean-room Python reference model of PPU instruction semantics (`forge/ppu_ref.py`; not an emulator: one instruction at a
+time, no OS, no GPU, no game loop) covers integer arithmetic/logic (`add addi addis subf mullw ori oris andi. xori rlwinm slw srw
+srawi`, plus `addc`/`addo`/record forms), branches (`b bl bc bclr`), big-endian loads/stores (`lbz lhz lwz ld stb sth stw std`
+with update and indexed forms), CR0/XER (SO, OV, CA) updates, and a VMX subset (`vaddfp vsubfp vmaddfp vand vor vxor vperm lvx
+stvx`). For lifted C split per instruction (`/* @insn 0xWORD */` markers or JSON) it runs seeded random states through both
+and reports every differing field (GPRs, CR, XER, LR, CTR, next PC, memory bytes, vector lanes; float lanes allow 1 ulp).
+Backends: `cc` (compiles a harness with gcc / clang / cc when present) and `eval` (a deterministic C-subset evaluator, no
+compiler needed; used automatically when no compiler is found).
+
+```bash
+python -m forge lift-check lifted_snippets.c [--backend auto|cc|eval] [--trials 64] [--seed 20261217]
+```
+
 ### Portable template (any game)
 
 ```bash

@@ -73,3 +73,18 @@ def _rsx(p, args):
         return
     from . import rsx_inventory
     return rsx_inventory.run(args.elf, args.supported, args.funcmap, args.out)
+
+
+@command("lift-check", "per-instruction check of lifted C against the clean-room PPU reference model (seeded random inputs)")
+def _lift(p, args):
+    if p is not None:
+        p.add_argument("snippets", help="lifted C with /* @insn 0xWORD */ markers, or a JSON list of {word, pc, c}")
+        p.add_argument("--trials", type=int, default=64, help="random states per instruction (default 64)")
+        p.add_argument("--seed", type=int, default=20261217)
+        p.add_argument("--backend", choices=("auto", "cc", "eval"), default="auto", help="auto = C compiler if found, else evaluator")
+        p.add_argument("--cc", help="C compiler to use (default: gcc, clang or cc on PATH)")
+        p.add_argument("--prelude", help="extra C helper definitions (compiler backend)")
+        p.add_argument("--out", help="output folder (default runs/<ts>_lift_check)")
+        return
+    from . import lift_check
+    return lift_check.run(args.snippets, args.trials, args.seed, args.backend, args.cc, args.prelude, args.out)

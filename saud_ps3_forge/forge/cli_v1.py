@@ -48,3 +48,16 @@ def _audit(p, args):
         return
     from . import audit_lifted
     return audit_lifted.run(args.dir, args.hle_handlers, args.out, args.exports)
+
+
+@command("wait-graph", "static PPU/SPU wait graph from ELF + funcmap: wait cycles and waits with no signaller")
+def _wait(p, args):
+    if p is not None:
+        p.add_argument("--elf", required=True, help="your own decrypted PPU ELF (read-only)")
+        p.add_argument("--funcmap", required=True, help="funcmap_result_*.json (read-only; only green names are trusted)")
+        p.add_argument("--spu", nargs="*", default=[], help="extra SPU ELF / raw SPU images (read-only)")
+        p.add_argument("--toc", type=lambda x: int(x, 0), help="TOC base (r2) to resolve TOC-slot objects to addresses")
+        p.add_argument("--out", help="output folder (default runs/<ts>_wait_graph)")
+        return
+    from . import wait_graph
+    return wait_graph.run(args.elf, args.funcmap, args.spu, args.out, args.toc)

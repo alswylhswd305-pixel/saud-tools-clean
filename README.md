@@ -122,6 +122,19 @@ no registered handler; give `--hle-handlers FILE` for an exact cross-check).
 python -m forge audit-lifted path/to/ppu_recomp_out --hle-handlers handlers.txt [--exports my_prx_exports.json]
 ```
 
+### Static wait graph (`python -m forge wait-graph`)
+
+Finds PPU/SPU synchronization points from the ELF bytes and the funcmap (read-only): `bl` calls to functions with a proven
+(green) sync-API name and direct `li r11,N; sc` system calls (`sys_event_flag`, `sys_event_queue`/`sys_event_port`,
+`sys_cond`, `sys_mutex`, `sys_lwmutex`, `sys_lwcond`, `sys_semaphore`, SPURS event flags/semaphores), plus SPU `rdch` /
+`rchcnt` / `wrch` channel operations in every SPU ELF embedded in the PPU ELF (or given with `--spu`). It builds a
+"who waits for which object, who signals it" graph and reports wait cycles (SCCs of 2+ functions) and waits with no static
+signaller (`wait_graph.json` + `wait_graph.md`).
+
+```bash
+python -m forge wait-graph --elf EBOOT.elf --funcmap funcmap_result.json [--spu extra_spu.elf] [--toc 0x...]
+```
+
 ### Portable template (any game)
 
 ```bash

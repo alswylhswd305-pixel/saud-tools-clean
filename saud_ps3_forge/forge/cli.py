@@ -1,6 +1,6 @@
 # Copyright (C) 2026 the repository owner (see NOTICE)
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""SAUD PS3 Forge command line.  python -m forge <scan|verify|decompile|enrich|export|serve> [options]
+"""SAUD PS3 Forge command line.  python -m forge <scan|verify|decompile|enrich|export|serve|export-functions|...> [options]
 
 Every command checks the SHA-256 of the original inputs before and after, and writes only under runs/ or reports/.
 """
@@ -184,7 +184,11 @@ def main(argv=None):
         if name == "enrich":
             p.add_argument("--run", required=True, help="run folder that holds decomp.jsonl")
     sp.add_parser("serve", help="stdio MCP server for Claude Desktop / Basalt")
+    from . import cli_v1
+    cli_v1.add_parsers(sp)
     args = ap.parse_args(argv)
+    if args.cmd in cli_v1.COMMANDS:          # v1.0 static tools: no config.toml, no Context
+        return cli_v1.dispatch(args)
     cfg = config.load(args.config)
     from .context import Context
     if args.cmd == "serve":

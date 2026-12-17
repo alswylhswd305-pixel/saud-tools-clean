@@ -96,6 +96,19 @@ tests make through the unified engine and requires identical results (green/yell
 cd saud_ps3_forge && python -m unittest discover -s proof/tests -t .
 ```
 
+### Export proofs to ps3recomp (`python -m forge export-functions`)
+
+Exports proven (`green`) function boundaries directly in the JSON format accepted by ps3recomp's
+`tools/ppu_lifter.py --functions` (MIT, checked against master `e85647a`: `[{"start": "0x...", "end": "0x..."}, ...]`,
+half-open `[start, end)`), along with a sidecar proof file (`functions_proof.json`), a yellow list with the exact reason
+each non-exported function stayed yellow (`functions_yellow.json`; no auto-green), and optional `names.json` for
+`ppu_lifter.py --names`.
+
+```bash
+cd saud_ps3_forge
+python -m forge export-functions --funcmap funcmap_result.json --proof-records records.json --out runs/export
+```
+
 ### Portable template (any game)
 
 ```bash

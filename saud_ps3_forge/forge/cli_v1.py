@@ -1,0 +1,38 @@
+# Copyright (C) 2026 Saud Hamad Alsuwaileh (see NOTICE)
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""v1.0 static subcommands (no emulator, no config.toml needed): each reads only the files you name, guards them by
+SHA-256, and writes only into a fresh output folder (default <forge_root>/runs/<timestamp>_<tool>/)."""
+import json, sys
+
+COMMANDS = {}
+
+
+def command(name, help_):
+    def deco(f):
+        COMMANDS[name] = (help_, f)
+        return f
+    return deco
+
+
+def add_parsers(sp):
+    for name, (help_, f) in COMMANDS.items():
+        p = sp.add_parser(name, help=help_)
+        f(p, None)
+
+
+def dispatch(args):
+    res = COMMANDS[args.cmd][1](None, args)
+    print(json.dumps(res, indent=1, default=str))
+    return 0 if res.get("originals_unchanged", True) else 1
+
+
+@command("export-functions", "proven (green) boundaries in ps3recomp ppu_lifter --functions format + proof sidecar + yellow list")
+def _export(p, args):
+    if p is not None:
+        p.add_argument("--funcmap", help="SAUD funcmap_result_*.json (read-only)")
+        p.add_argument("--proof-records", help="JSON list of unified proof records (read-only)")
+        p.add_argument("--out", help="output folder (default runs/<ts>_export_functions)")
+        p.add_argument("--no-names", action="store_true", help="do not write names.json")
+        return
+    from . import export_functions
+    return export_functions.run(args.funcmap, args.proof_records, args.out, names=not args.no_names)

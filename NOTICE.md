@@ -55,3 +55,10 @@ Game files, assets, data and trademarks (including, among others, material relat
 ### RPCS3
 
 No RPCS3 code, and no GPL-licensed code from RPCS3, is included in this work.
+
+## ps3recomp file formats targeted by the v1.0.0 static tools
+
+`python -m forge export-functions` writes JSON in the input formats read by ps3recomp's `tools/ppu_lifter.py`
+(`--functions` list of `{"start","end"}` and `--names` map). Only the file formats are targeted; no ps3recomp code is
+copied into this repository. ps3recomp is MIT-licensed, Copyright (c) 2026 Ned Heller / sp00nznet (notice above).
+These v1.0.0 additions are by Saud Hamad Alsuwaileh.

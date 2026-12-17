@@ -34,6 +34,21 @@ Ratchet & Clank BCES00301 PC-port status and handoff for new contributors: [ratc
 | `sf_explorer.py`, `sf_devmem.py` | root | Function-map index and read-only guest-memory reader used by the Hub (`sf_devmem` works on Windows only) |
 | Reports | `reports/` | Review reports |
 
+## Static tools summary (v1.0.0)
+
+Author of the v1.0.0 static tools: Saud Hamad Alsuwaileh. Commands run as `python -m forge <command>` from `saud_ps3_forge/`.
+See `CHANGELOG.md`.
+
+| Tool | What it proves | Inputs | Outputs | No-emulator |
+|---|---|---|---|---|
+| `proof` (unified engine, passes 4-10) | Which yellow functions have a recorded deterministic control-flow proof (green) and why the rest stay yellow | Your ELF + funcmap JSON | Side-copy funcmap, `ProofRecord` JSON per function | yes |
+| `export-functions` | That every exported range is a proven function (half-open `[start, end)`) | Funcmap JSON (+ proof records) | ps3recomp `--functions` JSON, `--names` JSON, proof sidecar, yellow list | yes |
+| `audit-lifted` | Exact locations of 4 lifted-C hazards (guest pointer as host, missing bswap, self stub call, unregistered NID) | Folder of lifted C (+ exports list) | Findings JSON + Markdown | yes |
+| `wait-graph` | Static PPU/SPU wait-signal edges, wait cycles and waits with no signaller | Your ELF / SPU images | Graph JSON, DOT, Markdown | yes |
+| `rsx-inventory` | Which RSX methods, formats and shader profiles are used and which the backend list does not cover | Your ELF / command buffers / shaders + backend TOML | Inventory JSON + gaps Markdown | yes |
+| `lift-check` | Per-instruction agreement between a PPU reference model and the lifted C | Lifted C + instruction words | Match/mismatch JSON per instruction | yes |
+| `game-report` | Exact counts from every tool above for one game | `games/<TITLE_ID>/game_config.toml` | One report folder under `runs/` (counts only, no percents) | yes |
+
 ## Requirements
 
 * Python 3.10+ (the Forge needs 3.11+ for `tomllib`).

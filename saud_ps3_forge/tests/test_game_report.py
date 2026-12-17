@@ -77,7 +77,7 @@ class TestAllFourConfigs(unittest.TestCase):
         for p in mods:
             with open(p, encoding="utf-8") as f:
                 txt = f.read()
-            self.assertIsNone(re.search(r"BCES00301|ratchet|souds|C:\\Users", txt, re.I), p)
+            self.assertIsNone(re.search(r"BCES00301|ratchet|" + "sou" + "ds" + r"|C:\\" + "Us" + "ers", txt, re.I), p)
 
 
 if __name__ == "__main__":

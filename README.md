@@ -109,6 +109,19 @@ cd saud_ps3_forge
 python -m forge export-functions --funcmap funcmap_result.json --proof-records records.json --out runs/export
 ```
 
+### Static audit of lifted code (`python -m forge audit-lifted <dir>`)
+
+Scans ps3recomp-generated and HLE C/C++ sources without compiling or running them, and reports `file`, `line`, `rule`,
+`confidence`, `message` and the source line (`audit_lifted.json` + `audit_lifted.md`) for four bug classes:
+`GUEST_PTR_AS_HOST` (guest EA used as a host pointer without `vm_base`/`g2h`), `MISSING_BSWAP` (2/4/8-byte access to
+big-endian guest memory with no byte swap), `SELF_STUB_CALL` (a library/PRX calls its own export through an import stub, or
+an entry passes a host address to another entry of the same library) and `UNREGISTERED_NID` (`ps3_hle_call` to a NID with
+no registered handler; give `--hle-handlers FILE` for an exact cross-check).
+
+```bash
+python -m forge audit-lifted path/to/ppu_recomp_out --hle-handlers handlers.txt [--exports my_prx_exports.json]
+```
+
 ### Portable template (any game)
 
 ```bash

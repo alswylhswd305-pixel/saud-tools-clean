@@ -36,3 +36,15 @@ def _export(p, args):
         return
     from . import export_functions
     return export_functions.run(args.funcmap, args.proof_records, args.out, names=not args.no_names)
+
+
+@command("audit-lifted", "static audit of ps3recomp-lifted / HLE C sources: guest pointers, byte swaps, self stub calls, unregistered NIDs")
+def _audit(p, args):
+    if p is not None:
+        p.add_argument("dir", help="folder (or one file) of generated C/C++ sources (read-only)")
+        p.add_argument("--hle-handlers", help="NIDs that have an HLE handler: JSON list/dict or one per line")
+        p.add_argument("--exports", help="NIDs this library/PRX exports itself: JSON list/dict or one per line")
+        p.add_argument("--out", help="output folder (default runs/<ts>_audit_lifted)")
+        return
+    from . import audit_lifted
+    return audit_lifted.run(args.dir, args.hle_handlers, args.out, args.exports)

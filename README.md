@@ -9,6 +9,10 @@ experiments and the Hermes memory scripts. They are built to work next to
 
 > Function coverage % is NOT the % of the game that is playable.
 
+## Project Goal
+
+Created by **Saud Hamad Alsuwaileh (Kuwait)**. The long-term goal of `saud-tools-clean` is to build clean-room, verifiable static analysis and helper tooling aimed at reaching 100% verified function translation across PlayStation 3 games — starting with *Ratchet & Clank: Quest for Booty* (`BCES00301`) as the first reference milestone — while clearly tracking automated vs. manual function resolution progress and keeping every output reproducible and legally clean.
+
 No game files, firmware, keys or lifted game code are included. You must supply your own legally obtained game files.
 No RPCS3 or other GPL code is included.
 

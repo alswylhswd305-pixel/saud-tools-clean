@@ -50,7 +50,7 @@ def load_config(path):
     p, fm, stt = raw.get("paths", {}), raw.get("funcmaps", {}), raw.get("static_tools", {})
     funcmap = fm.get("push3_map") or fm.get("original_map") or p.get("funcmap") or ""
     want = {"elf": p.get("elf", ""), "funcmap": funcmap, "lifted_dir": p.get("recompiled_cpp_dir", "")}
-    for k in ("proof_records", "hle_handlers", "exports", "spu_images", "rsx_supported", "lift_snippets"):
+    for k in ("proof_records", "hle_handlers", "exports", "spu_images", "rsx_supported", "lift_snippets", "mem_guard_log"):
         want[k] = stt.get(k, "")
     inputs = {}
     for k, v in want.items():
@@ -65,7 +65,8 @@ def load_config(path):
 
 
 TOOLS = {"proof": ("elf", "funcmap"), "export-functions": ("funcmap",), "audit-lifted": ("lifted_dir",),
-         "wait-graph": ("elf", "funcmap"), "rsx-inventory": ("elf",), "lift-check": ("lift_snippets",)}
+         "wait-graph": ("elf", "funcmap"), "rsx-inventory": ("elf",), "lift-check": ("lift_snippets",),
+         "jump-tables": ("elf",), "dep-tree": ("funcmap",), "mem-guard": ("mem_guard_log",)}
 
 
 def plan(info):
@@ -115,7 +116,8 @@ def build_synthetic(d, title_id):
     elf = S.ppu_elf([(0x10000, a.bytes(), 5), (0x20000, data, 6)], entry=0x20000)
     paths = {"elf": os.path.join(d, "SYNTH_%s.elf" % title_id), "funcmap": os.path.join(d, "funcmap_synth.json"),
              "lifted_dir": os.path.join(d, "lifted"), "lift_snippets": os.path.join(d, "lift_snippets.c"),
-             "hle_handlers": os.path.join(d, "hle_handlers.txt")}
+             "hle_handlers": os.path.join(d, "hle_handlers.txt"),
+             "mem_guard_log": os.path.join(d, "mem_guard_trace.jsonl")}
     with open(paths["elf"], "wb") as f:
         f.write(elf)
     with open(paths["funcmap"], "w", encoding="utf-8") as f:
@@ -133,6 +135,9 @@ def build_synthetic(d, title_id):
         f.write("/* @insn 0x38640005 */ ctx->gpr[3] = ctx->gpr[4] + 5;\n"
                 "/* @insn 0x7C642A14 */ ctx->gpr[3] = ctx->gpr[4] + ctx->gpr[5];\n"
                 "/* @insn 0x7C642850 */ ctx->gpr[3] = ctx->gpr[4] - ctx->gpr[5];\n")   # subf is rb - ra: deliberately wrong
+    with open(paths["mem_guard_log"], "w", encoding="utf-8") as f:
+        f.write('{"seq":1,"timestamp_ns":100,"pc_va":"0x00010000","func_name":"leaf_one","op":"WRITE","guest_addr":"0x00020010","size":4,"old_val":"0x0","new_val":"0x1","violation":"OK","region":"watched"}\n')
+        f.write('{"seq":2,"timestamp_ns":200,"pc_va":"0x00010010","func_name":"leaf_two","op":"WRITE","guest_addr":"0x00020010","size":4,"old_val":"0x1","new_val":"0xDEAD","violation":"PROTECTED_WRITE","region":"watched"}\n')
     return paths
 
 
@@ -171,7 +176,7 @@ def run(config, out=None, dry_run=False, synthetic=False, backend="auto"):
         ins = info["inputs"]
     P = lambda k: ins[k]["path"] if ins[k]["exists"] else None
     T = rep["tools"]
-    from . import audit_lifted, export_functions, lift_check, rsx_inventory, wait_graph
+    from . import audit_lifted, dep_tree, export_functions, jump_tables, lift_check, mem_guard, rsx_inventory, wait_graph
     records = P("proof_records")
     if rep["plan"]["proof"]["runs"]:
         if records:
@@ -197,6 +202,15 @@ def run(config, out=None, dry_run=False, synthetic=False, backend="auto"):
     if rep["plan"]["lift-check"]["runs"]:
         r = lift_check.run(P("lift_snippets"), 16, 20261217, backend, None, None, os.path.join(d, "lift_check"))
         T["lift-check"] = {"status": "ran", "instructions": r["instructions"], "by_status": r["by_status"], "backend": r["backend"]}
+    if rep["plan"]["jump-tables"]["runs"]:
+        r = jump_tables.run(P("elf"), P("funcmap"), info["toc"], None, None, os.path.join(d, "jump_tables"))
+        T["jump-tables"] = {"status": "ran", "bctr_sites": r["bctr_sites"], "tables_found": r["tables_found"], "valid_tables": r["valid_tables"], "total_branches": r["total_branches"]}
+    if rep["plan"]["dep-tree"]["runs"]:
+        r = dep_tree.run(P("funcmap"), P("elf"), None, 10, 4, os.path.join(d, "dep_tree"))
+        T["dep-tree"] = {"status": "ran", "call_edges": r["call_edges"], "top_blocker": r["top_blocker"], "top_sole_blocker_unlocks": r["top_sole_blocker_unlocks"]}
+    if rep["plan"]["mem-guard"]["runs"]:
+        r = mem_guard.analyze(P("mem_guard_log"), os.path.join(d, "mem_guard"))
+        T["mem-guard"] = {"status": "ran", "total_events": r["total_events"], "total_violations": r["total_violations"], "first_violation_kind": r["first_violation_kind"]}
     for t, pl in rep["plan"].items():
         if not pl["runs"]:
             T[t] = {"status": "skipped", "reason": "; ".join("%s: %s" % (m["input"], m["problem"]) for m in pl["missing"])}
@@ -215,6 +229,9 @@ def run(config, out=None, dry_run=False, synthetic=False, backend="auto"):
         "wait_graph_unmatched_waits": T.get("wait-graph", {}).get("unmatched_waits"),
         "rsx_unsupported_gaps": T.get("rsx-inventory", {}).get("unsupported_gaps"),
         "lift_check_mismatches": T.get("lift-check", {}).get("by_status", {}).get("mismatch", 0) if "lift-check" in T and T["lift-check"]["status"] == "ran" else None,
+        "jump_tables_found": T.get("jump-tables", {}).get("tables_found"),
+        "dep_tree_top_sole_blocker_unlocks": T.get("dep-tree", {}).get("top_sole_blocker_unlocks"),
+        "mem_guard_violations": T.get("mem-guard", {}).get("total_violations"),
     }
     rep["note"] = "Counts are exact tool outputs. Function counts are NOT the share of the game that is playable; no percent is given."
     w.json("game_report.json", rep)

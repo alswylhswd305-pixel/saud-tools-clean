@@ -119,3 +119,50 @@ def _report(p, args):
         return
     from . import game_report
     return game_report.run(args.game_config, args.out, args.dry_run, args.synthetic, args.backend)
+
+
+@command("jump-tables", "static PS3 PPU jump-table analyzer: recover switch tables and (case -> target_va) branches before touching a function")
+def _jump_tables(p, args):
+    if p is not None:
+        p.add_argument("--elf", required=True, help="your own decrypted PPU ELF (read-only)")
+        p.add_argument("--funcmap", help="optional funcmap JSON (pass10r or Proofline, read-only)")
+        p.add_argument("--toc", type=lambda x: int(x, 0), help="TOC base (r2); default from ELF entry descriptor")
+        p.add_argument("--func", nargs="*", help="optional function address(es) (hex) to inspect")
+        p.add_argument("--limit", type=int, help="maximum jump tables to recover")
+        p.add_argument("--out", help="output folder (default runs/<ts>_jump_tables)")
+        return
+    from . import jump_tables
+    return jump_tables.run(args.elf, args.funcmap, args.toc, args.func, args.limit, args.out)
+
+
+@command("dep-tree", "reverse-dependency and impact-tree tracker for pass10r / Proofline funcmaps")
+def _dep_tree(p, args):
+    if p is not None:
+        p.add_argument("--funcmap", required=True, help="funcmap JSON (pass10r or Proofline, read-only)")
+        p.add_argument("--elf", help="optional decrypted PPU ELF to extract exact direct call graph (read-only)")
+        p.add_argument("--root", nargs="*", help="target function address(es) (hex) to inspect")
+        p.add_argument("--top", type=int, default=10, help="rank top N highest-impact blockers when --root is omitted (default 10)")
+        p.add_argument("--max-depth", type=int, default=4, help="maximum ASCII tree depth (default 4)")
+        p.add_argument("--out", help="output folder (default runs/<ts>_dep_tree)")
+        return
+    from . import dep_tree
+    return dep_tree.run(args.funcmap, args.elf, args.root, args.top, args.max_depth, args.out)
+
+
+@command("mem-guard", "runtime memory guard: emit clean-room C11 header or analyze JSONL/CSV trace for first corruption")
+def _mem_guard(p, args):
+    if p is not None:
+        sub = p.add_subparsers(dest="mg_action", required=True)
+        pe = sub.add_parser("emit-header", help="emit saud_mem_guard.h and side integration config into a fresh folder")
+        pe.add_argument("--title-id", default="GENERIC", help="game title ID for side config header")
+        pe.add_argument("--guest-min", default="0x00010000", help="valid guest VA minimum (hex)")
+        pe.add_argument("--guest-max", default="0x10000000", help="valid guest VA maximum (hex)")
+        pe.add_argument("--out", help="output folder (default runs/<ts>_mem_guard_header)")
+        pa = sub.add_parser("analyze", help="analyze a JSONL or CSV runtime memory guard trace")
+        pa.add_argument("--log", required=True, help="path to JSONL or CSV trace file (read-only)")
+        pa.add_argument("--out", help="output folder (default runs/<ts>_mem_guard_analyze)")
+        return
+    from . import mem_guard
+    if args.mg_action == "emit-header":
+        return mem_guard.emit_header(args.title_id, args.guest_min, args.guest_max, args.out)
+    return mem_guard.analyze(args.log, args.out)

@@ -51,6 +51,9 @@ See `CHANGELOG.md`.
 | `wait-graph` | Static PPU/SPU wait-signal edges, wait cycles and waits with no signaller | Your ELF / SPU images | Graph JSON, DOT, Markdown | yes |
 | `rsx-inventory` | Which RSX methods, formats and shader profiles are used and which the backend list does not cover | Your ELF / command buffers / shaders + backend TOML | Inventory JSON + gaps Markdown | yes |
 | `lift-check` | Per-instruction agreement between a PPU reference model and the lifted C | Lifted C + instruction words | Match/mismatch JSON per instruction | yes |
+| `jump-tables` | Static PS3 PPU jump-table recovery: maps every `(case -> target_va)` branch and validates executable/in-function targets before touching a function | Your ELF (+ optional funcmap JSON) | Jump-table JSON + ASCII/Markdown branch diagrams | yes |
+| `dep-tree` | Reverse-dependency and impact-tree tracker: ranks top yellow/red blockers and computes exact sole-blocker unlock cones | Funcmap JSON (`pass10r` or `Proofline`, + optional ELF) | Dependency tree JSON + ASCII/Markdown report | yes |
+| `mem-guard` | Clean-room C11 runtime memory auditor (`saud_mem_guard.h`) and trace analyzer that pinpoints the first memory corruption, canary break, or OOB write | Runtime JSONL/CSV trace (or `emit-header` for side integration) | Side C11 headers + incident report JSON & Markdown | yes |
 | `game-report` | Exact counts from every tool above for one game | `games/<TITLE_ID>/game_config.toml` | One report folder under `runs/` (counts only, no percents) | yes |
 
 ## Requirements

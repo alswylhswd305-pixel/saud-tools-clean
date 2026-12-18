@@ -166,3 +166,31 @@ def _mem_guard(p, args):
     if args.mg_action == "emit-header":
         return mem_guard.emit_header(args.title_id, args.guest_min, args.guest_max, args.out)
     return mem_guard.analyze(args.log, args.out)
+
+
+@command("resolve-yellow", "diagnose every yellow funcmap row, apply the matching strategy (interior label, jump-table bounds / guard, callers, EH tables, untranslated words, padding) and re-check; green only with a recorded proof")
+def _resolve_yellow(p, args):
+    if p is not None:
+        p.add_argument("--config", dest="game_config", help="games/<TITLE_ID>/game_config.toml (paths.elf + funcmap)")
+        p.add_argument("--elf", help="your own decrypted PPU ELF (read-only); overrides the config")
+        p.add_argument("--funcmap", help="funcmap JSON, pass10r or Proofline (read-only); overrides the config")
+        p.add_argument("--toc", type=lambda x: int(x, 0), help="TOC base (r2); default from the config or the ELF entry descriptor")
+        p.add_argument("--label", help="label written into the report")
+        p.add_argument("--out", help="output folder (default runs/<ts>_resolve_yellow)")
+        return
+    from . import resolve_yellow
+    elf, fm, toc, label = args.elf, args.funcmap, args.toc, args.label
+    if args.game_config:
+        from . import game_report
+        info = game_report.load_config(args.game_config)
+        ins = info["inputs"]
+        if not elf and ins["elf"]["exists"]:
+            elf = ins["elf"]["path"]
+        if not fm and ins["funcmap"]["exists"]:
+            fm = ins["funcmap"]["path"]
+        if toc is None:
+            toc = info["toc"]
+        label = label or info["title_id"]
+    if not elf or not fm:
+        raise SystemExit("resolve-yellow: --elf and --funcmap are required (directly or via --config)")
+    return resolve_yellow.run(elf, fm, args.out, toc, label, args.game_config)

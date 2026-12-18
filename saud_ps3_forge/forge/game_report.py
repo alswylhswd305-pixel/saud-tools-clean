@@ -66,7 +66,8 @@ def load_config(path):
 
 TOOLS = {"proof": ("elf", "funcmap"), "export-functions": ("funcmap",), "audit-lifted": ("lifted_dir",),
          "wait-graph": ("elf", "funcmap"), "rsx-inventory": ("elf",), "lift-check": ("lift_snippets",),
-         "jump-tables": ("elf",), "dep-tree": ("funcmap",), "mem-guard": ("mem_guard_log",)}
+         "jump-tables": ("elf",), "dep-tree": ("funcmap",), "mem-guard": ("mem_guard_log",),
+         "resolve-yellow": ("elf", "funcmap")}
 
 
 def plan(info):
@@ -176,7 +177,7 @@ def run(config, out=None, dry_run=False, synthetic=False, backend="auto"):
         ins = info["inputs"]
     P = lambda k: ins[k]["path"] if ins[k]["exists"] else None
     T = rep["tools"]
-    from . import audit_lifted, dep_tree, export_functions, jump_tables, lift_check, mem_guard, rsx_inventory, wait_graph
+    from . import audit_lifted, dep_tree, export_functions, jump_tables, lift_check, mem_guard, resolve_yellow, rsx_inventory, wait_graph
     records = P("proof_records")
     if rep["plan"]["proof"]["runs"]:
         if records:
@@ -211,6 +212,10 @@ def run(config, out=None, dry_run=False, synthetic=False, backend="auto"):
     if rep["plan"]["mem-guard"]["runs"]:
         r = mem_guard.analyze(P("mem_guard_log"), os.path.join(d, "mem_guard"))
         T["mem-guard"] = {"status": "ran", "total_events": r["total_events"], "total_violations": r["total_violations"], "first_violation_kind": r["first_violation_kind"]}
+    if rep["plan"]["resolve-yellow"]["runs"]:
+        r = resolve_yellow.run(P("elf"), P("funcmap"), os.path.join(d, "resolve_yellow"), info["toc"], info["title_id"])
+        T["resolve-yellow"] = {"status": "ran", "rows_examined": r["rows_examined"], "before": r["before"], "after": r["after"],
+                               "diagnosis_counts": r["diagnosis_counts"], "green_without_proof": len(r["green_without_proof"])}
     for t, pl in rep["plan"].items():
         if not pl["runs"]:
             T[t] = {"status": "skipped", "reason": "; ".join("%s: %s" % (m["input"], m["problem"]) for m in pl["missing"])}
@@ -232,6 +237,7 @@ def run(config, out=None, dry_run=False, synthetic=False, backend="auto"):
         "jump_tables_found": T.get("jump-tables", {}).get("tables_found"),
         "dep_tree_top_sole_blocker_unlocks": T.get("dep-tree", {}).get("top_sole_blocker_unlocks"),
         "mem_guard_violations": T.get("mem-guard", {}).get("total_violations"),
+        "resolve_yellow_after": T.get("resolve-yellow", {}).get("after"),
     }
     rep["note"] = "Counts are exact tool outputs. Function counts are NOT the share of the game that is playable; no percent is given."
     w.json("game_report.json", rep)

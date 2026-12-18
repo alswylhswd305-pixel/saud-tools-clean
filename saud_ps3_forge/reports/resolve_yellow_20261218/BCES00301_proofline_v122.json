@@ -1,0 +1,167 @@
+{
+ "label": "BCES00301 Proofline v122 (side push3)",
+ "inputs": {
+  "elf": "EBOOT_copy.elf (BCES00301)",
+  "funcmap": "proofline_map.json (v122 side push3)"
+ },
+ "sha256_before": {
+  "elf": "4D35A01D5154D2CA301B813BF293965F96E44E0F964A67A0496B0256C1BF04F1",
+  "funcmap": "F7D80FCE17E37175A3D2FF75EBD080560895B447811BD1DB019E50CBBC78DC1B"
+ },
+ "sha256_after": {
+  "elf": "4D35A01D5154D2CA301B813BF293965F96E44E0F964A67A0496B0256C1BF04F1",
+  "funcmap": "F7D80FCE17E37175A3D2FF75EBD080560895B447811BD1DB019E50CBBC78DC1B"
+ },
+ "originals_unchanged": true,
+ "rows_total": 26627,
+ "rows_examined": 778,
+ "before": {
+  "green": 24303,
+  "guarded": 0,
+  "not_code": 0,
+  "interior_label": 1546,
+  "yellow": 777,
+  "red": 1
+ },
+ "after": {
+  "green": 24303,
+  "guarded": 2,
+  "not_code": 6,
+  "interior_label": 1546,
+  "yellow": 769,
+  "red": 1
+ },
+ "diagnosis_counts": {
+  "unknown_callers": 296,
+  "unbounded_jump_table": 2,
+  "other": 466,
+  "untranslated_words": 7,
+  "eh_only": 7
+ },
+ "strategy_transitions": {
+  "unknown_callers": {
+   "yellow->yellow": 296
+  },
+  "unbounded_jump_table": {
+   "yellow->guarded": 2
+  },
+  "other": {
+   "yellow->yellow": 466
+  },
+  "untranslated_words": {
+   "red->red": 1,
+   "yellow->not_code": 6
+  },
+  "eh_only": {
+   "yellow->yellow": 7
+  }
+ },
+ "proof_rules_of_changed_rows": {
+  "RY-PAD1 pure alignment padding, unreferenced": 6
+ },
+ "green_without_proof": [],
+ "standing_hold_rows": [
+  "0x0062BE94",
+  "0x007147E0"
+ ],
+ "eh_frame": {
+  "present": true,
+  "eh_frame": "0x0077AF2C",
+  "cies": 22,
+  "fdes": 150,
+  "lsdas": 15,
+  "landing_pads": 27,
+  "problems": [],
+  "personalities": [
+   "0x00837D70"
+  ]
+ },
+ "changed_rows": [
+  {
+   "addr": "0x000293C0",
+   "before": "yellow",
+   "diagnosis": "unbounded_jump_table",
+   "after": "guarded",
+   "proof_rule": null,
+   "parent": null
+  },
+  {
+   "addr": "0x005B1754",
+   "before": "yellow",
+   "diagnosis": "unbounded_jump_table",
+   "after": "guarded",
+   "proof_rule": null,
+   "parent": null
+  },
+  {
+   "addr": "0x00701D18",
+   "before": "yellow",
+   "diagnosis": "untranslated_words",
+   "after": "not_code",
+   "proof_rule": "RY-PAD1 pure alignment padding, unreferenced",
+   "parent": null
+  },
+  {
+   "addr": "0x0070EE98",
+   "before": "yellow",
+   "diagnosis": "untranslated_words",
+   "after": "not_code",
+   "proof_rule": "RY-PAD1 pure alignment padding, unreferenced",
+   "parent": null
+  },
+  {
+   "addr": "0x0070FC9C",
+   "before": "yellow",
+   "diagnosis": "untranslated_words",
+   "after": "not_code",
+   "proof_rule": "RY-PAD1 pure alignment padding, unreferenced",
+   "parent": null
+  },
+  {
+   "addr": "0x00711888",
+   "before": "yellow",
+   "diagnosis": "untranslated_words",
+   "after": "not_code",
+   "proof_rule": "RY-PAD1 pure alignment padding, unreferenced",
+   "parent": null
+  },
+  {
+   "addr": "0x007118C8",
+   "before": "yellow",
+   "diagnosis": "untranslated_words",
+   "after": "not_code",
+   "proof_rule": "RY-PAD1 pure alignment padding, unreferenced",
+   "parent": null
+  },
+  {
+   "addr": "0x007147D8",
+   "before": "yellow",
+   "diagnosis": "untranslated_words",
+   "after": "not_code",
+   "proof_rule": "RY-PAD1 pure alignment padding, unreferenced",
+   "parent": null
+  }
+ ],
+ "guarded_rows": [
+  {
+   "addr": "0x000293C0",
+   "guards": [
+    {
+     "bctr_pc": "0x000294C0",
+     "index_limit_exclusive": 5,
+     "table_va": "0x000294C4"
+    }
+   ]
+  },
+  {
+   "addr": "0x005B1754",
+   "guards": [
+    {
+     "bctr_pc": "0x005B17A8",
+     "index_limit_exclusive": 9,
+     "table_va": "0x007AE918"
+    }
+   ]
+  }
+ ]
+}

@@ -72,7 +72,7 @@ class TestAllFourConfigs(unittest.TestCase):
     def test_no_hardcoded_ratchet_or_personal_paths_in_v1_modules(self):
         mods = [os.path.join(FORGE, "forge", f) for f in
                 ("outputs.py", "export_functions.py", "audit_lifted.py", "wait_graph.py", "rsx_inventory.py",
-                 "ppu_ref.py", "cexpr.py", "lift_check.py", "game_report.py", "cli_v1.py", "jump_tables.py", "dep_tree.py", "mem_guard.py")] + \
+                 "ppu_ref.py", "cexpr.py", "lift_check.py", "game_report.py", "cli_v1.py", "jump_tables.py", "dep_tree.py", "mem_guard.py", "resolve_yellow.py")] + \
                [os.path.join(FORGE, "proof", "runner.py")]
         for p in mods:
             with open(p, encoding="utf-8") as f:

@@ -54,6 +54,7 @@ See `CHANGELOG.md`.
 | `jump-tables` | Static PS3 PPU jump-table recovery: maps every `(case -> target_va)` branch and validates executable/in-function targets before touching a function | Your ELF (+ optional funcmap JSON) | Jump-table JSON + ASCII/Markdown branch diagrams | yes |
 | `dep-tree` | Reverse-dependency and impact-tree tracker: ranks top yellow/red blockers and computes exact sole-blocker unlock cones | Funcmap JSON (`pass10r` or `Proofline`, + optional ELF) | Dependency tree JSON + ASCII/Markdown report | yes |
 | `mem-guard` | Clean-room C11 runtime memory auditor (`saud_mem_guard.h`) and trace analyzer that pinpoints the first memory corruption, canary break, or OOB write | Runtime JSONL/CSV trace (or `emit-header` for side integration) | Side C11 headers + incident report JSON & Markdown | yes |
+| `resolve-yellow` | Diagnoses every yellow funcmap row (interior label, unbounded jump table, unknown callers, EH-only, untranslated words / padding, other), applies the matching strategy and re-checks; green only with a recorded proof; `guarded`, `not_code` and `interior_label` are separate buckets | `--config games/<TITLE_ID>/game_config.toml` or `--elf` + `--funcmap` (pass10r or Proofline) | `resolve_yellow.json`, `resolve_yellow.md`, side map copy, `guarded_snippets.h` | yes |
 | `game-report` | Exact counts from every tool above for one game | `games/<TITLE_ID>/game_config.toml` | One report folder under `runs/` (counts only, no percents) | yes |
 
 ## Requirements
@@ -278,3 +279,22 @@ Per-game profiles (`*_profiles/*.json`, `games/*/game_config.toml`) are examples
 Dual-licensed: GNU AGPL-3.0-or-later (see `LICENSE`) or a separate commercial licence (see `COMMERCIAL-LICENSE.md`).
 Copyright (C) 2026 the repository owner (see NOTICE). Third-party notices (ps3recomp MIT) are in `NOTICE.md`; `capstone` (BSD) and
 Zword (Apache-2.0) are used as external programs/libraries and are not bundled.
+
+
+## resolve-yellow
+
+```
+python -m forge resolve-yellow --config portable_template/games/<TITLE_ID>/game_config.toml --out <fresh folder>
+python -m forge resolve-yellow --elf <EBOOT_copy.elf> --funcmap <funcmap.json> [--toc 0x...] --out <fresh folder>
+```
+
+For every yellow (and red) row the tool records why it is yellow and tries the matching strategy:
+
+- interior label: merged into its parent only if it is enclosed, has no OPD descriptor, no external b/bc/bl, no fall-through from outside, is not an EH landing pad, and no data word, lis+addi or jump table outside the parent names it. It takes the parent status: green only when the parent is green.
+- unbounded jump table: looks for a dominating unsigned bounds check (cmplwi/cmplw/cmpli + conditional branch) on the table index. Verified -> proof recorded. Not verified -> `guarded` with a C bounds guard (log + trap) in `guarded_snippets.h`, never green.
+- unknown callers: records OPD descriptors, data pointers, lis+addi materialisations and stores of the address (provenance only, never green by itself).
+- EH-only: parses .eh_frame CIE/FDE and LSDA landing pads from the ELF (evidence only).
+- untranslated words: separates valid PPC words from data; pure unreferenced alignment padding (nop 0x60000000 or zero 0x00000000) and unreferenced ASCII/data rows become `not_code` with proof.
+- rows under a standing `hold:` decision in the map are analysed but never change status.
+
+Inputs are guarded by SHA-256 before and after (`originals_unchanged`). `game-report` also runs it.

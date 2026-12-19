@@ -261,6 +261,8 @@ def _expand(v, ctx):
     if isinstance(v, str):
         for k, val in ctx.items():
             v = v.replace("{" + k + "}", val)
+        if os.sep != "\\":                       # registry paths are written with Windows '\' separators
+            v = v.replace("\\", os.sep)
     return v
 
 

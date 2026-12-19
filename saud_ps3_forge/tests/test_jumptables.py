@@ -5,6 +5,8 @@ from forge import jumptables
 
 class TestJumpTables(unittest.TestCase):
     def test_reproduces_jt2_exactly(self):
+        from _ctx import require_local_data
+        require_local_data("elf", "ghidra_tables", "jt_verified_v2")
         p = cfg()["paths"]
         G = [json.loads(l) for l in open(p["ghidra_tables"]) if l.strip()]
         acc, rej = jumptables.Verifier(ctx().elf, jumptables.load_labels(p["labels_scan"])).verify_all(G, jumptables.load_targets(p["jt_targets"]))

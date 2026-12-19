@@ -51,27 +51,40 @@ R_FUNC_DEF = re.compile(r"^[A-Za-z_][\w \t\*]*?\b((?:cell|sce|sys_)\w*)\s*\(([^;
 ENTRY = re.compile(r"^(cell|sce|sys_)[A-Za-z0-9_]+$")
 
 
+_COMMENT_OR_QUOTE = re.compile(r'//|/\*|"|\'')
+_NOT_NEWLINE = re.compile(r"[^\n]")
+
+
 def strip_comments(src):
-    """Blank out comments and string literals, keeping every newline (line numbers stay exact)."""
-    out, i, n = [], 0, len(src)
-    while i < n:
-        c = src[i]
-        if src.startswith("//", i):
+    """Blank out comments and string literals, keeping every newline (line numbers stay exact).
+
+    Same result as the original character loop, but it jumps from one comment / quote start to the next with a compiled
+    regex search instead of visiting every character in Python."""
+    out, pos, n = [], 0, len(src)
+    search = _COMMENT_OR_QUOTE.search
+    while True:
+        m = search(src, pos)
+        if not m:
+            out.append(src[pos:])
+            break
+        i = m.start()
+        out.append(src[pos:i])
+        tok = m.group(0)
+        if tok == "//":
             j = src.find("\n", i)
             j = n if j < 0 else j
-            out.append(" " * (j - i)); i = j
-        elif src.startswith("/*", i):
+            out.append(" " * (j - i)); pos = j
+        elif tok == "/*":
             j = src.find("*/", i + 2)
             j = n if j < 0 else j + 2
-            out.append("".join(ch if ch == "\n" else " " for ch in src[i:j])); i = j
-        elif c in "\"'":
+            out.append(_NOT_NEWLINE.sub(" ", src[i:j])); pos = j
+        else:
+            c = tok
             j = i + 1
             while j < n and src[j] != c and src[j] != "\n":
                 j += 2 if src[j] == "\\" else 1
             j = min(j + 1, n)
-            out.append(c + " " * max(0, j - i - 2) + (c if j - i >= 2 else "")); i = j
-        else:
-            out.append(c); i += 1
+            out.append(c + " " * max(0, j - i - 2) + (c if j - i >= 2 else "")); pos = j
     return "".join(out)
 
 
@@ -135,6 +148,8 @@ class Audit:
         self.findings = []
         self.files = files_of(root)
         self.raw, self.code = {}, {}
+        self._lines_cache = {}
+        self._rel_cache = {}
         for p in self.files:
             with open(p, "rb") as fh:
                 t = fh.read().decode("utf-8", "replace").replace("\r\n", "\n")
@@ -154,8 +169,14 @@ class Audit:
                 self.entries.setdefault(name, (p, ln))
 
     def add(self, path, line, rule, conf, msg):
-        snip = self.raw[path].split("\n")[line - 1].strip()[:200]
-        self.findings.append({"file": os.path.relpath(path, self.root if os.path.isdir(self.root) else os.path.dirname(self.root)).replace(os.sep, "/"),
+        lines = self._lines_cache.get(path)
+        if lines is None:
+            lines = self._lines_cache[path] = self.raw[path].split("\n")
+        snip = lines[line - 1].strip()[:200]
+        rel = self._rel_cache.get(path)
+        if rel is None:
+            rel = self._rel_cache[path] = os.path.relpath(path, self.root if os.path.isdir(self.root) else os.path.dirname(self.root)).replace(os.sep, "/")
+        self.findings.append({"file": rel,
                               "line": line, "rule": rule, "confidence": conf, "message": msg, "snippet": snip})
 
     def run(self):
@@ -171,21 +192,23 @@ class Audit:
         for i, ln in enumerate(code.split("\n"), 1):
             if not ln.strip():
                 continue
-            # ---- rule 1
-            if R_GREG_PTR.search(ln) and not TRANSLATE.search(ln):
+            # ---- rule 1 (every rule-1 pattern needs a ')' cast, so lines without ')' skip these regexes: same result)
+            if ")" in ln and R_GREG_PTR.search(ln) and not TRANSLATE.search(ln):
                 self.add(p, i, "GUEST_PTR_AS_HOST", "high", "guest register value cast to a host pointer without vm_base / g2h translation")
             else:
-                m = R_EA_PTR.search(ln)
+                m = R_EA_PTR.search(ln) if ")" in ln else None
                 if m and not TRANSLATE.search(ln) and m.group(1) in u32vars and ADDRISH.search(m.group(1)):
                     self.add(p, i, "GUEST_PTR_AS_HOST", "medium", "32-bit guest address '%s' cast to a host pointer without translation" % m.group(1))
             # ---- rule 2
-            if not SWAP.search(ln):
+            # rule 2 patterns all need vm_base / mem_base / vm_ptr / g2h / guest_to_host on the line
+            if ("vm_base" in ln or "mem_base" in ln or "vm_ptr" in ln or "g2h" in ln or "guest_to_host" in ln) \
+                    and not SWAP.search(ln):
                 if R_WIDE_DEREF.search(ln) or R_WIDE_INDEX.search(ln):
                     self.add(p, i, "MISSING_BSWAP", "high", "multi-byte host load/store on big-endian guest memory without a byte swap")
                 elif R_MEMCPY.search(ln):
                     self.add(p, i, "MISSING_BSWAP", "medium", "2/4/8-byte memcpy from/to guest memory with no byte swap on the statement")
             # ---- rule 3a + 4
-            for m in R_HLE_CALL.finditer(ln):
+            for m in (R_HLE_CALL.finditer(ln) if "ps3_hle_call" in ln else ()):
                 nid = int(m.group(1), 16)
                 if nid in self.exports:
                     self.add(p, i, "SELF_STUB_CALL", "high",

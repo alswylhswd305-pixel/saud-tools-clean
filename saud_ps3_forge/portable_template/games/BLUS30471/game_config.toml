@@ -46,8 +46,8 @@ salem_analysis = ''   # json with "classes" ({"classes": {}} if there is no earl
 expected_yellow_count = 0   # sanity check of the yellow set size (0 = skip)
 
 [ghidra]
-home         = '%USERPROFILE%\Tools\Ghidra\ghidra_12.2_PUBLIC'   # EXISTS (same install as BCES00301)
-java_home    = '%USERPROFILE%\Tools\jdk-25\jdk-25.0.5.1+2'   # EXISTS (same JDK as BCES00301)
+home         = '%GHIDRA_HOME%'   # EXISTS (same install as BCES00301)
+java_home    = '%JAVA_HOME%'   # EXISTS (same JDK as BCES00301)
 project_src  = ''   # NOT PRESENT: the Ghidra projects found on disk belong to Ratchet (ratchet_jt); none was found for BLUS30471
 project_dir  = ''
 project_name = ''

@@ -20,3 +20,7 @@ saud_ps3_forge/config.toml
 saud_ps3_forge/runs/
 saud_ps3_forge/portable_template/work/
 .pytest_cache/
+
+# build artifacts
+*.egg-info/
+build/

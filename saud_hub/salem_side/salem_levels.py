@@ -63,7 +63,9 @@ def check(man):
     lv = level_of(man)
     n = lv["level"]
     st = state_of(n)
-    ok = n <= min(allowed_max(), max(2, _HL.ALLOWED_MAX))     # the cap can only LOWER what hub_levels.py allows
+    # salem_side has its own gate: Levels 1-2, plus Level 3/4 only while SAUD_APPROVAL holds Saud's approval (allowed_max()).
+    # Level 5 is never opened here (allowed_max() <= 4).
+    ok = n <= allowed_max()
     reason = (f"Level {n} ({LEVELS[n]['name']}) is allowed" if ok else
               f"REFUSED: Level {n} ({LEVELS[n]['name']}) is {WORD[st]}. Runs Levels 1-{allowed_max()} only.")
     return {"ok": ok, "level": n, "state": st, "name": LEVELS[n]["name"], "by": lv["by"], "why": lv["why"], "reason": reason}

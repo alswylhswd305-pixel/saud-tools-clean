@@ -8,6 +8,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 class TestMcpStdio(unittest.TestCase):
     def test_live_stdio(self):
+        from _ctx import require_local_data
+        require_local_data("elf", "funcmap")
         env = dict(os.environ)
         env["PYTHONIOENCODING"] = "utf-8"
         p = subprocess.Popen([sys.executable, "-m", "forge"] + (["--config", os.environ["FORGE_CONFIG"]] if os.environ.get("FORGE_CONFIG") else []) + ["serve"],

@@ -1,0 +1,41 @@
+# Copyright (C) 2026 Saud Hamad Alsuwaileh (Kuwait)
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Dual-licensed: AGPL-3.0-or-later or a separate commercial licence (see LICENSE, NOTICE and COMMERCIAL-LICENSE.md).
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "saud-ps3-forge"
+version = "1.1.0"
+description = "SAUD PS3 Forge: clean-room static analysis tools for PS3 PPU executables (funcmap bootstrap, lift-check, audit-lifted, export-functions, jump tables)."
+readme = "saud_ps3_forge/README.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-or-later"
+authors = [{ name = "Saud Hamad Alsuwaileh" }]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+saud-ps3-forge = "forge.cli:main"
+
+[tool.setuptools]
+packages = ["forge", "proof", "funcmap_bootstrapper"]
+
+[tool.setuptools.package-dir]
+forge = "saud_ps3_forge/forge"
+proof = "saud_ps3_forge/proof"
+funcmap_bootstrapper = "saud_ps3_forge/tools/funcmap_bootstrapper"
+
+[tool.setuptools.package-data]
+forge = ["ghidra_scripts/*.java", "data/*.toml"]
+funcmap_bootstrapper = ["*.java"]
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+pythonpath = ["radar", "saud_hub", "saud_ps3_forge", "saud_ps3_forge/tests", "saud_ps3_forge/tools"]
+norecursedirs = [".git", "__pycache__", "runs", "bench_out", "*.egg-info", ".venv", "venv"]
+addopts = "-p no:cacheprovider"

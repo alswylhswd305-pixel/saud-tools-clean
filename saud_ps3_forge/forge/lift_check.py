@@ -55,11 +55,12 @@ def _vec(rng):
 
 
 def random_state(rng, word, pc):
+    _randbits = rng.getrandbits          # same calls in the same order as before (identical seeded states)
     g = [rng.getrandbits(64) if rng.random() < 0.7 else rng.choice([0, 1, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF, (1 << 64) - 1,
                                                                     (1 << 63), rng.getrandbits(16)]) for _ in range(32)]
     st = ppu_ref.State(g, [_vec(rng) for _ in range(32)], cr=rng.getrandbits(32), xer=rng.getrandbits(3) << 29,
                        lr=rng.getrandbits(32) & ~3, ctr=rng.choice([0, 1, 2, rng.getrandbits(32)]), pc=pc,
-                       mem_base=MEM_BASE, mem=bytearray(rng.getrandbits(8) for _ in range(MEM_SIZE)))
+                       mem_base=MEM_BASE, mem=bytearray([_randbits(8) for _ in range(MEM_SIZE)]))
     op = word >> 26
     ra, rb = (word >> 16) & 31, (word >> 11) & 31
     target = MEM_BASE + 0x400 + (rng.randrange(0, 0x400) & ~0xF)
@@ -256,36 +257,76 @@ def diff(ref, got, mn):
     return d
 
 
+PARALLEL_MIN_SNIPPETS = 64      # below this, process start-up costs more than it saves
+_W = {}
+
+
+def _worker_init(trials, seed, use, cc, prelude):
+    _W.update(trials=trials, seed=seed, use=use, cc=cc, prelude=prelude)
+
+
+def _worker(item):
+    k, sn = item
+    return _check_one(k, sn, _W["trials"], _W["seed"], _W["use"], _W["cc"], _W["prelude"])
+
+
+def _jobs():
+    """Worker processes: env SAUD_LIFT_CHECK_JOBS (1 = serial), default min(8, CPU count)."""
+    v = os.environ.get("SAUD_LIFT_CHECK_JOBS")
+    if v:
+        try:
+            return max(1, int(v))
+        except ValueError:
+            return 1
+    return max(1, min(8, os.cpu_count() or 1))
+
+
+def _check_one(k, sn, trials, seed, use, cc, prelude):
+    rng = random.Random((seed * 1000003) ^ k ^ sn["word"])
+    states = [random_state(rng, sn["word"], sn["pc"]) for _ in range(trials)]
+    res = {"index": k, "word": "0x%08X" % sn["word"], "pc": "0x%08X" % sn["pc"], "backend": use, "trials": trials,
+           "mismatching_trials": 0, "mismatches": []}
+    try:
+        refs = [ppu_ref.step(s, sn["word"]) for s in states]
+        res["mnemonic"] = refs[0][1]
+    except NotImplementedError as e:
+        res.update(status="uncovered", reason=str(e)); return res
+    try:
+        gots = cc_run(sn["c"], states, cc, prelude) if use == "cc" else [(eval_snippet(sn["c"], s), False) for s in states]
+    except (RuntimeError, cexpr.CError, IndexError, KeyError) as e:
+        res.update(status="error", reason="%s: %s" % (type(e).__name__, e)); return res
+    for t, ((ref, _), (got, fault)) in enumerate(zip(refs, gots)):
+        dd = diff(ref, got, res["mnemonic"])
+        if fault:
+            dd.append(("memory", "in range", "lifted code accessed outside test memory"))
+        if dd:
+            res["mismatching_trials"] += 1
+            if len(res["mismatches"]) < 5:
+                res["mismatches"].append({"trial": t, "fields": [{"field": f, "expected": a, "got": b} for f, a, b in dd]})
+    res["status"] = "pass" if not res["mismatching_trials"] else "mismatch"
+    return res
+
+
 def check(snips, trials=64, seed=20261217, backend="auto", cc=None, prelude=""):
     cc = find_cc(cc) if backend in ("auto", "cc") else None
     if backend == "cc" and not cc:
         raise SystemExit("lift-check: no C compiler found (gcc / clang / cc); use --backend eval")
     use = "cc" if cc else "eval"
+    jobs = _jobs()
+    if jobs > 1 and len(snips) >= PARALLEL_MIN_SNIPPETS:
+        try:
+            import multiprocessing
+            from concurrent.futures import ProcessPoolExecutor
+            ctx = multiprocessing.get_context("fork") if "fork" in multiprocessing.get_all_start_methods() else None
+            chunk = max(1, len(snips) // (jobs * 8))
+            with ProcessPoolExecutor(max_workers=jobs, mp_context=ctx, initializer=_worker_init,
+                                     initargs=(trials, seed, use, cc, prelude)) as ex:
+                return list(ex.map(_worker, enumerate(snips), chunksize=chunk))
+        except Exception:                                  # noqa: BLE001  (no multiprocessing: run serially, same results)
+            pass
     results = []
     for k, sn in enumerate(snips):
-        rng = random.Random((seed * 1000003) ^ k ^ sn["word"])
-        states = [random_state(rng, sn["word"], sn["pc"]) for _ in range(trials)]
-        res = {"index": k, "word": "0x%08X" % sn["word"], "pc": "0x%08X" % sn["pc"], "backend": use, "trials": trials,
-               "mismatching_trials": 0, "mismatches": []}
-        try:
-            refs = [ppu_ref.step(s, sn["word"]) for s in states]
-            res["mnemonic"] = refs[0][1]
-        except NotImplementedError as e:
-            res.update(status="uncovered", reason=str(e)); results.append(res); continue
-        try:
-            gots = cc_run(sn["c"], states, cc, prelude) if use == "cc" else [(eval_snippet(sn["c"], s), False) for s in states]
-        except (RuntimeError, cexpr.CError, IndexError, KeyError) as e:
-            res.update(status="error", reason="%s: %s" % (type(e).__name__, e)); results.append(res); continue
-        for t, ((ref, _), (got, fault)) in enumerate(zip(refs, gots)):
-            dd = diff(ref, got, res["mnemonic"])
-            if fault:
-                dd.append(("memory", "in range", "lifted code accessed outside test memory"))
-            if dd:
-                res["mismatching_trials"] += 1
-                if len(res["mismatches"]) < 5:
-                    res["mismatches"].append({"trial": t, "fields": [{"field": f, "expected": a, "got": b} for f, a, b in dd]})
-        res["status"] = "pass" if not res["mismatching_trials"] else "mismatch"
-        results.append(res)
+        results.append(_check_one(k, sn, trials, seed, use, cc, prelude))
     return results
 
 

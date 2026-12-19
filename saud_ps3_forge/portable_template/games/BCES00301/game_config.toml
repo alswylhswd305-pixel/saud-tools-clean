@@ -57,8 +57,8 @@ salem_analysis = '%SAUD_WORK_DIR%\saud_ps3_forge\side_split_20261213\salem_out\w
 expected_yellow_count = 1872        # sanity check of the yellow set size (0 = skip)
 
 [ghidra]
-home         = '%USERPROFILE%\Tools\Ghidra\ghidra_12.2_PUBLIC'
-java_home    = '%USERPROFILE%\Tools\jdk-25\jdk-25.0.5.1+2'
+home         = '%GHIDRA_HOME%'
+java_home    = '%JAVA_HOME%'
 project_src  = '%SAUD_WORK_DIR%\ps3_re_trial_20261211\ghidra_proj_copy'
 project_dir  = '%SAUD_WORK_DIR%\saud_ps3_forge\runs\ghidra_proj'
 project_name = 'ratchet_jt'

@@ -25,7 +25,11 @@ def add_parsers(sp):
 
 def dispatch(args):
     res = COMMANDS[args.cmd][1](None, args)
-    print(json.dumps(res, indent=1, default=str))
+    text = res.pop("_text", None) if isinstance(res, dict) else None
+    if text is not None:                     # tools that print an English table unless --json is given
+        print(text, end="" if text.endswith("\n") else "\n")
+    else:
+        print(json.dumps(res, indent=1, default=str))
     return 0 if res.get("originals_unchanged", True) else 1
 
 
@@ -194,3 +198,86 @@ def _resolve_yellow(p, args):
     if not elf or not fm:
         raise SystemExit("resolve-yellow: --elf and --funcmap are required (directly or via --config)")
     return resolve_yellow.run(elf, fm, args.out, toc, label, args.game_config)
+
+
+def _bootstrap_module():
+    tools = os.path.join(_ROOT, "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    from funcmap_bootstrapper import __main__ as fb
+    return fb
+
+
+@command("bootstrap-funcmap", "PS3-accurate funcmap bootstrapper: .opd (8/24-byte) + .symtab + bl targets + PPC64 prologues, jump-table targets excluded, optional Ghidra headless; candidates are yellow")
+def _bootstrap(p, args):
+    if p is not None:
+        p.add_argument("--elf", required=True, help="your own decrypted PS3 PPU ELF (big-endian ELF64, read-only)")
+        p.add_argument("--out", help="output folder (default runs/<ts>_bootstrap_funcmap)")
+        p.add_argument("--no-jump-tables", action="store_true", help="do not exclude jump-table targets")
+        p.add_argument("--ghidra", choices=("off", "auto", "on", "dry-run"), default="off",
+                       help="optional Ghidra headless: auto = use if found, on = request it, dry-run = only show the command")
+        p.add_argument("--ghidra-home", help="Ghidra install folder (default env GHIDRA_HOME)")
+        p.add_argument("--ghidra-functions", help="function list exported by Ghidra (CSV 'entry,name' or JSON), read-only")
+        p.add_argument("--toc", type=lambda x: int(x, 0), help="TOC base (r2) for jump-table analysis")
+        p.add_argument("--min-confidence", choices=("low", "medium", "high"), default="low")
+        return
+    return _bootstrap_module().run_args(args)
+
+
+@command("proof-stats", "count auto-resolved vs manual-resolved functions and every state (green, yellow, guarded, not_code, interior_label, red) per game")
+def _proof_stats(p, args):
+    if p is not None:
+        p.add_argument("inputs", nargs="+", help="funcmap JSON(.gz), proof records JSON, resolve-yellow output, or status folders (read-only)")
+        p.add_argument("--game", help="game name used for all inputs (default: title_id / game in the file, or folder name)")
+        p.add_argument("--all-maps", action="store_true", help="keep every funcmap of a game instead of only the newest")
+        p.add_argument("--json", action="store_true", help="print the JSON report instead of the table")
+        p.add_argument("--out", help="output folder (default runs/<ts>_proof_stats)")
+        return
+    from . import proof_stats
+    return proof_stats.run(args.inputs, args.game, args.out, args.all_maps, args.json)
+
+
+@command("spu-lift-check", "static SPU instruction coverage: decode SPU ELF32 / raw SPU images and list instructions the SPU lifter does not support")
+def _spu_lift(p, args):
+    if p is not None:
+        p.add_argument("inputs", nargs="+", help="SPU ELF32, raw SPU image, or PPU ELF64 with embedded SPU images (read-only)")
+        p.add_argument("--supported", help="SPU lifter table: JSON list / object or one mnemonic per text line")
+        p.add_argument("--lifted", help="lifted SPU C/C++ file or folder (/* spu: MNEMONIC */ comments or spu_MNEMONIC() calls)")
+        p.add_argument("--functions", help="SPU function start addresses (JSON list or one hex address per line)")
+        p.add_argument("--raw", action="store_true", help="treat inputs as raw SPU images even if they start with an ELF header")
+        p.add_argument("--base", type=lambda x: int(x, 0), default=0, help="local-store address of a raw image (default 0)")
+        p.add_argument("--no-embedded", action="store_true", help="do not scan PPU ELF64 inputs for embedded SPU images")
+        p.add_argument("--json", action="store_true", help="print the JSON report instead of the table")
+        p.add_argument("--out", help="output folder (default runs/<ts>_spu_lift_check)")
+        return
+    from . import spu_lift_check
+    return spu_lift_check.run(args.inputs, args.supported, args.lifted, args.functions, args.out, args.raw, args.base,
+                              not args.no_embedded, args.json)
+
+
+@command("nid-coverage", "pre-lift firmware NID coverage: imported NIDs per library from the PRX import tables vs HLE handlers")
+def _nid_cov(p, args):
+    if p is not None:
+        p.add_argument("--elf", help="your own decrypted PS3 PPU ELF64 or PRX ELF32 (read-only)")
+        p.add_argument("--imports-json", help="fallback import list: [{module, nid}] or {module: [nid, ...]} (read-only)")
+        p.add_argument("--handlers", nargs="*", default=[], help="handler NID lists: JSON list / dict or one NID per text line")
+        p.add_argument("--hle-source", help="runtime / HLE C/C++ file or folder with REGISTER_NID / NID_0x... registrations")
+        p.add_argument("--json", action="store_true", help="print the JSON report instead of the table")
+        p.add_argument("--out", help="output folder (default runs/<ts>_nid_coverage)")
+        return
+    from . import nid_coverage
+    return nid_coverage.run(args.elf, args.imports_json, args.handlers, args.hle_source, args.out, args.json)
+
+
+@command("doctor", "environment and project self-diagnostic: toolchain, SAUD_*/RECOMP_* variables, optional funcmap / ELF / runtime log triage; one copy-paste report")
+def _doctor(p, args):
+    if p is not None:
+        p.add_argument("--repo", help="repository folder for the git commit check (default: nearest git repository)")
+        p.add_argument("--funcmap", help="funcmap JSON or .json.gz (read-only): row counts per state")
+        p.add_argument("--runtime-log", help="runtime log such as stderr.txt (read-only): error / crash / stub signatures")
+        p.add_argument("--elf", help="your own decrypted PS3 PPU ELF64 or SPU ELF32 (read-only): header sanity check")
+        p.add_argument("--json", action="store_true", help="print the JSON report instead of the text report")
+        p.add_argument("--out", help="output folder for doctor_report.txt and doctor_report.json (default: print only)")
+        return
+    from . import doctor
+    return doctor.run(args.repo, args.funcmap, args.runtime_log, args.elf, args.json, args.out)

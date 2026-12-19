@@ -72,6 +72,15 @@ NEEDS = {
 }
 
 
+def expand_env(v):
+    """Expand %NAME% and ${NAME} / $NAME from the environment (e.g. %GHIDRA_HOME%, %JAVA_HOME%, %SAUD_FORGE_DATA%,
+    %SAUD_HUB_DIR%). An undefined variable is left as written, so a missing setting is visible instead of guessed."""
+    def pct(m):
+        return os.environ.get(m.group(1), m.group(0))
+    v = re.sub(r"%([A-Za-z_][A-Za-z0-9_]*)%", pct, v)
+    return os.path.expandvars(v)
+
+
 def parse_hex(v):
     """'0x006FE358' / '006FE358' / 7335768 -> int. Anything else raises ConfigError."""
     if isinstance(v, bool):
@@ -97,6 +106,9 @@ class GameConfig:
     def _res(self, v):
         if not v:
             return ""
+        v = expand_env(v)
+        if os.sep == "/":
+            v = v.replace("\\", "/")          # configs use Windows separators; accept them on Linux / macOS
         return os.path.normpath(v if os.path.isabs(v) else os.path.join(self.dir, v))
 
     def _build(self, raw):

@@ -14,15 +14,15 @@ title    = 'inFamous'     # human title
 key      = 'NPUA80480_0455bc'     # hub_cache key = title id + '_' + short ELF hash (also the folder name inside og_dir)
 
 [paths]
-elf                = '%USERPROFILE%\side_salem_infamous_20261213\template\work\NPUA80480\elf_copy\EBOOT_copy.elf'   # decrypted ELF COPY
-funcmap            = '%USERPROFILE%\side_salem_infamous_20261213\hub\hub_cache\NPUA80480_0455bc\funcmap_result.json'   # function map json
+elf                = '%SAUD_FORGE_DATA%\NPUA80480\EBOOT_copy.elf'   # decrypted ELF COPY
+funcmap            = '%SAUD_FORGE_DATA%\NPUA80480\funcmap_result.json'   # function map json
 labels_scan        = ''   # optional
 recompiled_cpp_dir = '%SAUD_CODEX_DIR%\ps3recomp-v020-test\SAUD_Universal_Recomp\NPUA80480\project\recompiled'   # folder with the lifted C++ (func_XXXXXXXX)
 rc_exe             = ''   # release-candidate exe (hashed before/after); optional - '' = not hashed
 
 [funcmaps]
 push3_map      = ''   # the starting map (green/yellow rows). '' = fall back to original_map, then paths.funcmap (a new game has no push3 map)
-original_map   = '%USERPROFILE%\side_salem_infamous_20261213\hub\hub_cache\NPUA80480_0455bc\funcmap_result.json'   # the original hub map (read-only reference). '' = fall back to paths.funcmap
+original_map   = '%SAUD_FORGE_DATA%\NPUA80480\funcmap_result.json'   # the original hub map (read-only reference). '' = fall back to paths.funcmap
 push3_attempts = ''   # attempts log (jsonl) used by classify_yellow.py only
 
 [p4]   # pass 1. ALL OPTIONAL: leave '' to use the universal defaults (code = runners\og_portable, side map + logs = work\<TITLE_ID>\p4_og, results = work\<TITLE_ID>\p4_out).
@@ -58,7 +58,7 @@ project_name = ''
 program      = ''
 
 [hub_tools]   # used by runners/og_portable/*: hub_funcmap.py folder, saud_name_verify.py folder, optional verified jump tables json
-hub_dir         = '%USERPROFILE%\side_salem_infamous_20261213\hub'
+hub_dir         = '%SAUD_HUB_DIR%'
 name_verify_dir = '%SAUD_WORK_DIR%\name_verify_20261210'
 verified_tables = ''   # '' = this game has no hand-verified jump-table file
 
